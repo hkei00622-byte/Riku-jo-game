@@ -255,9 +255,9 @@
 
   #race-msg {
     position: absolute; top: 32%; left: 50%; transform: translate(-50%,-50%);
-    font-size: 28px; font-weight: 900; color: #facc15; -webkit-text-stroke: 1.8px #0f172a;
-    pointer-events: none; z-index: 9; white-space: nowrap; text-align: center;
-    text-shadow: 0 4px 0 #0f172a;
+    font-size: 24px; font-weight: 900; color: #facc15; -webkit-text-stroke: 1.6px #0f172a;
+    pointer-events: none; z-index: 9; max-width: 92%; text-align: center;
+    text-shadow: 0 4px 0 #0f172a; line-height: 1.25;
   }
   #race-sub-guide {
     position: absolute; bottom: 54px; left: 50%; transform: translateX(-50%);
@@ -730,34 +730,49 @@ function playCueTone(kind) {
   } catch {}
 }
 
+let cachedAdminFallback = null;
 function getAdminState() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}');
-    return Object.assign({
-      secretPin: 'RK-ADMIN-2026',
-      bannedCodes: [],
-      revokedGiftIds: [],
-      maintenance: false,
-      maintenanceMsg: '現在メンテナンス中です。',
-      announcement: '',
-      patchVersion: 'v16.0',
-      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
-      customMeets: [],
-      customSpikes: [],
-      customOutfits: { head:[], top:[], bottom:[] },
-      customFlags: {},
-      notices: [],
-      gifts: []
-    }, (parsed && typeof parsed === 'object') ? parsed : {});
-  } catch {
-    return {
-      secretPin: 'RK-ADMIN-2026', bannedCodes: [], revokedGiftIds: [], maintenance: false,
-      maintenanceMsg: '', announcement: '', patchVersion: 'v16.0',
-      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
-      customMeets: [], customSpikes: [], customOutfits: { head:[], top:[], bottom:[] },
-      customFlags: {}, notices: [], gifts: []
-    };
-  }
+    const raw = localStorage.getItem(ADMIN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        cachedAdminFallback = parsed;
+        return Object.assign({
+          secretPin: 'RK-ADMIN-2026',
+          bannedCodes: [],
+          revokedGiftIds: [],
+          maintenance: false,
+          maintenanceMsg: '現在メンテナンス中です。',
+          announcement: '',
+          patchVersion: 'v16.0',
+          eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
+          customMeets: [],
+          customSpikes: [],
+          customOutfits: { head:[], top:[], bottom:[] },
+          customFlags: {},
+          notices: [],
+          gifts: []
+        }, parsed);
+      }
+    }
+  } catch {}
+  return Object.assign({
+    secretPin: 'RK-ADMIN-2026',
+    bannedCodes: [],
+    revokedGiftIds: [],
+    maintenance: false,
+    maintenanceMsg: '現在メンテナンス中です。',
+    announcement: '',
+    patchVersion: 'v16.0',
+    eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
+    customMeets: [],
+    customSpikes: [],
+    customOutfits: { head:[], top:[], bottom:[] },
+    customFlags: {},
+    notices: [],
+    gifts: []
+  }, cachedAdminFallback || {});
 }
 
 const STAGES = [
@@ -1003,11 +1018,28 @@ const OUTFITS = {
 function syncCustomItemsFromAdmin() {
   const adm = getAdminState();
   (adm.customSpikes || []).forEach(cs => {
-    if (cs && cs.id && !SPIKES.some(s => s.id === cs.id)) SPIKES.push(cs);
+    if (!cs || !cs.id) return;
+    const norm = {
+      ...cs,
+      sole: cs.sole || (cs.rarity === 'SSR' ? '厚底' : '薄底'),
+      shape: cs.shape || (cs.rarity === 'SSR' ? 'carbon_claw' : 'flat_speed'),
+      upper: cs.upper || ('#' + Number(cs.color || 0x0284c7).toString(16).padStart(6, '0')),
+      midsole: cs.midsole || '#f8fafc',
+      accent: cs.accent || ('#' + Number(cs.stripe || 0xfacc15).toString(16).padStart(6, '0')),
+      pinColor: cs.pinColor || cs.accent || '#facc15',
+      color: typeof cs.color === 'number' ? cs.color : parseInt(String(cs.upper || '#0284c7').replace('#', ''), 16) || 0x0284c7,
+      stats: cs.stats || { rebound: 80, stamina: 75, durability: 70, corner: 78, lightness: 82 }
+    };
+    const idx = SPIKES.findIndex(s => s.id === norm.id);
+    if (idx >= 0) SPIKES[idx] = norm;
+    else SPIKES.push(norm);
   });
   ['head', 'top', 'bottom'].forEach(cat => {
     (adm.customOutfits && adm.customOutfits[cat] ? adm.customOutfits[cat] : []).forEach(co => {
-      if (co && co.id && !OUTFITS[cat].some(o => o.id === co.id)) OUTFITS[cat].push(co);
+      if (!co || !co.id) return;
+      const idx = OUTFITS[cat].findIndex(o => o.id === co.id);
+      if (idx >= 0) OUTFITS[cat][idx] = co;
+      else OUTFITS[cat].push(co);
     });
   });
 }
@@ -2676,6 +2708,7 @@ function getLaneCenterX(laneNumber) {
   return (clamped - 5) * LANE_WIDTH;
 }
 
+// 100mは直線横一列、200m・400mは外レーンほどスタート位置を前方(z+)にずらすスタッガー配置
 function getStaggerStartOffset(ev, laneNumber) {
   const laneIdx = Math.max(0, Math.min(LANE_COUNT - 1, laneNumber - 1));
   if (ev === '100') return 0;
@@ -2683,33 +2716,43 @@ function getStaggerStartOffset(ev, laneNumber) {
   return laneIdx * Math.PI * LANE_WIDTH * 1.15;
 }
 
+// 進行方向ベクトル(dx, dz)と座標(x, z)を返す
+// 0..CURVE_START: +Z方向へ直進 (dir = (0, 1))
+// CURVE_START..CURVE_START+PI*r: 左旋回半円カーブ (中心 (cx, CURVE_START), cx = laneX - r)
+//   theta=0 -> (laneX, CURVE_START), 進行方向 +Z
+//   theta=PI/2 -> (laneX - r, CURVE_START + r), 進行方向 -X
+//   theta=PI -> (laneX - 2r, CURVE_START), 進行方向 -Z
+//   接線ベクトルは (-sin(theta), cos(theta))、Three.jsで+Z前方を向く回転は rotY = -theta
+// CURVE_START+PI*r以降: -Z方向へバックストレート直進 (x = laneX - 2r, z = CURVE_START - dBack, rotY = -Math.PI)
 function trackCoord(distance, laneNumber, ev = '100') {
   const laneIdx = Math.max(0, Math.min(LANE_COUNT - 1, laneNumber - 1));
   const laneX = getLaneCenterX(laneNumber);
   const clampedDist = Math.max(0, distance);
 
   if (ev === '100' || clampedDist <= CURVE_START) {
-    return { x: laneX, z: clampedDist, rotY: 0, isCurve: false };
+    return { x: laneX, z: clampedDist, rotY: 0, dirX: 0, dirZ: 1, isCurve: false };
   }
   const r = BASE_CURVE_RADIUS + laneIdx * LANE_WIDTH;
   const arcLen = Math.PI * r;
-  const dArc = Math.min(arcLen, clampedDist - CURVE_START);
-  const theta = dArc / r;
   const cx = laneX - r;
   const cz = CURVE_START;
+
   if (clampedDist <= CURVE_START + arcLen) {
-    return {
-      x: cx + Math.cos(theta) * r,
-      z: cz + Math.sin(theta) * r,
-      rotY: theta,
-      isCurve: true
-    };
+    const dArc = clampedDist - CURVE_START;
+    const theta = dArc / r;
+    const x = cx + Math.cos(theta) * r;
+    const z = cz + Math.sin(theta) * r;
+    const dirX = -Math.sin(theta);
+    const dirZ = Math.cos(theta);
+    return { x, z, rotY: -theta, dirX, dirZ, isCurve: true };
   }
   const dBack = clampedDist - (CURVE_START + arcLen);
   return {
     x: cx - r,
     z: cz - dBack,
-    rotY: Math.PI,
+    rotY: -Math.PI,
+    dirX: 0,
+    dirZ: -1,
     isCurve: false
   };
 }
@@ -2741,28 +2784,37 @@ function buildRealisticStadiumBackground(scene, dist, weather, ev) {
   const isRainy = weather.id === 'rainy';
   const trackTex = makeTrackTexture(isRainy);
   const trackWidth = LANE_COUNT * LANE_WIDTH + 3.0;
-  const straightLen = Math.max(dist + 35, CURVE_START + 25);
+  const straightLen = Math.max(dist + 45, CURVE_START + 35);
 
   const track = new THREE.Mesh(
-    new THREE.BoxGeometry(trackWidth, 0.15, straightLen),
+    new THREE.BoxGeometry(trackWidth, 0.15, straightLen + 40),
     new THREE.MeshStandardMaterial({ map: trackTex, roughness: isRainy ? 0.35 : 0.78, metalness: isRainy ? 0.18 : 0.04 })
   );
-  track.position.set(0, -0.075, straightLen / 2 - 15);
+  track.position.set(0, -0.075, straightLen / 2 - 20);
   track.receiveShadow = true;
   scene.add(track);
 
   if (ev !== '100') {
-    const outerR = BASE_CURVE_RADIUS + LANE_COUNT * LANE_WIDTH + 1.4;
-    const innerR = Math.max(2.0, BASE_CURVE_RADIUS - 1.4);
+    const centerX = getLaneCenterX(5) - BASE_CURVE_RADIUS;
+    const outerR = BASE_CURVE_RADIUS + LANE_COUNT * LANE_WIDTH + 1.5;
+    const innerR = Math.max(1.5, BASE_CURVE_RADIUS - 1.5);
     const curveShape = new THREE.Shape();
     curveShape.absarc(0, 0, outerR, 0, Math.PI, false);
     curveShape.absarc(0, 0, innerR, Math.PI, 0, true);
-    const curveGeo = new THREE.ExtrudeGeometry(curveShape, { depth: 0.14, bevelEnabled: false, curveSegments: 32 });
+    const curveGeo = new THREE.ExtrudeGeometry(curveShape, { depth: 0.15, bevelEnabled: false, curveSegments: 36 });
     curveGeo.rotateX(Math.PI / 2);
     const curveMesh = new THREE.Mesh(curveGeo, new THREE.MeshStandardMaterial({ map: trackTex, roughness: 0.75 }));
-    curveMesh.position.set(getLaneCenterX(5) - BASE_CURVE_RADIUS, 0.06, CURVE_START);
+    curveMesh.position.set(centerX, 0.0, CURVE_START);
     curveMesh.receiveShadow = true;
     scene.add(curveMesh);
+
+    const backStraight = new THREE.Mesh(
+      new THREE.BoxGeometry(trackWidth, 0.15, straightLen + 40),
+      new THREE.MeshStandardMaterial({ map: trackTex, roughness: isRainy ? 0.35 : 0.78 })
+    );
+    backStraight.position.set(centerX * 2 - getLaneCenterX(5), -0.075, straightLen / 2 - 20);
+    backStraight.receiveShadow = true;
+    scene.add(backStraight);
   }
 
   const finishZ = ev === '100' ? 100 : Math.min(dist, CURVE_START - 1);
@@ -2771,18 +2823,18 @@ function buildRealisticStadiumBackground(scene, dist, weather, ev) {
   scene.add(finishLine);
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(360, straightLen + 240),
+    new THREE.PlaneGeometry(420, straightLen + 280),
     new THREE.MeshStandardMaterial({ color: isRainy ? 0x14532d : 0x15803d, roughness: 0.92 })
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(-18, -0.22, straightLen / 2);
+  ground.position.set(-20, -0.22, straightLen / 2);
   ground.receiveShadow = true;
   scene.add(ground);
 
   for (let i = 0; i <= LANE_COUNT; i++) {
     const lx = (i - LANE_COUNT / 2) * LANE_WIDTH;
-    const line = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, straightLen), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    line.position.set(lx, -0.06, straightLen / 2 - 15);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, straightLen + 40), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    line.position.set(lx, -0.06, straightLen / 2 - 20);
     scene.add(line);
   }
 
@@ -2832,6 +2884,21 @@ function buildRealisticStadiumBackground(scene, dist, weather, ev) {
       scene.add(pole, bank);
     }
   }
+}
+
+function updateRaceCameraToRunner(cam, runnerCoord) {
+  const backDist = 3.6;
+  const lookAheadDist = 5.2;
+  cam.position.set(
+    runnerCoord.x - runnerCoord.dirX * backDist,
+    2.35,
+    runnerCoord.z - runnerCoord.dirZ * backDist
+  );
+  cam.lookAt(
+    runnerCoord.x + runnerCoord.dirX * lookAheadDist,
+    1.15,
+    runnerCoord.z + runnerCoord.dirZ * lookAheadDist
+  );
 }
 
 function cleanupRaceScene() {
@@ -2916,401 +2983,341 @@ function startRace(meet, roundIndex = 0) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x475569, weather.id==='rainy'?0.78:1.05);
-  scene.add(hemi);
-
-  const sun = new THREE.DirectionalLight(0xfffbeb, weather.id==='rainy'?1.05:1.65);
-  sun.position.set(22, 42, 24);
-  sun.castShadow = true;
-  sun.shadow.mapSize.width = 1024;
-  sun.shadow.mapSize.height = 1024;
-  sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 160;
-  const dCam = 60;
-  sun.shadow.camera.left = -dCam;
-  sun.shadow.camera.right = dCam;
-  sun.shadow.camera.top = dCam;
-  sun.shadow.camera.bottom = -dCam;
-  scene.add(sun);
+  const hemi = new THREE.HemisphereLight(weather.id === 'rainy' ? 0x94a3b8 : 0xffffff, 0x334155, weather.id === 'rainy' ? 0.85 : 1.05);
+  const dir = new THREE.DirectionalLight(0xffffff, weather.id === 'rainy' ? 1.0 : 1.45);
+  dir.position.set(16, 28, 12);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(1024, 1024);
+  dir.shadow.camera.near = 2; dir.shadow.camera.far = 140;
+  const dCam = 45;
+  dir.shadow.camera.left = -dCam; dir.shadow.camera.right = dCam;
+  dir.shadow.camera.top = dCam; dir.shadow.camera.bottom = -dCam;
+  scene.add(hemi, dir);
 
   buildRealisticStadiumBackground(scene, dist, weather, selectedEvent);
 
-  const pStartCoord = trackCoord(playerStartOff, playerLane, selectedEvent);
-  const playerBlock = buildStartingBlockMesh();
-  playerBlock.position.set(pStartCoord.x, 0, pStartCoord.z);
-  playerBlock.rotation.y = pStartCoord.rotY;
-  scene.add(playerBlock);
+  const playerBib = save.bibNumber || '101';
+  const meModel = buildRealisticRunner(save.appearance, save.equipped, null, playerBib, true);
+  const startCoord = trackCoord(playerStartOff, playerLane, selectedEvent);
+  meModel.group.position.set(startCoord.x, 0.15, startCoord.z);
+  meModel.group.rotation.y = startCoord.rotY;
+  applyStartBlockPose(meModel, 'oym');
+  scene.add(meModel.group);
 
-  const playerMesh = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber, true);
-  applyStartBlockPose(playerMesh, 'oym');
-  playerMesh.group.position.set(pStartCoord.x, playerMesh.group.position.y, pStartCoord.z);
-  playerMesh.group.rotation.y = pStartCoord.rotY;
-  scene.add(playerMesh.group);
+  const startBlock = buildStartingBlockMesh();
+  startBlock.position.set(startCoord.x, 0, startCoord.z - 0.35);
+  startBlock.rotation.y = startCoord.rotY;
+  scene.add(startBlock);
 
-  const stageScale = 0.86 + save.stageIdx * 0.05;
-  const otherLanes = allLanes.slice(1);
-  const rivalProfiles = [
-    { name:'スズキ レイナ', team:'青葉クラブ', mult:1.04, color:0x0284c7, bib:'204' },
-    { name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.97, color:0x16a34a, bib:'312' },
-    { name:'サトウ ケンタ', team:'中央AC', mult:0.90, color:0xea580c, bib:'408' },
-    { name:'イトウ ソウマ', team:'西日本AC', mult:0.94, color:0x8b5cf6, bib:'519' },
-    { name:'ヤマモト カイト', team:'東都RC', mult:1.01, color:0x0ea5e9, bib:'611' },
-    { name:'コバヤシ ミオ', team:'関西スプリント', mult:0.95, color:0xe11d48, bib:'705' },
-    { name:'ナカムラ リク', team:'北陸AC', mult:0.91, color:0x0d9488, bib:'812' },
-    { name:'カトウ ハルキ', team:'東海陸上クラブ', mult:0.99, color:0xd97706, bib:'903' }
-  ];
-  const rivalBase = (7.1 + save.stageIdx * 0.55) * meet.rivalDiff * stageScale * weather.mod;
+  const rivals = [];
+  const rivalColors = [0xef4444, 0x2563eb, 0x16a34a, 0xeab308, 0xa855f7, 0x06b6d4, 0xf97316, 0xec4899];
+  const rivalNames = ['サトウ', 'タナカ', 'スズキ', 'イトウ', 'ワタナベ', 'ヤマモト', 'ナカムラ', 'コバヤシ'];
+  const rivalSpikeIds = ['maxfly_2_c1', 'prime_sp4_c2', 'metaspeed_sp2_c3', 'chrono_inx_neo_c4', 'jetsprint_3_c1', 'heatflat_12_c2', 'effort_14_c3', 'dragonfly_2_c4'];
+  const stageScale = 0.72 + (save.stageIdx || 0) * 0.085;
+  const rivalBase = (7.2 * stageScale * meet.rivalDiff * roundBoost) * weather.mod * (1 + wind * 0.01);
 
-  const rivals = rivalProfiles.map((rp, i) => {
-    const lane = otherLanes[i] || (i + 2);
-    const startOff = getStaggerStartOffset(selectedEvent, lane);
-    const c = trackCoord(startOff, lane, selectedEvent);
+  for (let idx = 0; idx < 8; idx++) {
+    const rLane = allLanes[idx + 1];
+    const rStartOff = getStaggerStartOffset(selectedEvent, rLane);
+    const rApp = {
+      skin: idx % SKIN_COLORS.length,
+      hairColor: idx % HAIR_COLORS.length,
+      hairStyle: HAIR_STYLES[idx % HAIR_STYLES.length].id,
+      body: BODY_TYPES[idx % BODY_TYPES.length].id,
+      heightCm: 145 + idx * 5,
+      weightKg: 38 + idx * 4
+    };
+    const rEq = {
+      spike: rivalSpikeIds[idx % rivalSpikeIds.length],
+      head: 'none',
+      top: 'singlet_b',
+      bottom: 'short_red'
+    };
+    const rModel = buildRealisticRunner(rApp, rEq, rivalColors[idx % rivalColors.length], String(200 + idx + 1), true);
+    const rCoord = trackCoord(rStartOff, rLane, selectedEvent);
+    rModel.group.position.set(rCoord.x, 0.15, rCoord.z);
+    rModel.group.rotation.y = rCoord.rotY;
+    applyStartBlockPose(rModel, 'oym');
+    scene.add(rModel.group);
+
     const rBlock = buildStartingBlockMesh();
-    rBlock.position.set(c.x, 0, c.z);
-    rBlock.rotation.y = c.rotY;
+    rBlock.position.set(rCoord.x, 0, rCoord.z - 0.35);
+    rBlock.rotation.y = rCoord.rotY;
     scene.add(rBlock);
 
-    const mesh = buildRealisticRunner({ skin: i%6, hairColor: i%7, hairStyle: 'short', body: i%2===0?'athletic':'normal', heightCm:172, weightKg:64 }, { spike:'starter', head:'none', top:'singlet_b', bottom:'tights_blk' }, rp.color, rp.bib, true);
-    applyStartBlockPose(mesh, 'oym');
-    mesh.group.position.set(c.x, mesh.group.position.y, c.z);
-    mesh.group.rotation.y = c.rotY;
-    scene.add(mesh.group);
-    return {
-      name: rp.name, team: rp.team, lane, startOff,
-      mesh, speed: 0, dist: 0, phase: i,
-      targetSpeed: rivalBase * rp.mult * (0.97 + Math.random()*0.06),
-      finishTime: null
-    };
-  });
+    rivals.push({
+      name: rivalNames[idx % rivalNames.length],
+      lane: rLane,
+      startOff: rStartOff,
+      pos: rStartOff,
+      speed: 0,
+      target: rivalBase * (0.94 + Math.random()*0.12),
+      phase: Math.random()*6,
+      finished: false,
+      finishTime: null,
+      model: rModel
+    });
+  }
 
-  const initCam = trackCoord(playerStartOff - 3.6, playerLane, selectedEvent);
-  cam.position.set(initCam.x, 2.35, initCam.z);
-  cam.lookAt(pStartCoord.x, 1.15, pStartCoord.z + 5.0);
+  updateRaceCameraToRunner(cam, startCoord);
   renderer.render(scene, cam);
 
   raceCtx = {
-    meet, roundIndex, roundLabel, raceKey, dist, weather, wind, cond,
+    meet, roundIndex, roundLabel, rounds, raceKey, dist, weather, wind, cond,
     playerLane, playerStartOff,
-    scene, cam, renderer, playerMesh, rivals,
-    state: 'intro', elapsed: 0, cueTimer: 0,
-    playerDist: 0, speed: 0, baseSpeed: metrics.baseSpeed, accelGain: metrics.accelGain,
-    idealIntervalMs: buildMetrics.idealIntervalMs,
-    phase: 0, lastStepAt: 0, cadence: 0, stepCount: 0, energy: 100,
-    downL: false, downR: false, lastSide: null, holdLeanL: 0, holdLeanR: 0,
-    leanForward: 0.25, legWave: 0, isTorso: false,
-    relayLeg: 1, batonBoostTimer: 0, batonPassedLegs: new Set(),
-    speedSamples: [], finished: false
+    scene, cam, renderer, meModel, rivals,
+    speedSamples: [],
+    startTime: performance.now(),
+    lastFrame: performance.now(),
+    cueStage: 'oym',
+    cueTimer: 0,
+    started: false,
+    foul: false,
+    finished: false,
+    raceTime: 0,
+    pos: playerStartOff,
+    speed: 0,
+    phase: 0,
+    energy: Math.max(15, 100 - save.fatigue),
+    holdL: false,
+    holdR: false,
+    lastTapAt: 0,
+    cadence: 0,
+    leg: 1,
+    batonReady: false,
+    batonPassed: false,
+    baseSpeed: metrics.baseSpeed,
+    accelGain: metrics.accelGain,
+    idealIntervalMs: buildMetrics.idealIntervalMs
   };
-
-  let lastFrame = performance.now();
-  function tick(now) {
-    if (!raceCtx) return;
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
-    lastFrame = now;
-    stepRace(dt, now);
-    if (!raceCtx) return;
-    updateAndDrawRain(dt);
-    renderer.render(scene, cam);
-    raceRAF = requestAnimationFrame(tick);
-  }
-  raceRAF = requestAnimationFrame(tick);
+  raceRAF = requestAnimationFrame(raceLoop);
 }
 
-function handleZoneDown(side, e) {
-  if (e) {
-    e.preventDefault();
-    e.stopPropagation();
-  }
+function handleZoneDown(side, ev) {
+  if (ev) ev.preventDefault();
   ensureAudio();
-  if (!raceCtx || raceCtx.finished) return;
-
-  if (raceCtx.state === 'oym' || raceCtx.state === 'set') {
-    triggerFalseStart('スタート合図前の動き（フライング）！');
+  if (!raceCtx || raceCtx.finished || raceCtx.foul) return;
+  if (!raceCtx.started) {
+    raceCtx.foul = true;
+    document.getElementById('race-msg').innerHTML = '🚨 フライング！<br><span style="font-size:15px;">号砲（ドン！）が鳴る前に動きました</span>';
+    setTimeout(() => finishRace(true), 1200);
     return;
   }
-  if (raceCtx.state !== 'go') return;
-
   const now = performance.now();
-  if (side === 'L') {
-    raceCtx.downL = true;
-    raceCtx.holdLeanL = Math.min(1, raceCtx.holdLeanL + 0.35);
-    raceCtx.legWave = Math.min(1.0, raceCtx.legWave + 0.55);
-  } else {
-    raceCtx.downR = true;
-    raceCtx.holdLeanR = Math.min(1, raceCtx.holdLeanR + 0.35);
-    raceCtx.legWave = Math.min(1.0, raceCtx.legWave + 0.55);
-  }
-
-  let rhythmBonus = 0;
-  if (raceCtx.lastSide && raceCtx.lastSide !== side && raceCtx.lastStepAt > 0) {
-    const gap = now - raceCtx.lastStepAt;
-    const diff = Math.abs(gap - raceCtx.idealIntervalMs);
-    rhythmBonus = Math.max(0, 1 - diff / 260) * 0.28;
-  }
-  raceCtx.lastSide = side;
-  raceCtx.lastStepAt = now;
-  raceCtx.stepCount++;
-
-  const activeEv = getActiveAdminEvent();
-  const batonMul = (raceCtx.batonBoostTimer > 0) ? ((activeEv && activeEv.batonBoost) ? 1.24 : 1.15) : 1.0;
-  raceCtx.speed = Math.min(raceCtx.baseSpeed * 1.28, raceCtx.speed + raceCtx.accelGain * (0.72 + rhythmBonus) * batonMul);
-  raceCtx.phase += 0.95;
-  raceCtx.energy = Math.max(12, raceCtx.energy - 0.14);
+  const interval = raceCtx.lastTapAt ? (now - raceCtx.lastTapAt) : raceCtx.idealIntervalMs;
+  raceCtx.lastTapAt = now;
+  const clampedInt = Math.max(70, Math.min(900, interval));
+  raceCtx.cadence = 1000 / clampedInt;
+  const rhythmDiff = Math.abs(clampedInt - raceCtx.idealIntervalMs);
+  const rhythmMult = Math.max(0.75, 1.16 - (rhythmDiff / 360));
+  if (side === 'L') raceCtx.holdL = true;
+  if (side === 'R') raceCtx.holdR = true;
+  raceCtx.speed = Math.min(raceCtx.baseSpeed * 1.14, raceCtx.speed + raceCtx.accelGain * 0.62 * rhythmMult);
+  raceCtx.phase += 0.55;
   playCueTone('step');
 }
 
 function handleZoneUp(side) {
   if (!raceCtx) return;
-  if (side === 'L') {
-    raceCtx.downL = false;
-    raceCtx.holdLeanL = 0;
-  } else {
-    raceCtx.downR = false;
-    raceCtx.holdLeanR = 0;
-  }
+  if (side === 'L') raceCtx.holdL = false;
+  if (side === 'R') raceCtx.holdR = false;
 }
-
-function releaseAllRaceInputs() {
-  if (!raceCtx) return;
-  raceCtx.downL = false;
-  raceCtx.downR = false;
-  raceCtx.holdLeanL = 0;
-  raceCtx.holdLeanR = 0;
-}
-
-window.addEventListener('pointerup', releaseAllRaceInputs);
-window.addEventListener('pointercancel', releaseAllRaceInputs);
-window.addEventListener('blur', releaseAllRaceInputs);
 
 function handleBatonPass() {
-  if (!raceCtx || selectedEvent !== '400r' || raceCtx.state !== 'go') return;
-  const leg = raceCtx.relayLeg;
-  if (leg >= 4 || raceCtx.batonPassedLegs.has(leg)) return;
-  const zoneStart = leg * 100 - 10;
-  const zoneEnd = leg * 100 + 10;
-  if (raceCtx.playerDist >= zoneStart && raceCtx.playerDist <= zoneEnd) {
-    raceCtx.batonPassedLegs.add(leg);
-    raceCtx.relayLeg = leg + 1;
-    raceCtx.batonBoostTimer = 1.6;
-    document.getElementById('race-leg-info').textContent = `${raceCtx.relayLeg}走(${raceCtx.playerLane}L)`;
-    document.getElementById('baton-btn').classList.remove('active');
-    document.getElementById('race-msg').textContent = `🤝 バトンパス成功！${raceCtx.relayLeg}走へ加速！`;
-    playCueTone('set');
-  } else {
-    document.getElementById('race-msg').textContent = '⚠️ テイクオーバーゾーン(90〜110m等)で押してください！';
-  }
+  if (!raceCtx || !raceCtx.batonReady || raceCtx.batonPassed) return;
+  raceCtx.batonPassed = true;
+  raceCtx.leg = Math.min(4, raceCtx.leg + 1);
+  raceCtx.speed = Math.min(raceCtx.baseSpeed * 1.16, raceCtx.speed + 1.45);
+  raceCtx.energy = Math.min(100, raceCtx.energy + 16);
+  document.getElementById('race-leg-info').textContent = `${raceCtx.leg}走(${raceCtx.playerLane}L)`;
+  document.getElementById('baton-btn').classList.remove('active');
+  document.getElementById('race-msg').textContent = `🤝 第${raceCtx.leg}走へバトンパス成功！`;
 }
 
-function triggerFalseStart(reasonText) {
-  if (!raceCtx || raceCtx.finished) return;
-  raceCtx.finished = true;
-  if (raceRAF) {
-    cancelAnimationFrame(raceRAF);
-    raceRAF = null;
+function raceLoop(now) {
+  if (!raceCtx) return;
+  const dt = Math.min(0.05, (now - raceCtx.lastFrame) / 1000);
+  raceCtx.lastFrame = now;
+  updateAndDrawRain(dt);
+
+  if (!raceCtx.started && !raceCtx.foul) {
+    raceCtx.cueTimer += dt;
+    if (raceCtx.cueStage === 'oym') {
+      document.getElementById('race-msg').textContent = '位置について…（On Your Marks）';
+      if (raceCtx.cueTimer >= 1.15) {
+        raceCtx.cueStage = 'set';
+        raceCtx.cueTimer = 0;
+        applyStartBlockPose(raceCtx.meModel, 'set');
+        raceCtx.rivals.forEach(r => applyStartBlockPose(r.model, 'set'));
+        playCueTone('set');
+      }
+    } else if (raceCtx.cueStage === 'set') {
+      document.getElementById('race-msg').innerHTML = '用意…<br><span style="font-size:13px;color:#fff;">まだ押さないで待機！号砲で左右タップ＆長押し</span>';
+      if (raceCtx.cueTimer >= 1.05 + Math.random() * 0.7) {
+        raceCtx.started = true;
+        raceCtx.startTime = now;
+        playCueTone('gun');
+        document.getElementById('race-msg').textContent = '💥 ドン！スタート！左右タップ＆長押し！';
+      }
+    }
+    raceCtx.renderer.render(raceCtx.scene, raceCtx.cam);
+    raceRAF = requestAnimationFrame(raceLoop);
+    return;
   }
-  save.completedRaces.push(raceCtx.raceKey);
-  save.counters.races++;
-  save.fatigue = Math.min(100, save.fatigue + 6);
-  persist();
-  updateHeader();
 
-  document.getElementById('race-msg').textContent = '🚨 フライング失格 (DQ)';
-  setTimeout(() => {
-    cleanupRaceScene();
-    document.getElementById('race-overlay').classList.remove('active');
-    showMsg('🚨 フライング失格 (DQ)', `${reasonText}<br>本日のこのレースは失格記録となりました。`);
-    renderMeets();
-  }, 900);
-}
+  if (!raceCtx.finished && !raceCtx.foul) {
+    raceCtx.raceTime = (now - raceCtx.startTime) / 1000;
+    document.getElementById('race-time').textContent = raceCtx.raceTime.toFixed(2);
 
-function stepRace(dt, now) {
-  const ctx = raceCtx;
-  if (!ctx || ctx.finished) return;
-  ctx.cueTimer += dt;
-
-  if (ctx.state === 'intro') {
-    document.getElementById('race-msg').textContent = `🏟️ ${ctx.playerLane}レーン配置中...`;
-    if (ctx.cueTimer >= 1.1) {
-      ctx.state = 'oym';
-      ctx.cueTimer = 0;
-      applyStartBlockPose(ctx.playerMesh, 'oym');
-      ctx.rivals.forEach(r => applyStartBlockPose(r.mesh, 'oym'));
-      document.getElementById('race-msg').textContent = '「位置について (On Your Marks)」';
-      playCueTone('oym');
-    }
-  } else if (ctx.state === 'oym') {
-    if (ctx.cueTimer >= 1.55) {
-      ctx.state = 'set';
-      ctx.cueTimer = 0;
-      applyStartBlockPose(ctx.playerMesh, 'set');
-      ctx.rivals.forEach(r => applyStartBlockPose(r.mesh, 'set'));
-      document.getElementById('race-msg').textContent = '「用意 (Set)」 ※動かないで待機！';
-      playCueTone('set');
-    }
-  } else if (ctx.state === 'set') {
-    const goDelay = 1.25 + (Math.abs(Math.sin(ctx.playerLane * 7.3)) * 1.15);
-    if (ctx.cueTimer >= goDelay) {
-      ctx.state = 'go';
-      ctx.cueTimer = 0;
-      ctx.lastStepAt = now;
-      document.getElementById('race-msg').textContent = '💥 スタート！左右タップ＆両側長押しでトルソー！';
-      playCueTone('gun');
-    }
-  } else if (ctx.state === 'go') {
-    ctx.elapsed += dt;
-    if (ctx.batonBoostTimer > 0) ctx.batonBoostTimer = Math.max(0, ctx.batonBoostTimer - dt);
-
-    if (ctx.downL) ctx.holdLeanL = Math.min(1, ctx.holdLeanL + dt * 2.4);
-    else ctx.holdLeanL = Math.max(0, ctx.holdLeanL - dt * 3.5);
-    if (ctx.downR) ctx.holdLeanR = Math.min(1, ctx.holdLeanR + dt * 2.4);
-    else ctx.holdLeanR = Math.max(0, ctx.holdLeanR - dt * 3.5);
-
-    const bothHolding = ctx.downL && ctx.downR && ctx.holdLeanL > 0.35 && ctx.holdLeanR > 0.35;
-    ctx.isTorso = bothHolding && (ctx.dist - ctx.playerDist <= 8.0);
-
-    const pCoordNow = trackCoord(ctx.playerStartOff + ctx.playerDist, ctx.playerLane, selectedEvent);
-    const curMetrics = computeRunnerSpeedMetrics(ctx.weather.mod, ctx.wind, ctx.cond.mult, 1 + ctx.roundIndex * 0.025, pCoordNow.isCurve);
-    ctx.baseSpeed = curMetrics.baseSpeed;
-    ctx.accelGain = curMetrics.accelGain;
-
-    const anyPressed = ctx.downL || ctx.downR;
-    if (anyPressed) {
-      ctx.legWave = Math.min(1.0, ctx.legWave + dt * 5.2);
-      const holdPush = (ctx.holdLeanL + ctx.holdLeanR) * 0.22;
-      const torsoBonus = ctx.isTorso ? 0.45 : 0;
-      const targetActiveSpeed = ctx.baseSpeed * (0.94 + holdPush + torsoBonus);
-      ctx.speed += (targetActiveSpeed - ctx.speed) * Math.min(1, dt * (2.6 + ctx.accelGain * 0.8));
-      ctx.phase += dt * (9.0 + ctx.speed * 1.15);
+    const bothHolding = raceCtx.holdL && raceCtx.holdR;
+    const oneHolding = (raceCtx.holdL && !raceCtx.holdR) || (!raceCtx.holdL && raceCtx.holdR);
+    if (bothHolding) {
+      raceCtx.speed = Math.min(raceCtx.baseSpeed * 1.15, raceCtx.speed + raceCtx.accelGain * 0.55 * dt);
+      raceCtx.energy = Math.max(0, raceCtx.energy - 3.6 * dt);
+      document.getElementById('race-sub-guide').textContent = '⚡ 両側長押し＝トルソー前傾加速中！';
+    } else if (oneHolding) {
+      raceCtx.speed = Math.min(raceCtx.baseSpeed * 1.08, raceCtx.speed + raceCtx.accelGain * 0.30 * dt);
+      raceCtx.energy = Math.max(0, raceCtx.energy - 2.4 * dt);
+      const sideLabel = raceCtx.holdL ? '左エリア長押し＝左前傾' : '右エリア長押し＝右前傾';
+      document.getElementById('race-sub-guide').textContent = `↗ ${sideLabel}（もう片方をタップでピッチ！）`;
     } else {
-      ctx.legWave = Math.max(0, ctx.legWave - dt * 6.5);
-      ctx.speed = Math.max(0, ctx.speed - dt * 9.5);
-      ctx.phase *= 0.82;
+      const targetCruise = raceCtx.baseSpeed * (raceCtx.energy > 25 ? 0.66 : 0.48);
+      raceCtx.speed += (targetCruise - raceCtx.speed) * Math.min(1, dt * 2.2);
+      raceCtx.cadence = Math.max(0, raceCtx.cadence - dt * 2.5);
+      raceCtx.energy = Math.min(100, raceCtx.energy + 1.5 * dt);
+      document.getElementById('race-sub-guide').textContent = '未押下＝直立 / タップで脚腕動作 / 両側長押し＝トルソー';
     }
 
-    ctx.playerDist += ctx.speed * dt;
-    ctx.speedSamples.push(parseFloat(ctx.speed.toFixed(2)));
-    const elapsedSec = Math.max(0.1, ctx.elapsed);
-    ctx.cadence = (ctx.stepCount / elapsedSec) * 2;
-
+    const activeEv = getActiveAdminEvent();
+    const batonBoost = (activeEv && activeEv.batonBoost) ? 1.12 : 1.0;
     if (selectedEvent === '400r') {
-      const nextLeg = ctx.relayLeg;
-      const inZone = nextLeg < 4 && !ctx.batonPassedLegs.has(nextLeg) && Math.abs(ctx.playerDist - nextLeg * 100) <= 10;
-      document.getElementById('baton-btn').classList.toggle('active', inZone);
+      const runSoFar = raceCtx.pos - raceCtx.playerStartOff;
+      const zoneStart = raceCtx.leg * 90;
+      const zoneEnd = zoneStart + 18;
+      if (raceCtx.leg < 4 && runSoFar >= zoneStart && runSoFar <= zoneEnd && !raceCtx.batonPassed) {
+        raceCtx.batonReady = true;
+        document.getElementById('baton-btn').classList.add('active');
+      } else {
+        raceCtx.batonReady = false;
+        document.getElementById('baton-btn').classList.remove('active');
+        if (runSoFar > zoneEnd && raceCtx.leg < 4 && !raceCtx.batonPassed) {
+          raceCtx.leg++;
+          raceCtx.batonPassed = false;
+          raceCtx.speed *= (0.94 * batonBoost);
+          document.getElementById('race-leg-info').textContent = `${raceCtx.leg}走(${raceCtx.playerLane}L)`;
+        }
+      }
+      if (runSoFar > zoneEnd + 2) raceCtx.batonPassed = false;
     }
 
-    const pCoord = trackCoord(ctx.playerStartOff + ctx.playerDist, ctx.playerLane, selectedEvent);
-    ctx.playerMesh.group.position.set(pCoord.x, 0, pCoord.z);
-    ctx.playerMesh.group.rotation.y = pCoord.rotY;
+    raceCtx.pos += raceCtx.speed * dt;
+    const myCoord = trackCoord(raceCtx.pos, raceCtx.playerLane, selectedEvent);
+    raceCtx.meModel.group.position.set(myCoord.x, 0, myCoord.z);
+    raceCtx.meModel.group.rotation.y = myCoord.rotY;
+    const holdSide = (raceCtx.holdL && !raceCtx.holdR) ? 'L' : ((!raceCtx.holdL && raceCtx.holdR) ? 'R' : null);
+    animateRunnerPose(raceCtx.meModel, raceCtx.phase + raceCtx.raceTime * 11, raceCtx.speed / 11, bothHolding ? 0.36 : oneHolding ? 0.24 : 0.06, holdSide, bothHolding);
 
-    if (anyPressed || ctx.speed > 0.35 || ctx.legWave > 0.05) {
-      const sideTilt = (ctx.holdLeanL - ctx.holdLeanR) * 0.24;
-      ctx.playerMesh.group.rotation.z = sideTilt;
-      const holdSide = ctx.downL && !ctx.downR ? 'L' : ctx.downR && !ctx.downL ? 'R' : null;
-      animateRunnerPose(
-        ctx.playerMesh,
-        ctx.phase,
-        Math.min(1.2, (ctx.speed / 10) * ctx.legWave + 0.25),
-        (0.16 + (ctx.holdLeanL + ctx.holdLeanR) * 0.22) * ctx.legWave,
-        holdSide,
-        ctx.isTorso
-      );
-    } else {
-      ctx.playerMesh.group.rotation.z = 0;
-      ctx.playerMesh.chest.rotation.x = 0;
-      ctx.playerMesh.group.position.y = 0;
-      ctx.playerMesh.leftLeg.hip.rotation.x = 0;
-      ctx.playerMesh.leftLeg.knee.rotation.x = 0;
-      ctx.playerMesh.rightLeg.hip.rotation.x = 0;
-      ctx.playerMesh.rightLeg.knee.rotation.x = 0;
-      ctx.playerMesh.leftArm.shoulder.rotation.x = 0;
-      ctx.playerMesh.leftArm.elbow.rotation.x = -0.15;
-      ctx.playerMesh.rightArm.shoulder.rotation.x = 0;
-      ctx.playerMesh.rightArm.elbow.rotation.x = -0.15;
+    updateRaceCameraToRunner(raceCtx.cam, myCoord);
+    raceCtx.speedSamples.push(parseFloat(raceCtx.speed.toFixed(2)));
+    document.getElementById('race-speed').textContent = `${raceCtx.speed.toFixed(1)} m/s`;
+    document.getElementById('race-cadence').textContent = `${raceCtx.cadence.toFixed(1)}/s`;
+    document.getElementById('race-energy').textContent = `${Math.round(raceCtx.energy)}/疲${Math.min(100, Math.round(save.fatigue + (100 - raceCtx.energy)*0.22))}%`;
+
+    const myRunDist = raceCtx.pos - raceCtx.playerStartOff;
+    if (myRunDist > 8 && raceCtx.raceTime < 3.2) {
+      document.getElementById('race-msg').textContent = '';
     }
 
-    ctx.rivals.forEach(r => {
-      if (r.finishTime === null) {
-        const rCoordNow = trackCoord(r.startOff + r.dist, r.lane, selectedEvent);
-        const curvePen = rCoordNow.isCurve ? 0.96 : 1.0;
-        const fatigueRatio = ctx.elapsed / Math.max(10, ctx.dist / 9);
-        const endBoost = fatigueRatio > 0.72 ? (1 + (fatigueRatio - 0.72) * 0.14) : 1.0;
-        const desired = r.targetSpeed * curvePen * endBoost;
-        r.speed += (desired - r.speed) * Math.min(1, dt * 3.4);
-        r.dist += r.speed * dt;
-        r.phase += dt * (10.5 + r.speed * 1.15);
-        const rc = trackCoord(r.startOff + r.dist, r.lane, selectedEvent);
-        r.mesh.group.position.set(rc.x, 0, rc.z);
-        r.mesh.group.rotation.y = rc.rotY;
-        animateRunnerPose(r.mesh, r.phase, 1.0, 0.25, null, false);
-        if (r.dist >= ctx.dist) {
-          r.finishTime = ctx.elapsed;
+    raceCtx.rivals.forEach(r => {
+      if (!r.finished) {
+        const rRunDist = r.pos - r.startOff;
+        const curvePenalty = (selectedEvent !== '100' && rRunDist > CURVE_START && rRunDist < CURVE_START + 55) ? 0.965 : 1.0;
+        const fatigueDrag = Math.max(0.84, 1 - (rRunDist / raceCtx.dist) * 0.12);
+        r.pos += r.target * curvePenalty * fatigueDrag * dt;
+        r.phase += r.target * dt * 1.15;
+        const rCoord = trackCoord(r.pos, r.lane, selectedEvent);
+        r.model.group.position.set(rCoord.x, 0, rCoord.z);
+        r.model.group.rotation.y = rCoord.rotY;
+        animateRunnerPose(r.model, r.phase, 0.9, 0.22, null, false);
+        if (r.pos - r.startOff >= raceCtx.dist) {
+          r.finished = true;
+          r.finishTime = raceCtx.raceTime;
         }
       }
     });
 
-    const camBack = trackCoord(ctx.playerStartOff + ctx.playerDist - 3.6, ctx.playerLane, selectedEvent);
-    ctx.cam.position.set(camBack.x, 2.35, camBack.z);
-    const camTarget = trackCoord(ctx.playerStartOff + ctx.playerDist + 5.2, ctx.playerLane, selectedEvent);
-    ctx.cam.lookAt(camTarget.x, 1.15, camTarget.z);
-
-    document.getElementById('race-time').textContent = ctx.elapsed.toFixed(2);
-    document.getElementById('race-speed').textContent = `${ctx.speed.toFixed(1)} m/s`;
-    document.getElementById('race-cadence').textContent = `${ctx.cadence.toFixed(1)} 歩/秒`;
-    document.getElementById('race-energy').textContent = `${Math.round(ctx.energy)}/疲${Math.round(save.fatigue)}%`;
-
-    if (ctx.playerDist >= ctx.dist) {
-      finishRace();
+    if (myRunDist >= raceCtx.dist) {
+      raceCtx.finished = true;
+      finishRace(false);
+      return;
     }
   }
+
+  raceCtx.renderer.render(raceCtx.scene, raceCtx.cam);
+  raceRAF = requestAnimationFrame(raceLoop);
 }
 
-function finishRace() {
+function finishRace(isFoul) {
+  if (raceRAF) { cancelAnimationFrame(raceRAF); raceRAF = null; }
+  if (!raceCtx) return;
   const ctx = raceCtx;
-  if (!ctx || ctx.finished) return;
-  ctx.finished = true;
-  if (raceRAF) {
-    cancelAnimationFrame(raceRAF);
-    raceRAF = null;
-  }
+  cleanupRaceScene();
+  document.getElementById('race-overlay').classList.remove('active');
   document.getElementById('baton-btn').classList.remove('active');
 
-  const finalTime = parseFloat(ctx.elapsed.toFixed(2));
-  const standings = [
-    { name: `${save.playerName || 'あなた'} [No.${save.bibNumber || '101'}]`, team: getCurrentTeam().name, time: finalTime, isPlayer: true },
-    ...ctx.rivals.map(r => {
-      const t = r.finishTime !== null ? r.finishTime : (ctx.elapsed + Math.max(0.15, (ctx.dist - r.dist) / Math.max(5, r.speed)));
-      return { name: r.name, team: r.team, time: parseFloat(t.toFixed(2)), isPlayer: false };
-    })
-  ].sort((a, b) => a.time - b.time);
-
-  const rank = standings.findIndex(x => x.isPlayer) + 1;
-  const isNewPB = !save.pb[selectedEvent] || typeof save.pb[selectedEvent].time !== 'number' || finalTime < save.pb[selectedEvent].time;
-  if (isNewPB) {
-    save.pb[selectedEvent] = { time: finalTime, wind: ctx.wind, date: save.gameDate, meet: ctx.meet.name };
+  if (isFoul) {
+    if (!save.completedRaces.includes(ctx.raceKey)) save.completedRaces.push(ctx.raceKey);
+    save.counters.races++;
+    save.fatigue = Math.min(100, save.fatigue + 10);
+    persist(); updateHeader();
+    return showMsg('失格（フライング）', 'スタートの合図前に動いたためフライング失格となりました。');
   }
 
-  let qualMark = '';
-  let advances = false;
-  if (ctx.roundLabel === '予選') {
-    if (rank <= 2) { qualMark = 'Q'; advances = true; }
-    else if (rank <= 4) { qualMark = 'q'; advances = true; }
-  } else if (ctx.roundLabel === '準決勝') {
-    if (rank <= 3) { qualMark = 'Q'; advances = true; }
-    else if (rank <= 5) { qualMark = 'q'; advances = true; }
-  }
+  const finalTime = parseFloat(ctx.raceTime.toFixed(2));
+  const allResults = [
+    { name:`${save.playerName || 'あなた'} [No.${save.bibNumber || '101'}]`, isMe:true, time:finalTime },
+    ...ctx.rivals.map(r => ({
+      name:r.name, isMe:false,
+      time:r.finishTime ? parseFloat(r.finishTime.toFixed(2)) : parseFloat((finalTime + (Math.random()*1.4 - 0.5)).toFixed(2))
+    }))
+  ].sort((a,b)=>a.time - b.time);
 
-  const prize = calcPrizeByTierAndRank(ctx.meet.tier || 1, rank, isNewPB);
-  save.money += prize;
-  save.fatigue = Math.min(100, save.fatigue + (selectedEvent==='400'?18:selectedEvent==='200'?13:10));
+  const rank = allResults.findIndex(x=>x.isMe) + 1;
+  const prevPb = save.pb[selectedEvent];
+  const isNewPB = !prevPb || typeof prevPb.time !== 'number' || finalTime < prevPb.time;
+  if (isNewPB) save.pb[selectedEvent] = { time:finalTime, wind:ctx.wind };
+
   save.stats.mental = Math.min(100, (save.stats.mental || 15) + 1);
-  save.stats.technique = Math.min(100, (save.stats.technique || 15) + 1);
+  save.fatigue = Math.min(100, save.fatigue + (selectedEvent==='400'?24 : selectedEvent==='200'?17 : 13));
   save.counters.races++;
 
-  const evLabel = selectedEvent==='400r' ? '4×100mR' : `${selectedEvent}m`;
+  const isLastRound = ctx.roundIndex >= ctx.rounds.length - 1;
+  let qualMark = '';
+  let nextRoundBtnHTML = '';
+  if (!isLastRound) {
+    if (rank <= 3) {
+      qualMark = 'Q';
+      nextRoundBtnHTML = `<button class="btn success" onclick="closeModal();startRace(evDataById('${ctx.meet.id}','${ctx.meet.eventDate}'), ${ctx.roundIndex + 1});">▶ 次のラウンド（${ctx.rounds[ctx.roundIndex + 1]}）へ進む！</button>`;
+    } else if (rank <= 6) {
+      qualMark = 'q';
+      nextRoundBtnHTML = `<button class="btn success" onclick="closeModal();startRace(evDataById('${ctx.meet.id}','${ctx.meet.eventDate}'), ${ctx.roundIndex + 1});">▶ プラスワイルドカード(q)で次ラウンドへ！</button>`;
+    } else {
+      if (!save.completedRaces.includes(ctx.raceKey)) save.completedRaces.push(ctx.raceKey);
+    }
+  } else {
+    if (!save.completedRaces.includes(ctx.raceKey)) save.completedRaces.push(ctx.raceKey);
+  }
+
+  let prize = 0;
+  if (isLastRound || !qualMark) {
+    prize = calcPrizeByTierAndRank(ctx.meet.tier || 1, rank, isNewPB);
+    save.money += prize;
+  }
+
   save.raceHistory.push({
     date: save.gameDate,
     meetName: ctx.meet.name,
-    evLabel,
+    evLabel: selectedEvent==='400r' ? '4×100mR' : selectedEvent+'m',
     roundLabel: ctx.roundLabel,
     rank,
     qualMark,
@@ -3319,77 +3326,179 @@ function finishRace() {
     weather: ctx.weather.label
   });
 
-  if (!advances || ctx.roundLabel === '決勝') {
-    if (!save.completedRaces.includes(ctx.raceKey)) {
-      save.completedRaces.push(ctx.raceKey);
-    }
-  }
+  persist(); updateHeader();
 
-  const samples = [...ctx.speedSamples];
-  const meetRef = ctx.meet;
-  const nextRoundIdx = ctx.roundIndex + 1;
-  persist();
-  updateHeader();
-
-  cleanupRaceScene();
-  document.getElementById('race-overlay').classList.remove('active');
-
-  const qualText = qualMark === 'Q'
-    ? `<span class="qual-tag qual-Q">Q (着順通過)</span>`
-    : qualMark === 'q'
-      ? `<span class="qual-tag qual-q">q (タイム通過)</span>`
-      : '';
-
-  document.getElementById('modal-title').textContent = `🏁 ${ctx.meet.name} [${ctx.roundLabel}] 結果: ${rank}位！`;
+  const evLabel = selectedEvent==='400r'?'4×100mR':selectedEvent+'m';
+  document.getElementById('modal-title').textContent = `${ctx.meet.name} [${ctx.roundLabel}] 結果`;
   document.getElementById('modal-body').innerHTML = `
-    <div style="font-size:15px;font-weight:900;color:#dc2626;">記録: ${finalTime.toFixed(2)}秒 ${qualText} ${isNewPB?'<span style="color:#16a34a;">★自己ベスト更新！★</span>':''}</div>
-    <div style="font-size:12px;color:#475569;margin-top:4px;">天候: ${ctx.weather.label} / 風速: ${(ctx.wind>=0?'+':'')+ctx.wind.toFixed(1)}m / 賞金: <b style="color:#b45309;">+¥${prize.toLocaleString()}</b> / メンタル+1・技術+1</div>
+    <div style="font-size:16px;font-weight:900;color:#0284c7;">
+      ${evLabel} (${ctx.playerLane}レーン): <b>${finalTime.toFixed(2)}秒</b>（${rank}位 / 9レーン）
+      ${qualMark ? `<span class="qual-tag qual-${qualMark}">${qualMark}</span>` : ''}
+    </div>
+    <div style="font-size:12px;margin:4px 0;">
+      風: <b>${ctx.wind>=0?'+':''}${ctx.wind.toFixed(1)}m</b> / 天候: <b>${ctx.weather.label}</b> / メンタル+1
+      ${isNewPB?'<br><b style="color:#16a34a;">🎉 自己ベスト更新！</b>':''}
+      ${prize>0?`<br><b style="color:#b45309;">💰 大会賞金 +¥${prize.toLocaleString()} 獲得！</b>`:''}
+    </div>
     <canvas id="speed-graph" width="460" height="150"></canvas>
     <table class="startlist">
-      <thead><tr><th>順</th><th>選手</th><th>所属</th><th>記録</th></tr></thead>
-      <tbody>${standings.map((s,i)=>`<tr style="${s.isPlayer?'background:#fef9c3;font-weight:900;':''}"><td>${i+1}</td><td>${s.name}</td><td>${s.team}</td><td>${s.time.toFixed(2)}s</td></tr>`).join('')}</tbody>
+      <thead><tr><th>順</th><th>選手</th><th>タイム</th></tr></thead>
+      <tbody>${allResults.map((r,i)=>`<tr style="${r.isMe?'background:#e0f2fe;font-weight:900;':''}"><td>${i+1}</td><td>${r.name}</td><td>${r.time.toFixed(2)}s</td></tr>`).join('')}</tbody>
     </table>
   `;
-
-  const actions = [];
-  if (advances && ctx.roundLabel !== '決勝') {
-    const nextRoundName = ctx.roundLabel === '予選' && meetRef.format.includes('準決勝') ? '準決勝' : '決勝';
-    actions.push(`<button class="btn success" onclick="closeModal();startRace(evDataById('${meetRef.id}','${meetRef.eventDate}'),${nextRoundIdx});">🔥 ${nextRoundName}へ進む！</button>`);
-  }
-  actions.push(`<button class="btn" onclick="closeModal();renderMeets();">大会一覧へ戻る</button>`);
-  document.getElementById('modal-actions').innerHTML = actions.join('');
+  document.getElementById('modal-actions').innerHTML = `${nextRoundBtnHTML}<button class="btn" onclick="closeModal();switchScreen('race-select');">大会一覧へ戻る</button>`;
   document.getElementById('modal').classList.add('active');
-  drawSpeedGraph(samples);
+  setTimeout(() => drawSpeedGraph(ctx.speedSamples), 40);
 }
 
 function drawSpeedGraph(samples) {
   const c = document.getElementById('speed-graph');
-  if (!c) return;
+  if (!c || !samples || samples.length < 2) return;
   const ctx = c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
-  ctx.strokeRect(32, 12, c.width-44, c.height-28);
-  if (!samples || samples.length < 2) return;
-  const maxV = Math.max(10, ...samples);
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+  for (let g = 1; g <= 4; g++) {
+    const gy = (h - 20) * (g / 5) + 10;
+    ctx.beginPath(); ctx.moveTo(36, gy); ctx.lineTo(w - 10, gy); ctx.stroke();
+  }
+  const maxV = Math.max(12, ...samples);
   ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5;
   ctx.beginPath();
-  samples.forEach((v, i) => {
-    const x = 32 + (i / (samples.length - 1)) * (c.width - 48);
-    const y = c.height - 18 - (v / maxV) * (c.height - 34);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  samples.forEach((v, idx) => {
+    const x = 36 + (idx / (samples.length - 1)) * (w - 50);
+    const y = (h - 22) - (v / maxV) * (h - 36);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`最高 ${maxV.toFixed(1)} m/s`, 42, 16);
+}
+
+// ========== ショップ・持ち物・ミッション・プレゼント・フレンド ==========
+let invTab = 'spike', shopTab = 'spike';
+function setInvTab(t, el) { invTab = t; el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); el.classList.add('active'); renderInventory(); }
+function setShopTab(t, el) { shopTab = t; el.parentElement.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); el.classList.add('active'); renderShop(); }
+function spikeFullStatText(st) { return `反${st.rebound} 持${st.stamina} 耐${st.durability} 曲${st.corner} 軽${st.lightness}`; }
+
+function getDailyShopSpikes() {
+  const key = realTodayKey();
+  let seed = 0;
+  for (let i = 0; i < key.length; i++) seed = (seed * 37 + key.charCodeAt(i)) % 100000;
+  const pool = SPIKES.filter(s => s.id !== 'starter');
+  const count = 5 + (seed % 4);
+  const picked = [];
+  const used = new Set();
+  for (let i = 0; i < pool.length && picked.length < count; i++) {
+    const idx = (seed * 13 + i * 29) % pool.length;
+    if (!used.has(idx)) { used.add(idx); picked.push(pool[idx]); }
+  }
+  return picked;
+}
+function getDailyShopOutfits(cat) {
+  const key = realTodayKey();
+  let seed = cat.charCodeAt(0) * 101;
+  for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 100000;
+  const pool = OUTFITS[cat].filter(o => o.price > 0);
+  const count = Math.min(pool.length, 5 + (seed % 4));
+  const picked = [];
+  const used = new Set();
+  for (let i = 0; i < pool.length && picked.length < count; i++) {
+    const idx = (seed * 17 + i * 23) % pool.length;
+    if (!used.has(idx)) { used.add(idx); picked.push(pool[idx]); }
+  }
+  return picked;
+}
+
+function renderShop() {
+  syncCustomItemsFromAdmin();
+  document.getElementById('shop-date-lbl').textContent = `本日 (${realTodayKey()}) ラインナップ：毎日5〜8個ランダム更新`;
+  const box = document.getElementById('shop-content');
+  if (shopTab === 'spike') {
+    const list = getDailyShopSpikes();
+    box.innerHTML = list.map(s => {
+      const owned = save.ownedSpikes.includes(s.id);
+      return `<div class="rarity-frame ${s.rarity}"><div class="frame-inner"><span class="rarity-badge ${s.rarity}">${s.rarity}</span><div style="margin-top:8px;">${spikeSVG(s)}</div><div class="item-name">${s.name}</div><div class="item-sub">${s.sole} / ${spikeFullStatText(s.stats)}</div><div class="price-tag">¥${s.price.toLocaleString()}</div><button class="btn ${owned?'outline':''}" style="width:100%;" ${owned?'disabled':''} onclick="buyItem('spike','${s.id}',${s.price})">${owned?'所持済':'購入する'}</button></div></div>`;
+    }).join('');
+  } else {
+    const list = getDailyShopOutfits(shopTab);
+    const ownedArr = shopTab==='head'?save.ownedHead:shopTab==='top'?save.ownedTop:save.ownedBottom;
+    box.innerHTML = list.map(o => {
+      const owned = ownedArr.includes(o.id);
+      return `<div class="rarity-frame ${o.rarity}"><div class="frame-inner"><span class="rarity-badge ${o.rarity}">${o.rarity}</span><div style="margin-top:8px;">${outfitSVG(shopTab, o)}</div><div class="item-name">${o.name}</div><div class="price-tag">¥${o.price.toLocaleString()}</div><button class="btn ${owned?'outline':''}" style="width:100%;" ${owned?'disabled':''} onclick="buyItem('${shopTab}','${o.id}',${o.price})">${owned?'所持済':'購入する'}</button></div></div>`;
+    }).join('');
+  }
+}
+
+function buyItem(cat, id, price) {
+  if (save.money < price) return showMsg('資金不足', '賞金が足りません！大会・記録会やミッションで獲得しましょう。');
+  save.money -= price;
+  if (cat==='spike') save.ownedSpikes.push(id);
+  if (cat==='head') save.ownedHead.push(id);
+  if (cat==='top') save.ownedTop.push(id);
+  if (cat==='bottom') save.ownedBottom.push(id);
+  persist(); updateHeader(); renderShop();
+  showMsg('購入完了', '新しいアイテムを獲得しました！');
+}
+
+function renderInventory() {
+  syncCustomItemsFromAdmin();
+  const box = document.getElementById('inv-content');
+  if (invTab === 'spike') {
+    box.innerHTML = `<div class="grid-3">${save.ownedSpikes.map(id=>{
+      const s = SPIKES.find(x=>x.id===id)||SPIKES[0]; const eq = save.equipped.spike===s.id;
+      return `<div class="rarity-frame ${s.rarity} ${eq?'selected':''}" onclick="save.equipped.spike='${s.id}';persist();updateHeader();renderInventory();"><div class="frame-inner"><span class="rarity-badge ${s.rarity}">${s.rarity}</span><div style="margin-top:8px;">${spikeSVG(s)}</div><div class="item-name">${s.name}</div><div class="item-sub">${spikeFullStatText(s.stats)}</div><div class="item-sub" style="color:#0284c7;">${eq?'★装備中':'タップで装備'}</div></div></div>`;
+    }).join('')}</div>`;
+  } else if (['head','top','bottom'].includes(invTab)) {
+    const ownedArr = invTab==='head'?save.ownedHead:invTab==='top'?save.ownedTop:save.ownedBottom;
+    box.innerHTML = `<div class="grid-3">${ownedArr.map(id=>{
+      const o = OUTFITS[invTab].find(x=>x.id===id)||OUTFITS[invTab][0]; const eq = save.equipped[invTab]===o.id;
+      return `<div class="rarity-frame ${o.rarity} ${eq?'selected':''}" onclick="save.equipped['${invTab}']='${o.id}';persist();updateHeader();renderInventory();"><div class="frame-inner"><span class="rarity-badge ${o.rarity}">${o.rarity}</span><div style="margin-top:8px;">${outfitSVG(invTab, o)}</div><div class="item-name">${o.name}</div><div class="item-sub" style="color:#0284c7;">${eq?'★装備中':'タップで装備'}</div></div></div>`;
+    }).join('')}</div>`;
+  } else {
+    const a = save.appearance;
+    const hVal = Number(a.heightCm || 117).toFixed(1);
+    const wVal = Number(a.weightKg || 21).toFixed(1);
+    const maxHVal = Number(a.maxHeightCm || 175).toFixed(1);
+    box.innerHTML = `
+      <div style="background:#f0f9ff;border:2px solid #0284c7;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;">
+        <div style="font-weight:900;color:#0284c7;margin-bottom:4px;">📈 身体成長・体格記録（年齢・日付経過・練習で自動変化）</div>
+        <div>現在: <b>${getGradeDisplayLabel()}</b> / 身長: <b>${hVal} cm</b> / 体重: <b>${wVal} kg</b></div>
+        <div style="font-size:11px;color:#475569;margin-top:2px;">成長上限目安: ${maxHVal} cm（21歳頃まで成長し、30歳以降はゆるやかに変化します）</div>
+      </div>
+      <div style="font-weight:800;font-size:13px;">肌の色</div><div class="swatch-row">${SKIN_COLORS.map((c,i)=>`<div class="swatch ${a.skin===i?'active':''}" style="background:${c}" onclick="save.appearance.skin=${i};persist();updateHeader();renderInventory();"></div>`).join('')}</div>
+      <div style="font-weight:800;font-size:13px;margin-top:12px;">髪の色</div><div class="swatch-row">${HAIR_COLORS.map((c,i)=>`<div class="swatch ${a.hairColor===i?'active':''}" style="background:${c}" onclick="save.appearance.hairColor=${i};persist();updateHeader();renderInventory();"></div>`).join('')}</div>
+      <div style="font-weight:800;font-size:13px;margin-top:12px;">髪型</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${HAIR_STYLES.map(h=>`<button class="btn ${a.hairStyle===h.id?'':'outline'}" onclick="save.appearance.hairStyle='${h.id}';persist();updateHeader();renderInventory();">${h.name}</button>`).join('')}</div>
+      <div style="font-weight:800;font-size:13px;margin-top:12px;">体型</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${BODY_TYPES.map(b=>`<button class="btn ${a.body===b.id?'':'outline'}" onclick="save.appearance.body='${b.id}';persist();updateHeader();renderInventory();">${b.name}</button>`).join('')}</div>`;
+  }
 }
 
 function renderMissions() {
   document.getElementById('mission-list').innerHTML = MISSIONS.map(m => {
     const done = m.check(save), claimed = save.claimedMissions.includes(m.id);
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><b>${m.title}</b><div style="font-size:12px;color:#b45309;font-weight:700;">報酬: ¥${m.reward.toLocaleString()}</div></div><button class="btn ${claimed?'outline':'success'}" ${(!done||claimed)?'disabled':''} onclick="claimMission('${m.id}',${m.reward})">${claimed?'受取済':done?'受け取る':'未達成'}</button></div></div>`;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><div><b>${m.title}</b><div style="font-size:12px;color:#b45309;font-weight:800;">報酬: ¥${m.reward.toLocaleString()}</div></div><button class="btn ${claimed?'outline':'success'}" ${(done&&!claimed)?'':'disabled'} onclick="claimMission('${m.id}',${m.reward})">${claimed?'受取済':done?'受け取る':'未達成'}</button></div></div>`;
   }).join('');
 }
 function claimMission(id, reward) {
   if (save.claimedMissions.includes(id)) return;
   save.claimedMissions.push(id); save.money += reward; persist(); updateHeader(); renderMissions();
+  showMsg('ミッション達成', `¥${reward.toLocaleString()} を獲得しました！`);
+}
+
+function getGiftRewardLabel(g) {
+  const parts = [];
+  if (g.money) parts.push(`¥${Number(g.money).toLocaleString()}`);
+  if (g.spikeId) {
+    const sp = SPIKES.find(s => s.id === g.spikeId);
+    parts.push(`スパイク「${sp ? sp.name : g.spikeId}」`);
+  }
+  if (g.outfitCat && g.outfitId) {
+    const list = OUTFITS[g.outfitCat] || [];
+    const of = list.find(o => o.id === g.outfitId);
+    const catLabel = g.outfitCat === 'head' ? '頭衣装' : g.outfitCat === 'top' ? '上半身衣装' : '下半身衣装';
+    parts.push(`${catLabel}「${of ? of.name : g.outfitId}」`);
+  }
+  return parts.length ? parts.join(' + ') : '報酬なし';
 }
 
 function renderGifts() {
@@ -3405,216 +3514,126 @@ function renderGifts() {
   }
   document.getElementById('gift-list').innerHTML = gifts.map(g => {
     const claimed = save.claimedGifts.includes(g.id);
-    const parts = [];
-    if (g.money) parts.push(`¥${Number(g.money).toLocaleString()}`);
-    if (g.spikeId) parts.push(`スパイク: ${g.spikeId}`);
-    if (g.headId) parts.push(`頭: ${g.headId}`);
-    if (g.topId) parts.push(`上: ${g.topId}`);
-    if (g.bottomId) parts.push(`下: ${g.bottomId}`);
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${g.title}</b><div style="font-size:12px;color:#0284c7;">内容: ${parts.join(' / ') || 'ギフト'}</div></div><button class="btn ${claimed?'outline':'success'}" ${claimed?'disabled':''} onclick="claimGift('${g.id}')">${claimed?'受取済':'受け取る'}</button></div></div>`;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${g.title}</b><div style="font-size:12px;color:#b45309;font-weight:800;">${getGiftRewardLabel(g)}</div></div><button class="btn ${claimed?'outline':'success'}" ${claimed?'disabled':''} onclick="claimGift('${g.id}')">${claimed?'受取済':'受け取る'}</button></div></div>`;
   }).join('');
 }
-
 function claimGift(id) {
   syncRevokedGiftsFromAdmin();
-  if (save.claimedGifts.includes(id) || (save.revokedGiftIds || []).includes(id)) return;
-  const adm = getAdminState();
-  const g = (adm.gifts || []).find(x => x.id === id);
-  if (!g) return;
+  if ((save.revokedGiftIds || []).includes(id)) return showMsg('受取不可', 'このプレゼントは運営により取り消されました。');
+  const g = (getAdminState().gifts || []).find(x => x.id === id);
+  if (!g || save.claimedGifts.includes(id)) return;
   save.claimedGifts.push(id);
-  save.money += Number(g.money || 0);
-  if (g.spikeId && SPIKES.some(s=>s.id===g.spikeId) && !save.ownedSpikes.includes(g.spikeId)) save.ownedSpikes.push(g.spikeId);
-  if (g.headId && OUTFITS.head.some(o=>o.id===g.headId) && !save.ownedHead.includes(g.headId)) save.ownedHead.push(g.headId);
-  if (g.topId && OUTFITS.top.some(o=>o.id===g.topId) && !save.ownedTop.includes(g.topId)) save.ownedTop.push(g.topId);
-  if (g.bottomId && OUTFITS.bottom.some(o=>o.id===g.bottomId) && !save.ownedBottom.includes(g.bottomId)) save.ownedBottom.push(g.bottomId);
+  if (g.money) save.money += Number(g.money) || 0;
+  if (g.spikeId && !save.ownedSpikes.includes(g.spikeId)) save.ownedSpikes.push(g.spikeId);
+  if (g.outfitCat === 'head' && g.outfitId && !save.ownedHead.includes(g.outfitId)) save.ownedHead.push(g.outfitId);
+  if (g.outfitCat === 'top' && g.outfitId && !save.ownedTop.includes(g.outfitId)) save.ownedTop.push(g.outfitId);
+  if (g.outfitCat === 'bottom' && g.outfitId && !save.ownedBottom.includes(g.outfitId)) save.ownedBottom.push(g.outfitId);
   persist(); updateHeader(); renderGifts();
-  showMsg('プレゼント受取完了', `<b>${g.title}</b> を受け取りました！`);
-}
-
-let invTab = 'spike';
-function setInvTab(tab, el) {
-  invTab = tab; el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderInventory();
-}
-function spikeFullStatText(st) {
-  return `反${st.rebound} 持${st.stamina} 耐${st.durability} 曲${st.corner} 軽${st.lightness}`;
-}
-function renderInventory() {
-  syncCustomItemsFromAdmin();
-  const box = document.getElementById('inv-content');
-  if (invTab === 'body') {
-    const hVal = Number(save.appearance.heightCm || 117).toFixed(1);
-    const maxHVal = Number(save.appearance.maxHeightCm || 175).toFixed(1);
-    const wVal = Number(save.appearance.weightKg || 21).toFixed(1);
-    const gymW = Number(save.appearance.gymWeightBonus || 0).toFixed(2);
-    box.innerHTML = `
-      <div style="background:#f0f9ff;border:2px solid #0284c7;border-radius:12px;padding:10px;margin-bottom:12px;font-size:12px;">
-        <div style="font-weight:900;color:#0284c7;margin-bottom:4px;">📏 現在の身体・成長データ (${getGradeDisplayLabel()})</div>
-        <div>身長: <b>${hVal} cm</b>（成長限界予測: <b>${maxHVal} cm</b>） / 体重: <b>${wVal} kg</b>（練習・補強増量分: <b>+${gymW} kg</b>）</div>
-        <div style="color:#475569;margin-top:2px;">※日数の経過と学年進行で身長・体重が成長し、30歳以降はゆるやかに体力が変化します。</div>
-      </div>
-      <div style="font-weight:700;font-size:13px;">肌の色</div><div class="swatch-row">${SKIN_COLORS.map((c,i)=>`<div class="swatch ${save.appearance.skin===i?'active':''}" style="background:${c}" onclick="save.appearance.skin=${i};persist();updateHeader();renderInventory();"></div>`).join('')}</div>
-      <div style="font-weight:700;font-size:13px;margin-top:12px;">髪の色</div><div class="swatch-row">${HAIR_COLORS.map((c,i)=>`<div class="swatch ${save.appearance.hairColor===i?'active':''}" style="background:${c}" onclick="save.appearance.hairColor=${i};persist();updateHeader();renderInventory();"></div>`).join('')}</div>
-      <div style="font-weight:700;font-size:13px;margin-top:12px;">髪型</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${HAIR_STYLES.map(h=>`<button class="btn ${save.appearance.hairStyle===h.id?'':'outline'}" onclick="save.appearance.hairStyle='${h.id}';persist();updateHeader();renderInventory();">${h.name}</button>`).join('')}</div>
-      <div style="font-weight:700;font-size:13px;margin-top:12px;">体型</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${BODY_TYPES.map(b=>`<button class="btn ${save.appearance.body===b.id?'':'outline'}" onclick="save.appearance.body='${b.id}';persist();updateHeader();renderInventory();">${b.name}</button>`).join('')}</div>`;
-    return;
-  }
-  const ownedKey = invTab==='spike'?'ownedSpikes':invTab==='head'?'ownedHead':invTab==='top'?'ownedTop':'ownedBottom';
-  const list = invTab==='spike' ? SPIKES.filter(s=>save.ownedSpikes.includes(s.id)) : OUTFITS[invTab].filter(o=>save[ownedKey].includes(o.id));
-  box.innerHTML = `<div class="grid-3">${list.map(it=>{
-    const eq = save.equipped[invTab] === it.id;
-    const visual = invTab==='spike' ? spikeSVG(it) : outfitSVG(invTab, it);
-    const statLine = invTab==='spike' ? `<div class="item-sub">${it.sole} / ${spikeFullStatText(it.stats)}</div>` : '';
-    return `<div class="rarity-frame ${it.rarity} ${eq?'selected':''}" onclick="equipItem('${invTab}','${it.id}')"><div class="frame-inner"><span class="rarity-badge ${it.rarity}">${it.rarity}</span><div style="margin-top:8px;">${visual}</div><div class="item-name">${it.name}</div>${statLine}<div style="font-size:10px;font-weight:900;color:${eq?'#0284c7':'#16a34a'};">${eq?'装備中':'タップで装備'}</div></div></div>`;
-  }).join('')}</div>`;
-}
-function equipItem(cat, id) { save.equipped[cat] = id; persist(); updateHeader(); renderInventory(); }
-
-let shopTab = 'spike';
-function setShopTab(tab, el) { shopTab = tab; el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderShop(); }
-function getDailyShopItems(cat) {
-  syncCustomItemsFromAdmin();
-  const key = realTodayKey() + '_' + cat;
-  let seed = 0; for (let i=0;i<key.length;i++) seed = (seed*31 + key.charCodeAt(i)) % 100000;
-  const pool = cat==='spike' ? SPIKES.filter(s=>s.price>0) : OUTFITS[cat].filter(o=>o.price>0);
-  const scored = pool.map((it, idx) => ({ it, r: ((seed + idx * 97) % 1000) / 1000 })).sort((a,b)=>a.r-b.r);
-  const count = 5 + (seed % 4);
-  return scored.slice(0, Math.min(count, scored.length)).map(x=>x.it);
-}
-function renderShop() {
-  document.getElementById('shop-date-lbl').textContent = `本日(${realTodayKey()})の陳列: 5〜8個ランダム更新`;
-  const ownedKey = shopTab==='spike'?'ownedSpikes':shopTab==='head'?'ownedHead':shopTab==='top'?'ownedTop':'ownedBottom';
-  const items = getDailyShopItems(shopTab);
-  document.getElementById('shop-content').innerHTML = items.map(it=>{
-    const owned = save[ownedKey].includes(it.id);
-    const visual = shopTab==='spike' ? spikeSVG(it) : outfitSVG(shopTab, it);
-    const statLine = shopTab==='spike' ? `<div class="item-sub">${it.sole} / ${spikeFullStatText(it.stats)}</div>` : '';
-    return `<div class="rarity-frame ${it.rarity}"><div class="frame-inner"><span class="rarity-badge ${it.rarity}">${it.rarity}</span><div style="margin-top:8px;">${visual}</div><div class="item-name">${it.name}</div>${statLine}<div class="price-tag">¥${it.price.toLocaleString()}</div><button class="btn ${owned?'outline':'success'}" style="width:100%;margin-top:4px;" ${owned?'disabled':''} onclick="buyItem('${shopTab}','${it.id}',${it.price})">${owned?'所持済':'購入する'}</button></div></div>`;
-  }).join('');
-}
-function buyItem(cat, id, price) {
-  if (save.money < price) return showMsg('残高不足', '所持金が足りません。大会で入賞するかミッションを達成しましょう！');
-  const ownedKey = cat==='spike'?'ownedSpikes':cat==='head'?'ownedHead':cat==='top'?'ownedTop':'ownedBottom';
-  if (save[ownedKey].includes(id)) return;
-  save.money -= price; save[ownedKey].push(id); save.equipped[cat] = id;
-  persist(); updateHeader(); renderShop();
-  showMsg('購入＆装備完了', '新しいアイテムを購入して装備しました！');
+  showMsg('プレゼント受取', `「<b>${g.title}</b>」から <b>${getGiftRewardLabel(g)}</b> を受け取りました！`);
 }
 
 function renderFriends() {
   document.getElementById('friend-mycode-text').textContent = save.myCode;
-  const qrBox = document.getElementById('my-qr-box'); qrBox.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    new QRCode(qrBox, { text: JSON.stringify({ code: save.myCode, name: save.playerName }), width: 76, height: 76 });
-  }
-  const list = Array.isArray(save.friends) ? save.friends : [];
-  if (!list.length) {
-    document.getElementById('friend-list').innerHTML = `<div style="font-size:12px;color:#64748b;padding:4px 0;">登録されているフレンドはいません。</div>`;
-    return;
-  }
-  document.getElementById('friend-list').innerHTML = list.map((f, idx) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;background:#f8fafc;font-size:12px;">
-      <div>
-        <b>${f.name}</b> (${f.code}) — 競技者力 ${f.power} / 100mPB ${f.pb && f.pb['100'] ? f.pb['100']+'s' : '--.--s'}
-      </div>
-      <button class="btn danger" style="min-height:30px;padding:4px 10px;font-size:11px;" onclick="removeFriend(${idx})">削除</button>
-    </div>
-  `).join('');
+  const qrBox = document.getElementById('my-qr-box');
+  qrBox.innerHTML = '';
+  if (typeof QRCode !== 'undefined') new QRCode(qrBox, { text: save.myCode, width: 84, height: 84 });
+  document.getElementById('friend-list').innerHTML = save.friends.map(f=>`<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:12px;"><b>${f.name}</b> (${f.code}) — 戦力 ${f.power}</div>`).join('');
 }
-
-function removeFriend(idx) {
-  if (!Array.isArray(save.friends) || !save.friends[idx]) return;
-  const target = save.friends[idx];
-  save.friends.splice(idx, 1);
-  persist();
-  renderFriends();
-  showMsg('フレンド削除', `<b>${target.name}</b> (${target.code}) をフレンドから削除しました。`);
-}
-
 function openManualCodeModal() {
-  document.getElementById('modal-title').textContent = 'フレンドコードを入力';
+  const sampleList = KNOWN_FRIEND_DIRECTORY.map(x => `${x.code}（${x.name}）`).join(' / ');
+  document.getElementById('modal-title').textContent = 'フレンドコード入力';
   document.getElementById('modal-body').innerHTML = `
+    <div style="font-size:11px;color:#475569;margin-bottom:4px;">登録例: ${sampleList}</div>
     <input id="manual-code-input" class="text-input" placeholder="例: RK-SORA02">
-    <div id="code-err" style="color:#dc2626;font-size:12px;font-weight:900;min-height:18px;"></div>
   `;
-  document.getElementById('modal-actions').innerHTML = `<button class="btn success" onclick="submitManualCode()">追加</button><button class="btn outline" onclick="closeModal()">キャンセル</button>`;
+  document.getElementById('modal-actions').innerHTML = `<button class="btn" onclick="submitManualCode()">追加</button><button class="btn outline" onclick="closeModal()">キャンセル</button>`;
   document.getElementById('modal').classList.add('active');
 }
-
 function submitManualCode() {
-  const inputEl = document.getElementById('manual-code-input');
-  const errEl = document.getElementById('code-err');
-  const raw = (inputEl ? inputEl.value : '').trim().toUpperCase();
-  if (!raw || raw === save.myCode.toUpperCase()) {
-    if (errEl) errEl.textContent = 'プレイヤーが存在しません。';
-    return;
-  }
-
-  const found = KNOWN_FRIEND_DIRECTORY.find(p => p.code.toUpperCase() === raw);
-  if (!found) {
-    if (errEl) errEl.textContent = 'プレイヤーが存在しません。';
-    return;
-  }
-
-  if (!Array.isArray(save.friends)) save.friends = [];
-  if (!save.friends.some(f => f.code.toUpperCase() === found.code.toUpperCase())) {
-    save.friends.push({ ...found });
-    persist();
-  }
-  closeModal();
-  renderFriends();
-  showMsg('フレンド追加完了', `<b>${found.name}</b> (${found.code}) をフレンドに追加しました！`);
+  const code = (document.getElementById('manual-code-input').value || '').trim().toUpperCase();
+  if (!code) return;
+  if (save.friends.some(f => f.code === code)) { closeModal(); return showMsg('登録済み', 'すでにフレンド登録されています。'); }
+  const found = KNOWN_FRIEND_DIRECTORY.find(x => x.code === code);
+  const friendObj = found
+    ? { ...found }
+    : { code, name:'ライバル選手', power:280 + (code.length * 17) % 220, pb:{ '100':'12.65' } };
+  save.friends.push(friendObj);
+  persist(); closeModal(); renderFriends();
+  showMsg('フレンド追加', `<b>${friendObj.name}</b> (${friendObj.code}) を追加しました！`);
 }
 
 function openRetireModal() {
-  document.getElementById('modal-title').textContent = '⚠️ 引退（データリセット）の確認';
-  document.getElementById('modal-body').innerHTML = '現在の選手データ・記録・所持金・アイテムはすべてリセットされ、小学1年生からやり直します。本当によろしいですか？';
-  document.getElementById('modal-actions').innerHTML = `<button class="btn danger" onclick="executeRetire()">引退して最初から始める</button><button class="btn outline" onclick="closeModal()">キャンセル</button>`;
+  document.getElementById('modal-title').textContent = '⚠️ 現役引退の確認';
+  document.getElementById('modal-body').innerHTML = '本当に現役を引退しますか？<br>セーブデータが初期化され、<b>小学1年生 (6歳・2026年4月1日)</b> から新しくスタートします。';
+  document.getElementById('modal-actions').innerHTML = `<button class="btn danger" onclick="confirmRetire()">引退して最初から始める</button><button class="btn outline" onclick="closeModal()">キャンセル</button>`;
   document.getElementById('modal').classList.add('active');
 }
-function executeRetire() {
-  cleanupRaceScene();
+function confirmRetire() {
   const fresh = defaultData();
   fresh.myCode = save.myCode;
+  fresh.friends = save.friends;
   save = fresh;
-  persist(); closeModal(); switchScreen('home'); updateHeader();
-  showMsg('現役引退・再スタート', '新しい選手として小学1年生からスタートしました！');
+  persist();
+  closeModal();
+  switchScreen('home');
+  showMsg('新シーズン開幕！', '現役を引退し、<b>小学1年生 (6歳)</b> として新たな陸上人生がスタートしました！');
 }
 
-function showMsg(title, html) {
+function showMsg(title, bodyHTML) {
   document.getElementById('modal-title').innerHTML = title;
-  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-body').innerHTML = bodyHTML;
   document.getElementById('modal-actions').innerHTML = `<button class="btn" onclick="closeModal()">OK</button>`;
   document.getElementById('modal').classList.add('active');
 }
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 
+// 管理画面とのリアルタイム同期（storageイベント + BroadcastChannel + 定期ポーリング）
 window.addEventListener('storage', (e) => {
-  if (e.key === ADMIN_KEY || e.key === SAVE_KEY) {
+  if (!e || e.key === ADMIN_KEY || e.key === null) {
+    syncCustomItemsFromAdmin();
+    syncRevokedGiftsFromAdmin();
     updateHeader();
-    if (document.getElementById('screen-notice').classList.contains('active')) renderNotices();
-    if (document.getElementById('screen-gift').classList.contains('active')) renderGifts();
-    if (document.getElementById('screen-shop').classList.contains('active')) renderShop();
-    if (document.getElementById('screen-encyclopedia').classList.contains('active')) renderEncyclopedia();
-    if (document.getElementById('screen-race-select').classList.contains('active')) renderMeets();
-    if (document.getElementById('screen-settings').classList.contains('active')) renderSettings();
+    const active = document.querySelector('.screen.active');
+    if (active) {
+      const id = active.id.replace('screen-', '');
+      if (id === 'notice') renderNotices();
+      if (id === 'race-select') renderMeets();
+      if (id === 'gift') renderGifts();
+      if (id === 'shop') renderShop();
+      if (id === 'inventory') renderInventory();
+      if (id === 'encyclopedia') renderEncyclopedia();
+    }
   }
 });
 if (liveChannel) {
-  liveChannel.onmessage = () => {
-    updateHeader();
-    if (document.getElementById('screen-notice').classList.contains('active')) renderNotices();
-    if (document.getElementById('screen-gift').classList.contains('active')) renderGifts();
-    if (document.getElementById('screen-shop').classList.contains('active')) renderShop();
-    if (document.getElementById('screen-encyclopedia').classList.contains('active')) renderEncyclopedia();
-    if (document.getElementById('screen-race-select').classList.contains('active')) renderMeets();
-    if (document.getElementById('screen-settings').classList.contains('active')) renderSettings();
+  liveChannel.onmessage = (ev) => {
+    if (ev && ev.data && ev.data.type === 'ADMIN_UPDATED') {
+      if (ev.data.adminState) cachedAdminFallback = ev.data.adminState;
+      syncCustomItemsFromAdmin();
+      syncRevokedGiftsFromAdmin();
+      updateHeader();
+      const active = document.querySelector('.screen.active');
+      if (active) {
+        const id = active.id.replace('screen-', '');
+        if (id === 'notice') renderNotices();
+        if (id === 'race-select') renderMeets();
+        if (id === 'gift') renderGifts();
+        if (id === 'shop') renderShop();
+        if (id === 'inventory') renderInventory();
+        if (id === 'encyclopedia') renderEncyclopedia();
+      }
+    }
   };
 }
+setInterval(() => {
+  syncCustomItemsFromAdmin();
+  syncRevokedGiftsFromAdmin();
+  checkAdminOverlays();
+}, 1500);
 
 initHome();
-selectEvent('100');
 updateHeader();
-updatePwaUi();
+renderRelayPicker();
 </script>
 </body>
 </html>
