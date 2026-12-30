@@ -120,21 +120,21 @@
   .cal-date { font-size: 15px; font-weight: 900; color: #0369a1; }
   .cal-sub { font-size: 11px; color: #334155; font-weight: 800; }
 
-  .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .menu-btn {
     background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
     border: 2.5px solid var(--border); color: var(--text);
-    padding: 12px 10px; border-radius: 14px; font-size: 13px; font-weight: 900;
+    padding: 10px 9px; border-radius: 14px; font-size: 12.5px; font-weight: 900;
     cursor: pointer; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3px; min-height: 62px; box-shadow: 0 4px 0 var(--border);
+    justify-content: center; gap: 2px; min-height: 58px; box-shadow: 0 4px 0 var(--border);
     transition: transform 0.06s ease;
   }
   .menu-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
   .menu-btn.primary {
     grid-column: span 2; background: linear-gradient(135deg,#ef4444,#f97316,#facc15);
-    color: #0f172a; font-size: 16px; min-height: 72px; text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    color: #0f172a; font-size: 15.5px; min-height: 68px; text-shadow: 0 1px 0 rgba(255,255,255,0.6);
   }
-  .menu-btn span.sub { font-size: 11px; opacity: 0.9; font-weight: 800; }
+  .menu-btn span.sub { font-size: 10.5px; opacity: 0.9; font-weight: 800; }
 
   .bottom-nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -182,6 +182,9 @@
   .rarity-badge.R { background: #e2e8f0; color: #1e293b; }
   .rarity-badge.SR { background: #fef08a; color: #713f12; }
   .rarity-badge.SSR { background: linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6); color: #fff; }
+  .owned-pill { position: absolute; top: 4px; left: 4px; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; border: 1.5px solid #0f172a; }
+  .owned-pill.yes { background: #dcfce7; color: #166534; }
+  .owned-pill.no { background: #f1f5f9; color: #64748b; }
   .item-name { font-size: 11px; font-weight: 900; line-height: 1.25; }
   .item-sub { font-size: 10px; color: #334155; font-weight: 800; line-height: 1.3; }
   .price-tag { font-size: 12px; color: #b45309; font-weight: 900; margin-top: 2px; }
@@ -328,13 +331,15 @@
           🏁 PLAY / 大会・記録会エントリー
           <span class="sub">標準記録・予選→準決勝→決勝・400m/リレー</span>
         </button>
-        <button class="menu-btn" onclick="openRaceHistoryModal()">📜 大会・記録会 成績一覧<span class="sub" id="home-history-sub">これまでの出走記録</span></button>
         <button class="menu-btn" onclick="switchScreen('train')">💪 練習・休養・治療<span class="sub">10種メニュー・1日1回</span></button>
         <button class="menu-btn" onclick="switchScreen('team')">🏟️ 所属チーム選択<span class="sub">全33チーム・ステージ条件</span></button>
         <button class="menu-btn" onclick="switchScreen('mission')">🎯 ミッション<span class="sub">通貨GETのメイン</span></button>
-        <button class="menu-btn" onclick="switchScreen('gift')">🎁 プレゼント<span class="sub" id="gift-badge">受け取り確認</span></button>
-        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">スパイク・衣装・見た目・名前/ゼッケン</span></button>
+        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">スパイク・衣装・見た目</span></button>
         <button class="menu-btn" onclick="switchScreen('shop')">🛒 ショップ<span class="sub" id="home-shop-sub">現実日付で毎日0時更新</span></button>
+        <button class="menu-btn" onclick="switchScreen('encyclopedia')">📖 スパイク図鑑<span class="sub" id="home-dex-sub">全スパイク性能・見た目一覧</span></button>
+        <button class="menu-btn" onclick="openRaceHistoryModal()">📜 大会・記録会 成績一覧<span class="sub" id="home-history-sub">これまでの出走記録</span></button>
+        <button class="menu-btn" onclick="switchScreen('gift')">🎁 プレゼント<span class="sub" id="gift-badge">受け取り確認</span></button>
+        <button class="menu-btn" onclick="switchScreen('settings')">⚙️ 設定<span class="sub">名前/ゼッケン・プレゼント・引退</span></button>
       </div>
     </div>
   </div>
@@ -402,7 +407,7 @@
       <div class="tab" onclick="setInvTab('head', this)">頭衣装</div>
       <div class="tab" onclick="setInvTab('top', this)">上半身衣装</div>
       <div class="tab" onclick="setInvTab('bottom', this)">下半身衣装</div>
-      <div class="tab" onclick="setInvTab('body', this)">肌・髪・体型・身長体重・名前/ゼッケン</div>
+      <div class="tab" onclick="setInvTab('body', this)">肌・髪・体型・身長体重</div>
     </div>
     <div id="inv-content" class="card"></div>
   </div>
@@ -419,22 +424,65 @@
     <div id="shop-content" class="grid-2"></div>
   </div>
 
-  <!-- フレンド・設定 -->
-  <div id="screen-friends" class="screen">
-    <h2 class="section-title">フレンド・設定</h2>
+  <!-- スパイク図鑑 -->
+  <div id="screen-encyclopedia" class="screen">
+    <h2 class="section-title">📖 スパイク図鑑 <span style="font-size:12px;color:#0284c7;" id="dex-count-lbl"></span></h2>
+    <div class="card" style="padding:10px;">
+      <input id="dex-search" class="text-input" style="margin:0 0 8px 0;" placeholder="スパイク名・カラー・ソールで検索" oninput="renderEncyclopedia()">
+      <div class="tabs" style="margin-bottom:0;">
+        <div class="tab active" onclick="setDexFilter('ALL', this)">すべて</div>
+        <div class="tab" onclick="setDexFilter('OWNED', this)">所持中</div>
+        <div class="tab" onclick="setDexFilter('UNOWNED', this)">未所持</div>
+        <div class="tab" onclick="setDexFilter('SSR', this)">SSR</div>
+        <div class="tab" onclick="setDexFilter('SR', this)">SR</div>
+        <div class="tab" onclick="setDexFilter('R', this)">R</div>
+      </div>
+    </div>
+    <div id="dex-content" class="grid-2"></div>
+  </div>
+
+  <!-- 設定画面 -->
+  <div id="screen-settings" class="screen">
+    <h2 class="section-title">⚙️ 設定</h2>
     <div class="card">
-      <div style="font-size:13px;font-weight:800;margin-bottom:6px;">あなたのQRコード</div>
+      <div style="font-size:14px;font-weight:900;color:#0284c7;margin-bottom:6px;">選手名＆ナンバーカード番号の変更</div>
+      <div class="grid-2">
+        <div>
+          <label style="font-size:11px;font-weight:800;color:#475569;">選手名</label>
+          <input id="set-player-name" class="text-input" value="" maxlength="16" placeholder="例: スプリンター太郎">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:800;color:#475569;">ナンバーカードに表示される番号</label>
+          <input id="set-bib-num" class="text-input" value="" maxlength="6" placeholder="例: 101">
+        </div>
+      </div>
+      <button class="btn success" style="width:100%;" onclick="saveProfileFromSettings()">名前・ナンバーカード番号を保存</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="font-size:14px;font-weight:900;color:#0284c7;">🎁 プレゼントボックス確認</div>
+        <button class="btn outline" onclick="switchScreen('gift')">プレゼント画面を開く</button>
+      </div>
+      <div id="settings-gift-summary" style="font-size:12px;color:#334155;"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:6px;">あなたのQRコード・フレンド</div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
         <div id="my-qr-box" style="background:#fff;padding:6px;border:2px solid var(--border);border-radius:8px;"></div>
         <div style="font-size:12px;">
           <div>コード: <b id="friend-mycode-text" style="color:#0284c7;"></b></div>
-          <button class="btn outline" style="margin-top:6px;" onclick="openManualCodeModal()">コードで追加</button>
+          <button class="btn outline" style="margin-top:6px;" onclick="openManualCodeModal()">フレンドコード追加</button>
         </div>
       </div>
+      <div id="friend-list" style="margin-top:8px;"></div>
     </div>
-    <div id="friend-list"></div>
+
     <div class="card" style="border-color:var(--danger);">
-      <button class="btn danger" style="width:100%;" onclick="openRetireModal()">アカウントリセット（最初から）</button>
+      <div style="font-size:14px;font-weight:900;color:var(--danger);margin-bottom:6px;">引退（データのリセット）</div>
+      <div style="font-size:12px;color:#475569;margin-bottom:8px;">現役を引退し、セーブデータをすべて初期化して最初からやり直します。</div>
+      <button class="btn danger" style="width:100%;" onclick="openRetireModal()">引退する（データをリセット）</button>
       <div style="margin-top:8px;font-size:11px;text-align:center;">
         運営ツール: <a href="admin.html" style="color:#0284c7;font-weight:700;">管理サイトを開く</a>
       </div>
@@ -446,10 +494,11 @@
     <button class="nav-btn" data-screen="race-select" onclick="switchScreen('race-select')">🏁<span>大会</span></button>
     <button class="nav-btn" data-screen="train" onclick="switchScreen('train')">💪<span>練習</span></button>
     <button class="nav-btn" data-screen="team" onclick="switchScreen('team')">🏟️<span>チーム</span></button>
-    <button class="nav-btn" data-screen="mission" onclick="switchScreen('mission')">🎯<span>使命</span></button>
+    <button class="nav-btn" data-screen="mission" onclick="switchScreen('mission')">🎯<span>ミッション</span></button>
     <button class="nav-btn" data-screen="inventory" onclick="switchScreen('inventory')">🎒<span>持ち物</span></button>
     <button class="nav-btn" data-screen="shop" onclick="switchScreen('shop')">🛒<span>店</span></button>
-    <button class="nav-btn" data-screen="friends" onclick="switchScreen('friends')">👥<span>他</span></button>
+    <button class="nav-btn" data-screen="encyclopedia" onclick="switchScreen('encyclopedia')">📖<span>図鑑</span></button>
+    <button class="nav-btn" data-screen="settings" onclick="switchScreen('settings')">⚙️<span>設定</span></button>
   </div>
 </div>
 
@@ -499,7 +548,7 @@
 </div>
 
 <script>
-const SAVE_KEY = 'riku_life_v10';
+const SAVE_KEY = 'riku_life_v11';
 const ADMIN_KEY = 'riku_admin_v1';
 
 // ========== Web Audio 効果音 ==========
@@ -629,36 +678,78 @@ const RELAY_POOL = [
   { id:'rm4', name:'イトウ ソウマ', speedMult:0.96 }
 ];
 
+// 現実にあるスパイクモデル群＋色違い104種類生成（合計100種類以上の現実モデル＆色違い）
+const REAL_SPIKE_MODELS = [
+  { baseId:'maxfly_2', jp:'ナイキ エアズーム マックスフライ 2', rarity:'SSR', price:175000, sole:'厚底', r:99, st:90, du:54, co:86, li:96 },
+  { baseId:'maxfly_1', jp:'ナイキ エアズーム マックスフライ', rarity:'SSR', price:152000, sole:'厚底', r:97, st:88, du:52, co:83, li:93 },
+  { baseId:'prime_sp4', jp:'アディダス アディゼロ プライム SP4', rarity:'SSR', price:195000, sole:'厚底', r:100, st:94, du:56, co:95, li:99 },
+  { baseId:'prime_sp3', jp:'アディダス アディゼロ プライム SP3', rarity:'SSR', price:180000, sole:'厚底', r:98, st:93, du:55, co:93, li:97 },
+  { baseId:'prime_sp2', jp:'アディダス アディゼロ プライム SP2', rarity:'SSR', price:165000, sole:'厚底', r:95, st:91, du:55, co:91, li:95 },
+  { baseId:'metaspeed_sp2', jp:'アシックス メタスピード SP 2', rarity:'SSR', price:170000, sole:'厚底', r:97, st:92, du:58, co:90, li:94 },
+  { baseId:'metaspeed_sp', jp:'アシックス メタスピード SP', rarity:'SSR', price:155000, sole:'厚底', r:94, st:89, du:60, co:88, li:92 },
+  { baseId:'chrono_inx_neo', jp:'ミズノ クロノインクス NEO', rarity:'SR', price:64000, sole:'厚底', r:87, st:76, du:60, co:87, li:91 },
+  { baseId:'chrono_inx_9', jp:'ミズノ クロノインクス 9', rarity:'SR', price:56000, sole:'薄底', r:83, st:72, du:62, co:85, li:89 },
+  { baseId:'jetsprint_3', jp:'アシックス ジェットスプリント 3', rarity:'SR', price:54000, sole:'薄底', r:80, st:74, du:65, co:84, li:86 },
+  { baseId:'cyberblade_17', jp:'アシックス サイバーブレード 17', rarity:'SR', price:47000, sole:'薄底', r:76, st:70, du:68, co:83, li:81 },
+  { baseId:'sp_blade_10', jp:'アシックス SPブレード 10', rarity:'SR', price:45000, sole:'薄底', r:75, st:73, du:70, co:81, li:80 },
+  { baseId:'sprint_neo', jp:'ミズノ スプリント NEO', rarity:'SR', price:51000, sole:'薄底', r:79, st:75, du:66, co:82, li:84 },
+  { baseId:'evospeed_nitro2', jp:'プーマ エヴォスピード ニトロ エリート 2', rarity:'SSR', price:185000, sole:'厚底', r:98, st:92, du:55, co:89, li:97 },
+  { baseId:'evospeed_tokyo', jp:'プーマ エヴォスピード トーキョー', rarity:'SR', price:62000, sole:'厚底', r:85, st:78, du:60, co:86, li:90 },
+  { baseId:'superfly_elite2', jp:'ナイキ ズーム スーパーフライ エリート 2', rarity:'SSR', price:158000, sole:'厚底', r:95, st:87, du:56, co:87, li:94 },
+  { baseId:'ja_fly_3', jp:'ナイキ ズーム JA フライ 3', rarity:'SR', price:53000, sole:'薄底', r:80, st:74, du:64, co:83, li:87 },
+  { baseId:'fuelcell_flite_s', jp:'ニューバランス FuelCell Flite-S', rarity:'SR', price:65000, sole:'厚底', r:88, st:79, du:61, co:85, li:89 },
+  { baseId:'heatflat_12', jp:'アシックス ヒートフラット 12', rarity:'R', price:14300, sole:'薄底', r:50, st:54, du:85, co:62, li:58 },
+  { baseId:'heatsprint_13', jp:'アシックス ヒートスプリント 13', rarity:'R', price:14000, sole:'薄底', r:49, st:52, du:86, co:60, li:56 },
+  { baseId:'effort_14', jp:'アシックス エフォート 14', rarity:'R', price:11880, sole:'薄底', r:44, st:48, du:88, co:55, li:50 },
+  { baseId:'x_first_3', jp:'ミズノ エックスファースト 3', rarity:'R', price:11550, sole:'薄底', r:43, st:47, du:88, co:54, li:49 },
+  { baseId:'sprintstar', jp:'アディダス アディゼロ スプリントスター', rarity:'R', price:14300, sole:'薄底', r:48, st:53, du:84, co:61, li:57 },
+  { baseId:'rival_sprint', jp:'ナイキ ズーム ライバル スプリント', rarity:'R', price:16500, sole:'薄底', r:56, st:55, du:81, co:62, li:63 },
+  { baseId:'dragonfly_2', jp:'ナイキ ズームX ドラゴンフライ 2', rarity:'SSR', price:148000, sole:'厚底', r:92, st:98, du:60, co:91, li:99 },
+  { baseId:'air_zoom_victory2', jp:'ナイキ エアズーム ヴィクトリー 2', rarity:'SSR', price:150000, sole:'厚底', r:93, st:97, du:58, co:90, li:98 }
+];
+
+const COLOR_VARIANTS = [
+  { suffix:'ハイパーピンク', upper:'#ec4899', midsole:'#fdf4ff', accent:'#facc15', pin:'#facc15', color:0xec4899, modR:1, modL:1 },
+  { suffix:'エレクトリックブルー', upper:'#2563eb', midsole:'#eff6ff', accent:'#38bdf8', pin:'#38bdf8', color:0x2563eb, modR:0, modL:1 },
+  { suffix:'ソーラーレッド', upper:'#ef4444', midsole:'#fef2f2', accent:'#fde047', pin:'#facc15', color:0xef4444, modR:1, modL:0 },
+  { suffix:'シグナルグリーン', upper:'#16a34a', midsole:'#f0fdf4', accent:'#bef264', pin:'#bef264', color:0x16a34a, modR:0, modL:0 }
+];
+
+const GENERATED_104_SPIKES = [];
+REAL_SPIKE_MODELS.forEach((m, mIdx) => {
+  COLOR_VARIANTS.forEach((cv, cIdx) => {
+    const id = `${m.baseId}_c${cIdx+1}`;
+    GENERATED_104_SPIKES.push({
+      id,
+      name: `${m.jp} (${cv.suffix})`,
+      rarity: m.rarity,
+      price: m.price + cIdx * 1000,
+      sole: m.sole,
+      upper: cv.upper,
+      midsole: cv.midsole,
+      accent: cv.accent,
+      pinColor: cv.pin,
+      color: cv.color,
+      stats: {
+        rebound: Math.min(100, m.r + cv.modR),
+        stamina: m.st,
+        durability: m.du,
+        corner: m.co + ((mIdx + cIdx) % 2),
+        lightness: Math.min(100, m.li + cv.modL)
+      }
+    });
+  });
+});
+
 const BASE_SPIKES = [
   { id:'starter', name:'初期スパイク', rarity:'R', price:0, sole:'薄底', upper:'#64748b', midsole:'#e2e8f0', accent:'#ffffff', pin:'#94a3b8', color:0x64748b, r:30, st:35, du:80, co:40, li:40 },
-  { id:'heat_flat_r', name:'ヒートフラット (レッド)', rarity:'R', price:11000, sole:'薄底', upper:'#ef4444', midsole:'#ffffff', accent:'#facc15', pin:'#e2e8f0', color:0xef4444, r:46, st:50, du:86, co:58, li:54 },
-  { id:'heat_flat_b', name:'ヒートフラット (ブルー)', rarity:'R', price:11000, sole:'薄底', upper:'#2563eb', midsole:'#ffffff', accent:'#38bdf8', pin:'#e2e8f0', color:0x2563eb, r:46, st:50, du:86, co:58, li:54 },
-  { id:'heat_flat_g', name:'ヒートフラット (グリーン)', rarity:'R', price:11000, sole:'薄底', upper:'#16a34a', midsole:'#ffffff', accent:'#bef264', pin:'#e2e8f0', color:0x16a34a, r:46, st:50, du:86, co:58, li:54 },
-  { id:'heat_flat_y', name:'ヒートフラット (イエロー)', rarity:'R', price:11500, sole:'薄底', upper:'#eab308', midsole:'#0f172a', accent:'#ef4444', pin:'#facc15', color:0xeab308, r:47, st:51, du:86, co:59, li:55 },
-  { id:'geo_versus', name:'ジオバーサス', rarity:'R', price:14500, sole:'薄底', upper:'#1d4ed8', midsole:'#f8fafc', accent:'#facc15', pin:'#f8fafc', color:0x1d4ed8, r:52, st:49, du:79, co:63, li:61 },
-  { id:'zoom_rival_s', name:'ズームライバルスプリント', rarity:'R', price:18500, sole:'薄底', upper:'#e11d48', midsole:'#ffffff', accent:'#0f172a', pin:'#cbd5e1', color:0xe11d48, r:58, st:54, du:80, co:59, li:64 },
-  { id:'chrono_inx_9', name:'クロノインクス9', rarity:'SR', price:54000, sole:'薄底', upper:'#0284c7', midsole:'#f8fafc', accent:'#38bdf8', pin:'#ffffff', color:0x0284c7, r:81, st:71, du:60, co:83, li:87 },
-  { id:'chrono_inx_9_r', name:'クロノインクス9 (クリムゾン)', rarity:'SR', price:55000, sole:'薄底', upper:'#dc2626', midsole:'#f8fafc', accent:'#facc15', pin:'#ffffff', color:0xdc2626, r:81, st:71, du:60, co:83, li:87 },
-  { id:'chrono_inx_neo', name:'クロノインクスNEO', rarity:'SR', price:62000, sole:'薄底', upper:'#06b6d4', midsole:'#0f172a', accent:'#fde047', pin:'#fde047', color:0x06b6d4, r:85, st:74, du:58, co:86, li:90 },
-  { id:'cyber_blade', name:'サイバーブレード16', rarity:'SR', price:46000, sole:'薄底', upper:'#f97316', midsole:'#0f172a', accent:'#fef08a', pin:'#facc15', color:0xf97316, r:76, st:68, du:66, co:85, li:79 },
-  { id:'maxfly_1', name:'エアズームマックスフライ', rarity:'SSR', price:150000, sole:'厚底', upper:'#ec4899', midsole:'#fdf4ff', accent:'#facc15', pin:'#facc15', color:0xec4899, r:98, st:88, du:50, co:82, li:92 },
-  { id:'maxfly_1_b', name:'エアズームマックスフライ (コバルト)', rarity:'SSR', price:152000, sole:'厚底', upper:'#2563eb', midsole:'#eff6ff', accent:'#facc15', pin:'#facc15', color:0x2563eb, r:98, st:88, du:50, co:82, li:92 },
-  { id:'maxfly_2', name:'エアズームマックスフライ2', rarity:'SSR', price:175000, sole:'厚底', upper:'#f43f5e', midsole:'#ffffff', accent:'#38bdf8', pin:'#facc15', color:0xf43f5e, r:100, st:90, du:52, co:85, li:95 },
-  { id:'prime_sp2', name:'アディゼロプライムSP2', rarity:'SSR', price:165000, sole:'厚底', upper:'#10b981', midsole:'#ecfdf5', accent:'#111827', pin:'#38bdf8', color:0x10b981, r:96, st:92, du:55, co:92, li:96 },
-  { id:'prime_sp3', name:'アディゼロプライムSP3', rarity:'SSR', price:190000, sole:'厚底', upper:'#0d9488', midsole:'#0f172a', accent:'#facc15', pin:'#facc15', color:0x0d9488, r:99, st:95, du:56, co:95, li:99 },
-  { id:'sprintstar', name:'アディゼロ スプリントスター', rarity:'R', price:12500, sole:'薄底', upper:'#3b82f6', midsole:'#ffffff', accent:'#f97316', pin:'#e2e8f0', color:0x3b82f6, r:48, st:52, du:84, co:60, li:58 },
-  { id:'evospeed_sprint', name:'プーマ エヴォスピード スプリント', rarity:'SR', price:58000, sole:'厚底', upper:'#facc15', midsole:'#0f172a', accent:'#ef4444', pin:'#facc15', color:0xfacc15, r:84, st:76, du:62, co:84, li:88 },
-  { id:'evospeed_tokyo', name:'プーマ エヴォスピード トーキョー', rarity:'SR', price:64000, sole:'厚底', upper:'#a855f7', midsole:'#ffffff', accent:'#22d3ee', pin:'#ffffff', color:0xa855f7, r:86, st:78, du:59, co:87, li:91 },
-  { id:'chrono_onyx2', name:'クロノオニキス2', rarity:'SR', price:60000, sole:'薄底', upper:'#f8fafc', midsole:'#0f172a', accent:'#0f172a', pin:'#facc15', color:0xf8fafc, r:87, st:72, du:57, co:88, li:92 },
-  { id:'geo_sprint4', name:'ジオスプリント4', rarity:'R', price:19500, sole:'薄底', upper:'#0ea5e9', midsole:'#f8fafc', accent:'#facc15', pin:'#cbd5e1', color:0x0ea5e9, r:60, st:56, du:78, co:65, li:66 },
-  { id:'zoom_ja_fly3', name:'ズームJAフライ3', rarity:'SR', price:52000, sole:'薄底', upper:'#22c55e', midsole:'#ffffff', accent:'#0f172a', pin:'#e2e8f0', color:0x22c55e, r:79, st:73, du:63, co:82, li:86 },
-  { id:'zoom_superfly_elite2', name:'ズームスーパーフライエリート2', rarity:'SSR', price:155000, sole:'厚底', upper:'#eab308', midsole:'#111827', accent:'#ef4444', pin:'#facc15', color:0xeab308, r:95, st:86, du:54, co:86, li:94 },
-  { id:'prime_sp4', name:'アディゼロプライムSP4', rarity:'SSR', price:205000, sole:'厚底', upper:'#6366f1', midsole:'#0f172a', accent:'#38bdf8', pin:'#facc15', color:0x6366f1, r:100, st:96, du:57, co:96, li:100 },
-  { id:'fuelcell_flite_s', name:'ニューバランス FuelCell Flite-S', rarity:'SR', price:66000, sole:'厚底', upper:'#f43f5e', midsole:'#0f172a', accent:'#facc15', pin:'#ffffff', color:0xf43f5e, r:88, st:79, du:60, co:85, li:89 },
-  { id:'geo_spurt_md', name:'ジオスパートMD', rarity:'SR', price:49000, sole:'薄底', upper:'#ec4899', midsole:'#ffffff', accent:'#0f172a', pin:'#cbd5e1', color:0xec4899, r:74, st:85, du:68, co:80, li:82 },
-  { id:'zoom_matumbo3', name:'ズームマトゥンボ3', rarity:'R', price:17000, sole:'薄底', upper:'#f97316', midsole:'#ffffff', accent:'#2563eb', pin:'#cbd5e1', color:0xf97316, r:55, st:74, du:82, co:70, li:72 },
-  { id:'dragonfly_xc', name:'ズームXドラゴンフライ', rarity:'SSR', price:145000, sole:'厚底', upper:'#38bdf8', midsole:'#0f172a', accent:'#facc15', pin:'#facc15', color:0x38bdf8, r:92, st:97, du:58, co:90, li:98 }
+  ...GENERATED_104_SPIKES.map(s => ({
+    id:s.id, name:s.name, rarity:s.rarity, price:s.price, sole:s.sole,
+    upper:s.upper, midsole:s.midsole, accent:s.accent, pin:s.pinColor, color:s.color,
+    r:s.stats.rebound, st:s.stats.stamina, du:s.stats.durability, co:s.stats.corner, li:s.stats.lightness
+  }))
 ];
+
 const SPIKES = BASE_SPIKES.map(s => ({
   id:s.id, name:s.name, rarity:s.rarity, price:s.price, sole:s.sole,
   upper:s.upper, midsole:s.midsole, accent:s.accent, pinColor:s.pin, color:s.color,
@@ -894,6 +985,7 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.3 });
   const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.25 });
   const soleMat = new THREE.MeshStandardMaterial({ color: spikeItem.sole==='厚底' ? 0xfacc15 : 0xf8fafc });
+  const accentMat = new THREE.MeshStandardMaterial({ color: spikeItem.accent || 0xffffff, roughness:0.3 });
 
   const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.36 * sx, 0.24, 0.24 * sx), botMat);
   pelvis.position.set(0, 0.96, 0);
@@ -904,6 +996,10 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   torso.position.set(0, 0.28, 0);
   const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.43 * sx, 0.045, 0.27 * sx), topStripeMat);
   chestBand.position.set(0, 0.36, 0);
+  const sideTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.50, 0.04), topStripeMat);
+  sideTrimL.position.set(-0.215 * sx, 0.28, 0);
+  const sideTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.50, 0.04), topStripeMat);
+  sideTrimR.position.set(0.215 * sx, 0.28, 0);
 
   const bibMat = new THREE.MeshBasicMaterial({ map: makeBibTexture(bibText) });
   const bibBack = new THREE.Mesh(new THREE.PlaneGeometry(0.28 * sx, 0.14), bibMat);
@@ -921,7 +1017,7 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat); eyeL.position.set(-0.075, 0.86, 0.22);
   const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat); eyeR.position.set(0.075, 0.86, 0.22);
 
-  chest.add(torso, chestBand, bibBack, bibFront, neck, head, eyeL, eyeR);
+  chest.add(torso, chestBand, sideTrimL, sideTrimR, bibBack, bibFront, neck, head, eyeL, eyeR);
 
   if (appData.hairStyle !== 'buzz') {
     const hair = new THREE.Mesh(
@@ -941,7 +1037,9 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   if (headItem.color) {
     const acc = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.08, 0.47), new THREE.MeshStandardMaterial({ color: headItem.color }));
     acc.position.set(0, headItem.id==='crown' ? 1.07 : 0.93, 0.02);
-    chest.add(acc);
+    const accStripe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.024, 0.48), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
+    accStripe.position.set(0, headItem.id==='crown' ? 1.07 : 0.93, 0.02);
+    chest.add(acc, accStripe);
   }
 
   function makeArm(side) {
@@ -978,7 +1076,7 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
     const shoeGroup = new THREE.Group();
     shoeGroup.position.set(0, -0.41, 0.05);
     const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.145 * sx, shoeH, 0.30), shoeMat);
-    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.152 * sx, 0.025, 0.24), new THREE.MeshStandardMaterial({ color: spikeItem.accent }));
+    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.152 * sx, 0.026, 0.24), accentMat);
     shoeAccent.position.set(0, shoeH * 0.15, 0.02);
     const sole = new THREE.Mesh(new THREE.BoxGeometry(0.155 * sx, 0.035, 0.32), soleMat);
     sole.position.set(0, -shoeH * 0.55, 0);
@@ -1076,14 +1174,16 @@ function animateRunnerPose(r, phase, speedRatio = 1, leanForward = 0.2, holdSide
 
 function spikeSVG(s) {
   const thick = s.sole === '厚底';
-  return `<svg width="88" height="46" viewBox="0 0 88 46">
-    <path d="M8 35 Q28 37 58 35 L80 31 Q83 29 80 26 L68 26 L48 30 L12 30 Z" fill="${s.midsole}" stroke="#1e293b" stroke-width="1.3"/>
-    ${thick ? `<path d="M8 38 Q30 41 60 38 L80 33 L80 30 L58 35 Z" fill="${s.accent}" stroke="#0f172a" stroke-width="1"/>` : ''}
-    <path d="M10 30 L14 13 Q21 8 28 14 L38 21 L56 18 Q68 17 78 26 L54 30 L12 30 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.3"/>
-    <path d="M18 25 Q40 23 68 23" stroke="${s.accent}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <polygon points="60,34 62,42 64,34" fill="${s.pinColor}"/>
-    <polygon points="67,33 69,41 71,33" fill="${s.pinColor}"/>
-    <polygon points="74,32 76,40 78,32" fill="${s.pinColor}"/>
+  return `<svg width="96" height="50" viewBox="0 0 96 50">
+    <path d="M8 37 Q30 40 62 37 L86 32 Q89 29 85 26 L71 26 L50 31 L12 31 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.5"/>
+    ${thick ? `<path d="M7 40 Q32 44 64 40 L86 34 L86 31 L62 37 Z" fill="${s.accent}" stroke="#0f172a" stroke-width="1.2"/>` : ''}
+    <path d="M10 31 L15 12 Q23 7 31 14 L42 21 L60 17 Q74 16 84 26 L56 31 L12 31 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
+    <path d="M22 25 L48 19" stroke="${s.accent}" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M16 28 Q42 26 74 24" stroke="#ffffff" stroke-width="1.4" fill="none" stroke-dasharray="3 2"/>
+    <polygon points="62,36 64,45 66,36" fill="${s.pinColor}"/>
+    <polygon points="69,35 71,44 73,35" fill="${s.pinColor}"/>
+    <polygon points="76,34 78,43 80,34" fill="${s.pinColor}"/>
+    <polygon points="82,32 84,41 86,32" fill="${s.pinColor}"/>
   </svg>`;
 }
 
@@ -1093,27 +1193,29 @@ function outfitSVG(cat, item) {
   const cStr = hex(item.stripe);
   if (cat === 'head') {
     if (!item.color) {
-      return `<svg width="72" height="44" viewBox="0 0 72 44"><circle cx="36" cy="24" r="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/><text x="36" y="28" text-anchor="middle" font-size="9" fill="#475569" font-weight="bold">NONE</text></svg>`;
+      return `<svg width="76" height="46" viewBox="0 0 76 46"><circle cx="38" cy="25" r="14" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/><text x="38" y="29" text-anchor="middle" font-size="9" fill="#475569" font-weight="bold">NONE</text></svg>`;
     }
-    return `<svg width="72" height="44" viewBox="0 0 72 44">
-      <circle cx="36" cy="25" r="13" fill="#fde0bd" stroke="#0f172a" stroke-width="1.6"/>
-      <path d="M18 20 Q36 8 54 20 L52 25 Q36 15 20 25 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.6"/>
-      <line x1="21" y1="22" x2="51" y2="22" stroke="${cStr}" stroke-width="2.5"/>
+    return `<svg width="76" height="46" viewBox="0 0 76 46">
+      <circle cx="38" cy="26" r="13" fill="#fde0bd" stroke="#0f172a" stroke-width="1.6"/>
+      <path d="M18 20 Q38 7 58 20 L55 26 Q38 15 21 26 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.6"/>
+      <line x1="21" y1="22" x2="55" y2="22" stroke="${cStr}" stroke-width="2.6"/>
+      <path d="M54 22 L66 26 L63 29 L53 25 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.3"/>
     </svg>`;
   }
   if (cat === 'top') {
-    return `<svg width="72" height="46" viewBox="0 0 72 46">
-      <path d="M22 8 L28 8 L36 16 L44 8 L50 8 L58 18 L51 24 L48 20 L48 40 L24 40 L24 20 L21 24 L14 18 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-      <line x1="24" y1="23" x2="48" y2="23" stroke="${cStr}" stroke-width="3"/>
-      <line x1="25" y1="20" x2="25" y2="39" stroke="${cStr}" stroke-width="2"/>
-      <line x1="47" y1="20" x2="47" y2="39" stroke="${cStr}" stroke-width="2"/>
+    return `<svg width="76" height="48" viewBox="0 0 76 48">
+      <path d="M23 7 L29 7 L38 16 L47 7 L53 7 L62 18 L54 25 L50 20 L50 42 L26 42 L26 20 L22 25 L14 18 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="26" y1="24" x2="50" y2="24" stroke="${cStr}" stroke-width="3.2"/>
+      <line x1="27" y1="20" x2="27" y2="41" stroke="${cStr}" stroke-width="2.2"/>
+      <line x1="49" y1="20" x2="49" y2="41" stroke="${cStr}" stroke-width="2.2"/>
+      <circle cx="38" cy="31" r="4" fill="none" stroke="${cStr}" stroke-width="1.6"/>
     </svg>`;
   }
-  return `<svg width="72" height="46" viewBox="0 0 72 46">
-    <path d="M18 10 L54 10 L57 38 L39 38 L36 22 L33 38 L15 38 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-    <line x1="18" y1="12" x2="54" y2="12" stroke="${cStr}" stroke-width="2.5"/>
-    <line x1="21" y1="14" x2="18" y2="36" stroke="${cStr}" stroke-width="2.5"/>
-    <line x1="51" y1="14" x2="54" y2="36" stroke="${cStr}" stroke-width="2.5"/>
+  return `<svg width="76" height="48" viewBox="0 0 76 48">
+    <path d="M18 10 L58 10 L61 40 L41 40 L38 22 L35 40 L15 40 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+    <line x1="18" y1="12" x2="58" y2="12" stroke="${cStr}" stroke-width="2.8"/>
+    <line x1="21" y1="14" x2="18" y2="38" stroke="${cStr}" stroke-width="2.6"/>
+    <line x1="55" y1="14" x2="58" y2="38" stroke="${cStr}" stroke-width="2.6"/>
   </svg>`;
 }
 
@@ -1290,6 +1392,7 @@ function updateHeader() {
   document.getElementById('home-spike-label').textContent = `装備: ${getCurrentSpike().name} (${save.appearance.heightCm}cm/${save.appearance.weightKg}kg)`;
   document.getElementById('home-status-summary').textContent = `ピッチ: ${getPitchValue().toFixed(2)}歩/秒 | ストライド: ${getStrideValue().toFixed(2)}m | 疲労: ${f}%`;
   document.getElementById('home-shop-sub').textContent = `ショップ日付: ${realTodayKey()} (毎日0時更新)`;
+  document.getElementById('home-dex-sub').textContent = `所持 ${save.ownedSpikes.length}/${SPIKES.length}種収録`;
   document.getElementById('home-history-sub').textContent = `全${save.raceHistory.length}件の出走記録`;
 
   const adm = getAdminState();
@@ -1311,7 +1414,89 @@ function switchScreen(name) {
   if (name === 'gift') renderGifts();
   if (name === 'inventory') renderInventory();
   if (name === 'shop') renderShop();
-  if (name === 'friends') renderFriends();
+  if (name === 'encyclopedia') renderEncyclopedia();
+  if (name === 'settings') renderSettings();
+}
+
+function renderSettings() {
+  document.getElementById('set-player-name').value = save.playerName || '';
+  document.getElementById('set-bib-num').value = save.bibNumber || '';
+  const adm = getAdminState();
+  const unclaimed = adm.gifts.filter(g => !save.claimedGifts.includes(g.id)).length;
+  document.getElementById('settings-gift-summary').innerHTML = `全${adm.gifts.length}件中、未受取のプレゼントは <b>${unclaimed}件</b> です。`;
+  renderFriends();
+}
+
+function saveProfileFromSettings() {
+  const n = (document.getElementById('set-player-name').value || '').trim() || 'スプリンター太郎';
+  const b = (document.getElementById('set-bib-num').value || '').trim() || '101';
+  save.playerName = n;
+  save.bibNumber = b;
+  persist();
+  updateHeader();
+  renderSettings();
+  showMsg('設定を保存しました', `選手名: <b>${n}</b> / ナンバーカード番号: <b>No.${b}</b>`);
+}
+
+let dexFilter = 'ALL';
+function setDexFilter(f, el) {
+  dexFilter = f;
+  el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderEncyclopedia();
+}
+function renderEncyclopedia() {
+  const q = (document.getElementById('dex-search').value || '').trim().toLowerCase();
+  const list = SPIKES.filter(s => {
+    const owned = save.ownedSpikes.includes(s.id);
+    if (dexFilter === 'OWNED' && !owned) return false;
+    if (dexFilter === 'UNOWNED' && owned) return false;
+    if (['SSR','SR','R'].includes(dexFilter) && s.rarity !== dexFilter) return false;
+    if (q && !s.name.toLowerCase().includes(q) && !s.sole.toLowerCase().includes(q) && !s.rarity.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('dex-count-lbl').textContent = `表示: ${list.length} / 全${SPIKES.length}種（所持 ${save.ownedSpikes.length}種）`;
+  document.getElementById('dex-content').innerHTML = list.map((s, idx) => {
+    const owned = save.ownedSpikes.includes(s.id);
+    const eq = save.equipped.spike === s.id;
+    return `<div class="rarity-frame ${s.rarity} ${eq?'selected':''}" onclick="openSpikeDetailModal('${s.id}')">
+      <div class="frame-inner">
+        <span class="owned-pill ${owned?'yes':'no'}">${owned?'所持中':'未所持'}</span>
+        <span class="rarity-badge ${s.rarity}">${s.rarity}</span>
+        <div style="margin-top:10px;">${spikeSVG(s)}</div>
+        <div class="item-name">#${String(idx+1).padStart(3,'0')} ${s.name}</div>
+        <div class="item-sub">${s.sole} / ${s.price===0?'初期装備':'¥'+s.price.toLocaleString()}<br>${spikeFullStatText(s.stats)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openSpikeDetailModal(spikeId) {
+  const s = SPIKES.find(x => x.id === spikeId);
+  if (!s) return;
+  const owned = save.ownedSpikes.includes(s.id);
+  const eq = save.equipped.spike === s.id;
+  document.getElementById('modal-title').innerHTML = `${s.name} <span class="rarity-badge ${s.rarity}" style="position:static;">${s.rarity}</span>`;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:flex;justify-content:center;margin:8px 0;">${spikeSVG(s)}</div>
+    <div style="font-size:12px;margin-bottom:8px;">
+      状態: <b>${eq ? '装備中' : owned ? '所持中' : '未所持'}</b> / ソール: <b>${s.sole}</b> / 価格: <b>${s.price===0?'初期装備':'¥'+s.price.toLocaleString()}</b>
+    </div>
+    <div style="text-align:left;background:#f8fafc;border:2px solid #0f172a;border-radius:10px;padding:10px;font-size:12px;">
+      <div>⚡ 反発: <b>${s.stats.rebound}</b> / 100</div>
+      <div>🔋 スタミナ: <b>${s.stats.stamina}</b> / 100</div>
+      <div>🛡️ 耐久: <b>${s.stats.durability}</b> / 100</div>
+      <div>🌀 コーナー: <b>${s.stats.corner}</b> / 100</div>
+      <div>🪶 軽量: <b>${s.stats.lightness}</b> / 100</div>
+    </div>
+  `;
+  const btns = [];
+  if (owned && !eq) {
+    btns.push(`<button class="btn success" onclick="save.equipped.spike='${s.id}';persist();updateHeader();renderEncyclopedia();closeModal();">このスパイクを装備</button>`);
+  }
+  btns.push(`<button class="btn" onclick="closeModal()">閉じる</button>`);
+  document.getElementById('modal-actions').innerHTML = btns.join('');
+  document.getElementById('modal').classList.add('active');
 }
 
 function openRaceHistoryModal() {
@@ -1794,7 +1979,6 @@ function startRace(meet, roundIndex = 0) {
     scene.add(line);
   }
 
-  // 観客席スタンド＆観客（トラック脇）
   const seatColors = [0xef4444, 0x2563eb, 0xfacc15, 0x16a34a, 0xf8fafc, 0x7c3aed, 0xf97316];
   const standTierMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness:0.8 });
   const standUpperMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness:0.8 });
@@ -1832,7 +2016,6 @@ function startRace(meet, roundIndex = 0) {
     }
   }
 
-  // 自分（3レーン）と対戦相手（1,2,4,5レーン）をスタブロ付きで配置
   const playerLane = 3;
   const playerBlock = buildStartingBlockMesh();
   playerBlock.position.set(trackCoord(0, playerLane).x, 0, 0);
@@ -2309,22 +2492,6 @@ function renderInventory() {
     const wVal = save.appearance.weightKg || 38;
     const build = getBodyBuildMetrics(save.appearance);
     box.innerHTML = `
-      <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:2px dashed #cbd5e1;">
-        <div style="font-size:12px;font-weight:900;color:#0f172a;">選手名＆ナンバーカード設定</div>
-        <div class="grid-2" style="margin-top:6px;">
-          <div>
-            <label style="font-size:11px;font-weight:800;color:#475569;">自分の名前</label>
-            <input id="inp-player-name" class="text-input" value="${save.playerName || ''}" maxlength="16" placeholder="例: スプリンター太郎"
-              onchange="save.playerName=(this.value.trim()||'スプリンター太郎'); persist(); updateHeader();">
-          </div>
-          <div>
-            <label style="font-size:11px;font-weight:800;color:#475569;">ナンバーカード番号</label>
-            <input id="inp-bib-num" class="text-input" value="${save.bibNumber || ''}" maxlength="6" placeholder="例: 101"
-              onchange="save.bibNumber=(this.value.trim()||'101'); persist(); updateHeader();">
-          </div>
-        </div>
-      </div>
-
       <div style="font-size:12px;font-weight:900;color:#0284c7;">身長: <span id="lbl-height">${hVal}</span> cm（MAX 200cm）</div>
       <input type="range" min="100" max="200" value="${hVal}" style="width:100%;margin:4px 0 10px;"
         oninput="save.appearance.heightCm=Number(this.value); document.getElementById('lbl-height').textContent=this.value; persist(); updateHeader();">
@@ -2393,12 +2560,19 @@ function buyItem(type, id) {
 }
 
 function renderFriends() {
-  document.getElementById('friend-mycode-text').textContent = save.myCode;
-  const qb = document.getElementById('my-qr-box'); qb.innerHTML = '';
-  if (typeof QRCode !== 'undefined') new QRCode(qb, { text:`RIKU:${save.myCode}`, width:84, height:84 });
-  document.getElementById('friend-list').innerHTML = save.friends.map(f => `
-    <div class="card"><b>${f.name}</b> (${f.code}) <span style="font-size:11px;color:#475569;">100m: ${f.pb['100']||'--'}s</span></div>
-  `).join('');
+  const codeEl = document.getElementById('friend-mycode-text');
+  if (codeEl) codeEl.textContent = save.myCode;
+  const qb = document.getElementById('my-qr-box');
+  if (qb) {
+    qb.innerHTML = '';
+    if (typeof QRCode !== 'undefined') new QRCode(qb, { text:`RIKU:${save.myCode}`, width:84, height:84 });
+  }
+  const fl = document.getElementById('friend-list');
+  if (fl) {
+    fl.innerHTML = save.friends.map(f => `
+      <div class="card" style="margin:6px 0 0 0;padding:8px 10px;"><b>${f.name}</b> (${f.code}) <span style="font-size:11px;color:#475569;">100m: ${f.pb['100']||'--'}s</span></div>
+    `).join('');
+  }
 }
 function openManualCodeModal() {
   document.getElementById('modal-title').textContent = 'フレンドコード追加';
@@ -2415,9 +2589,9 @@ function showMsg(t, b) {
 }
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 function openRetireModal() {
-  document.getElementById('modal-title').textContent = 'リセット確認';
-  document.getElementById('modal-body').innerHTML = 'すべてのセーブデータを消去しますか？';
-  document.getElementById('modal-actions').innerHTML = `<button class="btn outline" onclick="closeModal()">やめる</button><button class="btn danger" onclick="localStorage.removeItem(SAVE_KEY); save=defaultData(); persist(); closeModal(); switchScreen('home');">リセット</button>`;
+  document.getElementById('modal-title').textContent = '引退（データリセット）確認';
+  document.getElementById('modal-body').innerHTML = '現役を引退し、すべてのセーブデータを消去して最初から始めますか？';
+  document.getElementById('modal-actions').innerHTML = `<button class="btn outline" onclick="closeModal()">やめる</button><button class="btn danger" onclick="localStorage.removeItem(SAVE_KEY); save=defaultData(); persist(); closeModal(); switchScreen('home');">引退してリセット</button>`;
   document.getElementById('modal').classList.add('active');
 }
 
