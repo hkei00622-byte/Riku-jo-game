@@ -3,166 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>管理コントロールセンター</title>
+<title>運営管理画面 - リアル陸上人生シミュレーター</title>
 <style>
-  body { font-family: system-ui, sans-serif; background:#0f172a; color:#f8fafc; padding:16px; }
-  .wrap { max-width:980px; margin:0 auto; display:grid; gap:14px; }
-  .card { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:14px; }
-  h1, h2 { margin-bottom:8px; }
-  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:10px; }
-  input, select, textarea { width:100%; padding:8px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#f8fafc; margin-top:4px; font-family:inherit; }
-  button { padding:9px 14px; border-radius:8px; border:none; background:#38bdf8; color:#0f172a; font-weight:800; cursor:pointer; }
-  button.warn { background:#f59e0b; }
-  button.danger { background:#ef4444; color:#fff; }
-  button.success { background:#22c55e; color:#0f172a; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #334155; font-size:13px; gap:8px; flex-wrap:wrap; }
-  .pill { display:inline-block; background:#0f172a; border:1px solid #475569; border-radius:999px; padding:2px 8px; font-size:11px; color:#38bdf8; margin-right:4px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #f8fafc; font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; padding: 16px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 20px; color: #38bdf8; margin-bottom: 12px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 15px; color: #facc15; margin-bottom: 10px; }
+  label { font-size: 12px; color: #cbd5e1; display: block; margin-top: 8px; }
+  input, textarea, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 4px; font-size: 13px; }
+  button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; margin-top: 8px; font-size: 12px; }
+  button.danger { background: #dc2626; }
+  button.success { background: #16a34a; }
+  button.warn { background: #d97706; }
+  .row { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 8px 12px; border-radius: 8px; margin-top: 6px; font-size: 12px; gap: 8px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .top-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .top-links a { color: #38bdf8; font-size: 12px; text-decoration: none; background: #1e293b; padding: 6px 10px; border-radius: 8px; border: 1px solid #334155; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <div>
-      <h1>🛡️ 運営管理コントロールセンター</h1>
-      <div style="font-size:12px;color:#94a3b8;">メンテナンス中も管理者はゲーム操作可能 / 配布取り消し・AI変更サポート・イベント/大会・個別配布に対応</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="success" onclick="openGameWithBypass()">🎮 管理者バイパスでゲームを開く</button>
-      <button class="warn" onclick="location.href='index.html'">通常画面へ</button>
-    </div>
+  <h1>🛠️ 運営管理画面（リアル陸上人生シミュレーター）</h1>
+  <div class="top-links">
+    <a href="index.html?admin_bypass=1">← メンテ中でもゲーム本編へ入る（バイパス）</a>
+    <a href="index.html">← 通常のゲーム本編へ戻る</a>
   </div>
 
-  <!-- 1. メンテナンス・アナウンス・セキュリティ -->
+  <!-- 1. メンテナンス・重要告知・イベント倍率 -->
   <div class="card">
-    <h2>1. メンテナンス・緊急アナウンス・シークレットPIN</h2>
+    <h2>1. メンテナンス・重要告知・特設イベント設定</h2>
     <div class="grid-2">
-      <div><label>メンテナンスモード（管理者はバイパスで操作可能）</label><select id="adm-maint"><option value="false">OFF (通常稼働)</option><option value="true">ON (メンテナンスロック)</option></select></div>
-      <div><label>シークレットPIN（フレンドコード欄から管理画面へ遷移する合言葉）</label><input id="adm-pin" type="text"></div>
+      <div><label>パッチ／バージョン表記</label><input id="patch-ver" type="text" placeholder="例: v15.0"></div>
+      <div><label>運営シークレットPIN</label><input id="secret-pin" type="text" placeholder="例: RK-ADMIN-2026"></div>
     </div>
-    <div style="margin-top:8px;"><label>メンテナンスメッセージ</label><input id="adm-maint-msg" type="text"></div>
-    <div class="grid-2" style="margin-top:8px;">
-      <div><label>緊急アナウンス（バナー＆お知らせに表示）</label><input id="adm-ann" type="text"></div>
-      <div><label>パッチバージョン表記</label><input id="adm-ver" type="text"></div>
-    </div>
-    <button style="margin-top:10px;" onclick="saveCore()">基本設定を保存</button>
-  </div>
+    <label><input id="maint-flag" type="checkbox" style="width:auto;margin-right:6px;">メンテナンスモードを有効にする</label>
+    <label>メンテナンスメッセージ</label><input id="maint-msg" type="text" placeholder="例: サーバー調整中のため一時停止しています。">
+    <label>全体重要アナウンス（バナー＆お知らせに表示）</label><input id="announce-msg" type="text" placeholder="例: リアル日付連動アップデート実施中！">
 
-  <!-- 2. イベント＆特設大会開催 -->
-  <div class="card">
-    <h2>2. イベント開催＆特設大会スケジュール</h2>
+    <hr style="border-color:#334155;margin:12px 0;">
+    <div style="font-size:13px;font-weight:700;color:#38bdf8;">🎉 期間限定イベント倍率・天候設定</div>
+    <label><input id="ev-active" type="checkbox" style="width:auto;margin-right:6px;">イベントを有効にする</label>
     <div class="grid-2">
-      <div><label>イベント開催状態</label><select id="ev-active"><option value="false">開催しない</option><option value="true">開催中</option></select></div>
-      <div><label>イベント名</label><input id="ev-title" type="text" placeholder="例: ゴールデン記録会フェス"></div>
-      <div><label>練習効率倍率</label><input id="ev-train" type="number" step="0.1" value="1.5"></div>
-      <div><label>レース速度倍率</label><input id="ev-race" type="number" step="0.05" value="1.05"></div>
-      <div><label>終了日 (YYYY-MM-DD)</label><input id="ev-end" type="text" placeholder="2026-12-31"></div>
-      <div><label>特殊コンディション</label>
-        <div style="display:flex;gap:12px;margin-top:8px;font-size:12px;">
-          <label style="margin:0;"><input type="checkbox" id="ev-rain" style="width:auto;"> 雨天固定</label>
-          <label style="margin:0;"><input type="checkbox" id="ev-baton" style="width:auto;"> バトン強化</label>
-        </div>
-      </div>
+      <div><label>イベント名</label><input id="ev-title" type="text" placeholder="例: 春季記録会応援キャンペーン"></div>
+      <div><label>終了日 (YYYY-MM-DD / 空欄で無期限)</label><input id="ev-end" type="text" placeholder="2026-12-31"></div>
+      <div><label>練習効率倍率</label><input id="ev-train-mult" type="number" step="0.1" value="1.2"></div>
+      <div><label>レース速度倍率</label><input id="ev-race-mult" type="number" step="0.05" value="1.03"></div>
     </div>
-    <button style="margin-top:10px;" onclick="saveEvent()">イベント設定を保存</button>
-
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #334155;">
-      <h3 style="font-size:15px;margin-bottom:6px;">特設大会（大会・記録会）を追加</h3>
-      <div class="grid-2">
-        <div><label>大会名</label><input id="cm-name" type="text" placeholder="例: 熊本スペシャルスプリントカップ"></div>
-        <div><label>開催日 (YYYY-MM-DD)</label><input id="cm-date" type="text" placeholder="2026-12-31"></div>
-        <div><label>ラウンド形式</label>
-          <select id="cm-format">
-            <option value="予選 → 準決勝 → 決勝">予選 → 準決勝 → 決勝</option>
-            <option value="予選 → 決勝">予選 → 決勝</option>
-            <option value="タイムレース決勝">タイムレース決勝</option>
-          </select>
-        </div>
-        <div><label>相手レベル目安 (0.6〜1.2)</label><input id="cm-diff" type="number" step="0.05" value="0.98"></div>
-      </div>
-      <div style="margin-top:6px;"><label>大会説明</label><input id="cm-desc" type="text" placeholder="運営主催の特別トーナメント大会"></div>
-      <button class="success" style="margin-top:8px;" onclick="addCustomMeet()">特設大会を追加</button>
-      <div id="custom-meet-list" style="margin-top:8px;"></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;">
+      <label style="margin:0;"><input id="ev-rain" type="checkbox" style="width:auto;margin-right:6px;">雨天レース発生率UP</label>
+      <label style="margin:0;"><input id="ev-baton" type="checkbox" style="width:auto;margin-right:6px;">バトンパス加速ボーナスUP</label>
     </div>
+    <button class="success" onclick="saveSystem()">システム・イベント設定を保存</button>
   </div>
 
-  <!-- 3. 個別・全体配布＆配布取り消し -->
+  <!-- 2. お知らせ投稿 -->
   <div class="card">
-    <h2>3. プレゼント配布（全体／個別ID指定）＆配布取り消し</h2>
+    <h2>2. お知らせ投稿（ゲーム内「お知らせ」タブに反映）</h2>
+    <div class="grid-2">
+      <div><label>タグ</label><select id="n-tag"><option value="運営">運営</option><option value="イベント">イベント</option><option value="アップデート">アップデート</option><option value="重要">重要</option></select></div>
+      <div><label>タイトル</label><input id="n-title" type="text" placeholder="例: ショップ陳列リニューアル"></div>
+    </div>
+    <label>本文</label><textarea id="n-body" rows="2" placeholder="お知らせ内容を入力"></textarea>
+    <button onclick="addNotice()">お知らせを追加</button>
+    <div id="notice-list" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- 3. プレゼント配布（ショップ風ビジュアル選択対応） -->
+  <div class="card">
+    <h2>3. プレゼント配布（全体／個別ID指定）＆ショップ風アイテム選択</h2>
     <div class="grid-2">
       <div><label>配布タイトル</label><input id="g-title" type="text" placeholder="例: 特別支援ギフト"></div>
-      <div><label>個別配布先プレイヤーID（空欄なら全員へ配布）</label><input id="g-target" type="text" placeholder="例: RK-XXXXXX"></div>
+      <div><label>個別配布先プレイヤーID（空欄なら全員）</label><input id="g-target" type="text" placeholder="例: RK-XXXXXX"></div>
       <div><label>配布通貨 (円)</label><input id="g-money" type="number" value="30000"></div>
-      <div><label>配布スパイクID（任意）</label><input id="g-spike" type="text" placeholder="例: prime_sp4_c1"></div>
-      <div><label>配布頭衣装ID（任意）</label><input id="g-head" type="text" placeholder="例: crown"></div>
-      <div><label>配布上衣装ID（任意）</label><input id="g-top" type="text" placeholder="例: cyber_top"></div>
+      <div><label>選択中アイテム</label><div id="g-selected-preview" style="font-size:12px;color:#38bdf8;margin-top:6px;">未選択</div></div>
     </div>
+    <input type="hidden" id="g-spike"><input type="hidden" id="g-head"><input type="hidden" id="g-top"><input type="hidden" id="g-bot">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px;">
+      <button type="button" class="warn" onclick="renderAdminPicker('spike')">スパイク一覧から選ぶ</button>
+      <button type="button" class="warn" onclick="renderAdminPicker('head')">頭衣装一覧から選ぶ</button>
+      <button type="button" class="warn" onclick="renderAdminPicker('top')">上衣装一覧から選ぶ</button>
+      <button type="button" class="warn" onclick="renderAdminPicker('bottom')">下衣装一覧から選ぶ</button>
+      <button type="button" onclick="clearPickedGiftItems()">選択クリア</button>
+    </div>
+    <div id="admin-item-picker" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px;max-height:240px;overflow-y:auto;padding:8px;background:#0f172a;border:1px solid #475569;border-radius:10px;"></div>
     <button class="success" style="margin-top:10px;" onclick="addGift()">配布を追加・送信</button>
     <div id="gift-list" style="margin-top:10px;"></div>
   </div>
 
-  <!-- 4. お知らせ投稿 -->
+  <!-- 4. 特設大会の追加 -->
   <div class="card">
-    <h2>4. 「お知らせ」画面への通知投稿</h2>
+    <h2>4. 特設大会・記録会の追加</h2>
     <div class="grid-2">
-      <div><label>見出し</label><input id="n-title" type="text" placeholder="例: 9レーン＆成長システムアップデート"></div>
-      <div><label>タグ</label><input id="n-tag" type="text" value="アップデート"></div>
+      <div><label>大会名</label><input id="cm-name" type="text" placeholder="例: 運営杯スプリント選手権"></div>
+      <div><label>開催日 (YYYY-MM-DD)</label><input id="cm-date" type="text" placeholder="2026-12-31"></div>
+      <div><label>対戦レベル倍率 (0.7〜1.2)</label><input id="cm-diff" type="number" step="0.05" value="0.95"></div>
+      <div><label>ラウンド形式</label><select id="cm-fmt"><option value="タイムレース決勝">タイムレース決勝</option><option value="予選 → 決勝">予選 → 決勝</option><option value="予選 → 準決勝 → 決勝">予選 → 準決勝 → 決勝</option></select></div>
     </div>
-    <div style="margin-top:6px;"><label>本文</label><textarea id="n-body" rows="2" placeholder="お知らせの内容を入力"></textarea></div>
-    <button style="margin-top:8px;" onclick="addNotice()">お知らせを追加</button>
-    <div id="notice-list" style="margin-top:8px;"></div>
+    <label>説明文</label><input id="cm-desc" type="text" placeholder="例: 賞金＆特別称号が狙える特設大会">
+    <button class="warn" onclick="addCustomMeet()">特設大会を追加</button>
+    <div id="cmeet-list" style="margin-top:10px;"></div>
   </div>
 
-  <!-- 5. AI変更サポート＆ゲーム全変更スタジオ -->
+  <!-- 5. プレイヤーID BAN / 解除 -->
   <div class="card">
-    <h2>5. AI変更サポート＆ゲーム全変更スタジオ（機能・要素・設定の一括反映）</h2>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">
-      追加したい機能やイベント・配布・お知らせを自然文で入力すると、AIサポートが管理設定パッチを生成し、ワンクリックで反映できます。
-    </div>
-    <textarea id="ai-prompt" rows="3" placeholder="例: 明日開催の全国スプリント特設大会を追加して、練習効率1.8倍のイベントを開始し、RK-TEST宛てに50000円を配布したい"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-      <button class="warn" onclick="generateAiPatch()">🤖 AIで変更案を作成</button>
-      <button class="success" onclick="applyAiPatch()">✅ 変更案をゲームに適用</button>
-    </div>
-    <div style="margin-top:8px;">
-      <label>生成された変更パッチ (JSON)</label>
-      <textarea id="ai-patch-json" rows="7" style="font-family:monospace;font-size:12px;"></textarea>
-    </div>
+    <h2>5. プレイヤーID BAN / 解除</h2>
+    <label>対象プレイヤーID</label><input id="ban-code" type="text" placeholder="例: RK-XXXXXX">
+    <button class="danger" onclick="banPlayer()">IDをBANする</button>
+    <div id="ban-list" style="margin-top:10px;"></div>
   </div>
 
-  <!-- 6. プレイヤー管理・利用停止 -->
+  <!-- 6. 外部連携用JSON -->
   <div class="card">
-    <h2>6. プレイヤーID・利用停止管理</h2>
-    <div style="display:flex;gap:8px;">
-      <input id="ban-code" type="text" placeholder="対象コード RK-XXXXXX">
-      <button class="danger" onclick="banCode()">利用停止</button>
+    <h2>6. 外部連携用 JSON エクスポート / インポート</h2>
+    <textarea id="json-io" rows="4"></textarea>
+    <button onclick="exportJson()">現在の管理データをJSON出力</button>
+    <button class="success" onclick="importJson()">JSONを反映</button>
+  </div>
+
+  <!-- 7. 新規スパイク・衣装クリエイター -->
+  <div class="card">
+    <h2>7. 新規スパイク・衣装の作成（ゲーム内ショップ＆図鑑へ即時追加）</h2>
+    <div class="grid-2">
+      <div><label>カテゴリ</label>
+        <select id="new-item-cat">
+          <option value="spike">スパイク</option>
+          <option value="head">頭衣装</option>
+          <option value="top">上衣装</option>
+          <option value="bottom">下衣装</option>
+        </select>
+      </div>
+      <div><label>アイテム名</label><input id="new-item-name" type="text" placeholder="例: 熊本スペシャルSP"></div>
+      <div><label>レアリティ</label>
+        <select id="new-item-rarity"><option value="R">R</option><option value="SR">SR</option><option value="SSR">SSR</option></select>
+      </div>
+      <div><label>価格 (円)</label><input id="new-item-price" type="number" value="45000"></div>
+      <div><label>メインカラー</label><input id="new-item-color" type="color" value="#0284c7" style="height:36px;"></div>
+      <div><label>アクセントカラー</label><input id="new-item-accent" type="color" value="#facc15" style="height:36px;"></div>
     </div>
-    <div id="ban-list" style="margin-top:8px;"></div>
+    <button class="success" style="margin-top:10px;" onclick="createCustomItem()">✨ 新規アイテムを作成してゲームに追加</button>
   </div>
 </div>
 
 <script>
 const ADMIN_KEY = 'riku_admin_v1';
-const SAVE_KEYS = ['riku_life_v14', 'riku_life_v13', 'riku_life_v12', 'riku_life_v11', 'riku_life_v1'];
 const ADMIN_CHANNEL_NAME = 'riku_live_sync_v1';
 const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(ADMIN_CHANNEL_NAME) : null;
-
-function loadAdm() {
-  return Object.assign({
-    secretPin: 'RK-ADMIN-2026',
-    bannedCodes: [],
-    revokedGiftIds: [],
-    maintenance: false,
-    maintenanceMsg: '現在メンテナンス中です。',
-    announcement: '',
-    patchVersion: 'v14.0',
-    eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
-    customMeets: [],
-    customFlags: {},
-    notices: [],
-    gifts: []
-  }, JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}'));
-}
-let adm = loadAdm();
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -173,264 +160,225 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function saveAdm() {
+let adm = Object.assign({
+  secretPin: 'RK-ADMIN-2026',
+  bannedCodes: [],
+  revokedGiftIds: [],
+  maintenance: false,
+  maintenanceMsg: '現在メンテナンス中です。',
+  announcement: '',
+  patchVersion: 'v15.0',
+  eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
+  customMeets: [],
+  customSpikes: [],
+  customOutfits: { head:[], top:[], bottom:[] },
+  customFlags: {},
+  notices: [],
+  gifts: []
+}, JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}'));
+
+function broadcastSync(type = 'ADMIN_SYNC', extra = {}) {
+  try {
+    if (liveChannel) liveChannel.postMessage({ type, at: Date.now(), ...extra });
+  } catch {}
+}
+
+function saveAdm(syncType = 'ADMIN_SYNC', extra = {}) {
   localStorage.setItem(ADMIN_KEY, JSON.stringify(adm));
-  if (liveChannel) liveChannel.postMessage({ type: 'ADMIN_UPDATED', at: Date.now() });
   renderAll();
+  broadcastSync(syncType, extra);
 }
 
-function openGameWithBypass() {
-  try { sessionStorage.setItem('riku_admin_bypass', '1'); } catch {}
-  location.href = 'index.html?admin_bypass=1';
-}
-
-function saveCore() {
-  adm.maintenance = document.getElementById('adm-maint').value === 'true';
-  adm.secretPin = (document.getElementById('adm-pin').value || 'RK-ADMIN-2026').trim();
-  adm.maintenanceMsg = document.getElementById('adm-maint-msg').value;
-  adm.announcement = document.getElementById('adm-ann').value;
-  adm.patchVersion = document.getElementById('adm-ver').value || 'v14.0';
-  saveAdm();
-  alert('基本設定を保存しました！');
-}
-
-function saveEvent() {
+function saveSystem() {
+  adm.patchVersion = document.getElementById('patch-ver').value.trim() || 'v15.0';
+  adm.secretPin = document.getElementById('secret-pin').value.trim() || 'RK-ADMIN-2026';
+  adm.maintenance = document.getElementById('maint-flag').checked;
+  adm.maintenanceMsg = document.getElementById('maint-msg').value.trim() || '現在メンテナンス中です。';
+  adm.announcement = document.getElementById('announce-msg').value.trim();
   adm.eventConfig = {
-    active: document.getElementById('ev-active').value === 'true',
-    title: document.getElementById('ev-title').value || '特別イベント',
-    trainMult: Number(document.getElementById('ev-train').value) || 1.0,
-    raceMult: Number(document.getElementById('ev-race').value) || 1.0,
-    endDate: document.getElementById('ev-end').value || '',
+    active: document.getElementById('ev-active').checked,
+    title: document.getElementById('ev-title').value.trim() || '特設イベント',
+    endDate: document.getElementById('ev-end').value.trim(),
+    trainMult: Number(document.getElementById('ev-train-mult').value) || 1.0,
+    raceMult: Number(document.getElementById('ev-race-mult').value) || 1.0,
     rainBoost: document.getElementById('ev-rain').checked,
     batonBoost: document.getElementById('ev-baton').checked
   };
-  saveAdm();
-  alert('イベント設定を保存しました！');
-}
-
-function addCustomMeet() {
-  const name = (document.getElementById('cm-name').value || '').trim();
-  if (!name) return alert('大会名を入力してください');
-  adm.customMeets.push({
-    id: 'cm_' + Date.now(),
-    name,
-    eventDate: (document.getElementById('cm-date').value || '2026-04-02').trim(),
-    format: document.getElementById('cm-format').value,
-    rivalDiff: Number(document.getElementById('cm-diff').value) || 0.95,
-    desc: (document.getElementById('cm-desc').value || '運営特設大会').trim(),
-    std: { '100':null, '200':null, '400':null, '400r':null }
-  });
-  document.getElementById('cm-name').value = '';
-  saveAdm();
-}
-function removeCustomMeet(id) {
-  adm.customMeets = (adm.customMeets || []).filter(m => m.id !== id);
-  saveAdm();
-}
-
-function addGift() {
-  const title = (document.getElementById('g-title').value || '').trim();
-  if (!title) return alert('配布タイトルを入力してください');
-  const gId = 'g_' + Date.now();
-  adm.revokedGiftIds = (adm.revokedGiftIds || []).filter(x => x !== gId);
-  adm.gifts.push({
-    id: gId,
-    title,
-    targetCode: (document.getElementById('g-target').value || '').trim(),
-    money: Number(document.getElementById('g-money').value) || 0,
-    spikeId: (document.getElementById('g-spike').value || '').trim(),
-    headId: (document.getElementById('g-head').value || '').trim(),
-    topId: (document.getElementById('g-top').value || '').trim()
-  });
-  document.getElementById('g-title').value = '';
-  saveAdm();
-}
-function revokeGift(id) {
-  adm.gifts = (adm.gifts || []).filter(g => g.id !== id);
-  adm.revokedGiftIds = Array.from(new Set([...(adm.revokedGiftIds || []), id]));
-  for (const k of SAVE_KEYS) {
-    try {
-      const rawStr = localStorage.getItem(k);
-      if (!rawStr) continue;
-      const raw = JSON.parse(rawStr);
-      raw.revokedGiftIds = Array.from(new Set([...(raw.revokedGiftIds || []), id]));
-      localStorage.setItem(k, JSON.stringify(raw));
-    } catch {}
-  }
-  saveAdm();
-  alert('配布を取り消しました！');
+  saveAdm('ADMIN_SYNC');
+  alert('システム・イベント設定を保存しました！');
 }
 
 function addNotice() {
-  const title = (document.getElementById('n-title').value || '').trim();
-  const body = (document.getElementById('n-body').value || '').trim();
-  if (!title || !body) return alert('見出しと本文を入力してください');
-  adm.notices.unshift({
-    id: 'n_' + Date.now(),
-    title,
-    body,
-    tag: (document.getElementById('n-tag').value || 'お知らせ').trim()
-  });
+  const title = document.getElementById('n-title').value.trim();
+  const body = document.getElementById('n-body').value.trim();
+  const tag = document.getElementById('n-tag').value;
+  if (!title || !body) return alert('タイトルと本文を入力してください');
+  adm.notices.unshift({ id:'n_'+Date.now(), tag, title, body });
   document.getElementById('n-title').value = '';
   document.getElementById('n-body').value = '';
-  saveAdm();
+  saveAdm('ADMIN_SYNC');
 }
-function removeNotice(id) {
-  adm.notices = (adm.notices || []).filter(n => n.id !== id);
-  saveAdm();
-}
+function delNotice(id) { adm.notices = adm.notices.filter(x=>x.id!==id); saveAdm('ADMIN_SYNC'); }
 
-function getTomorrowISO() {
-  try {
-    for (const k of SAVE_KEYS) {
-      const rawStr = localStorage.getItem(k);
-      if (!rawStr) continue;
-      const raw = JSON.parse(rawStr);
-      if (raw && typeof raw.gameDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.gameDate)) {
-        const [y,m,d] = raw.gameDate.split('-').map(Number);
-        const dt = new Date(y, m - 1, d + 1);
-        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-      }
-    }
-  } catch {}
-  const now = new Date();
-  now.setDate(now.getDate() + 1);
-  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-}
+function createCustomItem() {
+  const cat = document.getElementById('new-item-cat').value;
+  const name = (document.getElementById('new-item-name').value || '').trim();
+  if (!name) return alert('アイテム名を入力してください');
+  const rarity = document.getElementById('new-item-rarity').value;
+  const price = Number(document.getElementById('new-item-price').value) || 10000;
+  const colorHex = document.getElementById('new-item-color').value || '#0284c7';
+  const accentHex = document.getElementById('new-item-accent').value || '#facc15';
+  const colorNum = parseInt(colorHex.replace('#', ''), 16);
+  const accentNum = parseInt(accentHex.replace('#', ''), 16);
+  const id = 'adm_' + cat + '_' + Date.now();
 
-function generateAiPatch() {
-  const promptText = (document.getElementById('ai-prompt').value || '').trim();
-  if (!promptText) return alert('変更したい内容を入力してください');
-
-  const patch = {};
-  const multMatch = promptText.match(/([0-9]+(?:\.[0-9]+)?)\s*倍/);
-  const moneyMatch = promptText.match(/([0-9]{2,9})\s*円/);
-  const targetMatch = promptText.match(/RK-[A-Za-z0-9_-]+/);
-
-  if (promptText.includes('イベント') || multMatch) {
-    const mVal = multMatch ? Number(multMatch[1]) : 1.5;
-    patch.eventConfig = {
-      active: true,
-      title: promptText.slice(0, 28),
-      trainMult: mVal,
-      raceMult: Math.min(1.3, 1 + (mVal - 1) * 0.15),
-      endDate: adm.eventConfig.endDate || '2026-12-31',
-      rainBoost: promptText.includes('雨'),
-      batonBoost: promptText.includes('バトン')
-    };
+  if (cat === 'spike') {
+    adm.customSpikes = adm.customSpikes || [];
+    adm.customSpikes.push({
+      id, name, rarity, price,
+      sole: rarity === 'SSR' ? '厚底' : '薄底',
+      shape: rarity === 'SSR' ? 'carbon_claw' : 'flat_speed',
+      upper: colorHex, midsole: '#f8fafc', accent: accentHex, pinColor: accentHex, color: colorNum,
+      stats: { rebound: rarity==='SSR'?95:rarity==='SR'?82:58, stamina: rarity==='SSR'?90:76, durability: 70, corner: rarity==='SSR'?92:78, lightness: rarity==='SSR'?95:80 }
+    });
+  } else {
+    adm.customOutfits = adm.customOutfits || { head:[], top:[], bottom:[] };
+    adm.customOutfits[cat].push({
+      id, name, rarity, price,
+      style: cat === 'head' ? 'band' : cat === 'top' ? 'singlet' : 'half_tights',
+      color: colorNum, stripe: accentNum
+    });
   }
-  if (promptText.includes('大会') || promptText.includes('記録会')) {
-    patch.addCustomMeet = {
-      id: 'ai_meet_' + Date.now(),
-      name: promptText.slice(0, 24) + ' 特設大会',
-      eventDate: getTomorrowISO(),
-      format: '予選 → 決勝',
-      rivalDiff: 0.96,
-      desc: 'AI変更サポートで追加された特設大会',
-      std: { '100':null, '200':null, '400':null, '400r':null }
-    };
-  }
-  if (promptText.includes('配布') || moneyMatch || targetMatch) {
-    patch.addGift = {
-      id: 'ai_gift_' + Date.now(),
-      title: targetMatch ? `${targetMatch[0]} 宛て特別配布` : 'AIサポート特別配布',
-      targetCode: targetMatch ? targetMatch[0].toUpperCase() : '',
-      money: moneyMatch ? Number(moneyMatch[1]) : 25000,
-      spikeId: '',
-      headId: '',
-      topId: ''
-    };
-  }
-  patch.addNotice = {
-    id: 'ai_notice_' + Date.now(),
-    title: 'AI変更サポートによる更新通知',
-    body: `リクエスト「${promptText}」に基づく変更を反映しました。`,
-    tag: 'AI更新'
-  };
-  patch.customFlags = Object.assign({}, adm.customFlags, {
-    lastAiRequest: promptText,
-    updatedAt: new Date().toISOString()
-  });
-
-  document.getElementById('ai-patch-json').value = JSON.stringify(patch, null, 2);
+  document.getElementById('new-item-name').value = '';
+  saveAdm('ADMIN_SYNC');
+  alert(`「${name}」を作成し、ゲームに追加しました！`);
 }
 
-function applyAiPatch() {
-  try {
-    const patch = JSON.parse(document.getElementById('ai-patch-json').value || '{}');
-    if (patch.eventConfig) adm.eventConfig = Object.assign({}, adm.eventConfig, patch.eventConfig);
-    if (patch.addCustomMeet) adm.customMeets.unshift(patch.addCustomMeet);
-    if (patch.addGift) {
-      adm.revokedGiftIds = (adm.revokedGiftIds || []).filter(x => x !== patch.addGift.id);
-      adm.gifts.push(patch.addGift);
-    }
-    if (patch.addNotice) adm.notices.unshift(patch.addNotice);
-    if (patch.customFlags) adm.customFlags = Object.assign({}, adm.customFlags, patch.customFlags);
-    saveAdm();
-    alert('AI変更案を適用しました！');
-  } catch (e) {
-    alert('JSONの形式が正しくありません: ' + e.message);
-  }
+function renderAdminPicker(cat) {
+  const picker = document.getElementById('admin-item-picker');
+  const customList = cat === 'spike' ? (adm.customSpikes || []) : ((adm.customOutfits && adm.customOutfits[cat]) || []);
+  const presets = cat === 'spike'
+    ? [
+        { id:'prime_sp4_c1', name:'プライムSP4 (ピンク)', rarity:'SSR', color:'#ec4899' },
+        { id:'maxfly_2_c2', name:'マックスフライ2 (ブルー)', rarity:'SSR', color:'#2563eb' },
+        { id:'chrono_inx_neo_c1', name:'クロノインクスNEO', rarity:'SR', color:'#0ea5e9' },
+        { id:'heatflat_12_c1', name:'ヒートフラット12', rarity:'R', color:'#16a34a' }
+      ]
+    : cat === 'head'
+      ? [
+          { id:'crown', name:'世界王者クラウン', rarity:'SSR', color:'#facc15' },
+          { id:'headband_pro', name:'プロヘアバンド', rarity:'SR', color:'#38bdf8' },
+          { id:'hachimaki_w', name:'白ハチマキ', rarity:'R', color:'#f8fafc' },
+          { id:'visor_sky', name:'サンバイザー(青)', rarity:'R', color:'#0ea5e9' }
+        ]
+      : cat === 'top'
+        ? [
+            { id:'cyber_top', name:'ネオンスーツ(上)', rarity:'SSR', color:'#22d3ee' },
+            { id:'pro_jp', name:'代表風ユニ(上)', rarity:'SR', color:'#be123c' },
+            { id:'singlet_b', name:'ランシャツ(青)', rarity:'R', color:'#2563eb' },
+            { id:'t_white', name:'体操服(白)', rarity:'R', color:'#f1f5f9' }
+          ]
+        : [
+            { id:'gold_tights', name:'黄金タイツ', rarity:'SSR', color:'#d97706' },
+            { id:'half_pro', name:'プロハーフタイツ', rarity:'SR', color:'#4f46e5' },
+            { id:'tights_blk', name:'ランタイツ(黒)', rarity:'R', color:'#111827' },
+            { id:'s_navy', name:'体操短パン(紺)', rarity:'R', color:'#1e3a8a' }
+          ];
+  const all = [...customList, ...presets];
+  picker.innerHTML = all.map(it => {
+    const colHex = typeof it.color === 'number' ? '#' + Number(it.color).toString(16).padStart(6,'0') : (it.upper || it.color || '#0284c7');
+    return `<div onclick="pickGiftItem('${cat}','${escapeHtml(it.id)}','${escapeHtml(it.name)}')" style="cursor:pointer;border:2px solid ${it.rarity==='SSR'?'#eab308':it.rarity==='SR'?'#38bdf8':'#475569'};border-radius:10px;padding:8px;background:#1e293b;text-align:center;">
+      <div style="width:28px;height:14px;border-radius:4px;background:${colHex};border:1px solid #fff;margin:0 auto 4px;"></div>
+      <div style="font-size:10px;color:#facc15;font-weight:900;">${escapeHtml(it.rarity)}</div>
+      <div style="font-size:11px;font-weight:800;margin-top:2px;">${escapeHtml(it.name)}</div>
+    </div>`;
+  }).join('');
 }
 
-function banCode() {
-  const c = (document.getElementById('ban-code').value || '').trim().toUpperCase();
-  if (!c) return;
-  if (!adm.bannedCodes.includes(c)) adm.bannedCodes.push(c);
+function pickGiftItem(cat, id, name) {
+  const key = cat === 'bottom' ? 'g-bot' : 'g-' + cat;
+  document.getElementById(key).value = id;
+  document.getElementById('g-selected-preview').textContent = `${cat}: ${name} (${id})`;
+}
+
+function clearPickedGiftItems() {
+  ['g-spike','g-head','g-top','g-bot'].forEach(k => document.getElementById(k).value = '');
+  document.getElementById('g-selected-preview').textContent = '未選択';
+}
+
+function addGift() {
+  const title = document.getElementById('g-title').value.trim() || '運営プレゼント';
+  const targetCode = document.getElementById('g-target').value.trim().toUpperCase();
+  const money = Number(document.getElementById('g-money').value) || 0;
+  const spikeId = document.getElementById('g-spike').value.trim();
+  const headId = document.getElementById('g-head').value.trim();
+  const topId = document.getElementById('g-top').value.trim();
+  const bottomId = document.getElementById('g-bot').value.trim();
+  adm.gifts.unshift({ id:'g_'+Date.now(), title, targetCode, money, spikeId, headId, topId, bottomId });
+  document.getElementById('g-title').value = '';
+  clearPickedGiftItems();
+  saveAdm('ADMIN_SYNC');
+}
+function delGift(id) {
+  adm.gifts = adm.gifts.filter(x=>x.id!==id);
+  adm.revokedGiftIds = Array.from(new Set([...(adm.revokedGiftIds || []), id]));
+  saveAdm('GIFT_REVOKED', { giftId: id });
+}
+
+function addCustomMeet() {
+  const name = document.getElementById('cm-name').value.trim();
+  const eventDate = document.getElementById('cm-date').value.trim();
+  const rivalDiff = Number(document.getElementById('cm-diff').value) || 0.95;
+  const format = document.getElementById('cm-fmt').value;
+  const desc = document.getElementById('cm-desc').value.trim() || '運営特設大会';
+  if (!name || !eventDate) return alert('大会名と開催日(YYYY-MM-DD)を入力してください');
+  adm.customMeets.unshift({ id:'cm_'+Date.now(), name, eventDate, rivalDiff, format, desc, std:{ '100':null,'200':null,'400':null,'400r':null } });
+  document.getElementById('cm-name').value = '';
+  saveAdm('ADMIN_SYNC');
+}
+function delCustomMeet(id) { adm.customMeets = adm.customMeets.filter(x=>x.id!==id); saveAdm('ADMIN_SYNC'); }
+
+function banPlayer() {
+  const code = document.getElementById('ban-code').value.trim().toUpperCase();
+  if (!code) return;
+  if (!adm.bannedCodes.includes(code)) adm.bannedCodes.push(code);
   document.getElementById('ban-code').value = '';
-  saveAdm();
+  saveAdm('ADMIN_SYNC');
+}
+function unbanPlayer(code) { adm.bannedCodes = adm.bannedCodes.filter(x=>x!==code); saveAdm('ADMIN_SYNC'); }
+
+function exportJson() { document.getElementById('json-io').value = JSON.stringify(adm, null, 2); }
+function importJson() {
+  try {
+    adm = Object.assign(adm, JSON.parse(document.getElementById('json-io').value));
+    saveAdm('ADMIN_SYNC');
+    alert('JSONを反映しました');
+  } catch { alert('JSON形式が正しくありません'); }
 }
 
 function renderAll() {
-  document.getElementById('adm-maint').value = String(!!adm.maintenance);
-  document.getElementById('adm-pin').value = adm.secretPin || 'RK-ADMIN-2026';
-  document.getElementById('adm-maint-msg').value = adm.maintenanceMsg || '';
-  document.getElementById('adm-ann').value = adm.announcement || '';
-  document.getElementById('adm-ver').value = adm.patchVersion || 'v14.0';
-
+  document.getElementById('patch-ver').value = adm.patchVersion || 'v15.0';
+  document.getElementById('secret-pin').value = adm.secretPin || 'RK-ADMIN-2026';
+  document.getElementById('maint-flag').checked = Boolean(adm.maintenance);
+  document.getElementById('maint-msg').value = adm.maintenanceMsg || '';
+  document.getElementById('announce-msg').value = adm.announcement || '';
   const ev = adm.eventConfig || {};
-  document.getElementById('ev-active').value = String(!!ev.active);
+  document.getElementById('ev-active').checked = Boolean(ev.active);
   document.getElementById('ev-title').value = ev.title || '';
-  document.getElementById('ev-train').value = ev.trainMult ?? 1.0;
-  document.getElementById('ev-race').value = ev.raceMult ?? 1.0;
   document.getElementById('ev-end').value = ev.endDate || '';
-  document.getElementById('ev-rain').checked = !!ev.rainBoost;
-  document.getElementById('ev-baton').checked = !!ev.batonBoost;
+  document.getElementById('ev-train-mult').value = ev.trainMult ?? 1.2;
+  document.getElementById('ev-race-mult').value = ev.raceMult ?? 1.03;
+  document.getElementById('ev-rain').checked = Boolean(ev.rainBoost);
+  document.getElementById('ev-baton').checked = Boolean(ev.batonBoost);
 
-  document.getElementById('custom-meet-list').innerHTML = (adm.customMeets || []).map(m => `
-    <div class="row">
-      <div><b>${escapeHtml(m.name)}</b> <span class="pill">${escapeHtml(m.eventDate)}</span><span class="pill">${escapeHtml(m.format)}</span></div>
-      <button class="danger" onclick="removeCustomMeet('${escapeHtml(m.id)}')">削除</button>
-    </div>
-  `).join('') || '<div style="font-size:12px;color:#94a3b8;">特設大会はありません</div>';
-
-  document.getElementById('gift-list').innerHTML = (adm.gifts || []).map(g => `
-    <div class="row">
-      <div>
-        <b>${escapeHtml(g.title)}</b>
-        <span class="pill">${g.targetCode ? '宛先:'+escapeHtml(g.targetCode) : '全員'}</span>
-        <span class="pill">¥${Number(g.money||0).toLocaleString()}</span>
-        ${g.spikeId ? `<span class="pill">スパイク:${escapeHtml(g.spikeId)}</span>` : ''}
-      </div>
-      <button class="danger" onclick="revokeGift('${escapeHtml(g.id)}')">配布取り消し</button>
-    </div>
-  `).join('') || '<div style="font-size:12px;color:#94a3b8;">配布はありません</div>';
-
-  document.getElementById('notice-list').innerHTML = (adm.notices || []).map(n => `
-    <div class="row">
-      <div><b>[${escapeHtml(n.tag || '通知')}] ${escapeHtml(n.title)}</b> — ${escapeHtml(n.body)}</div>
-      <button class="danger" onclick="removeNotice('${escapeHtml(n.id)}')">削除</button>
-    </div>
-  `).join('') || '<div style="font-size:12px;color:#94a3b8;">お知らせはありません</div>';
-
-  document.getElementById('ban-list').innerHTML = (adm.bannedCodes || []).map(c => `
-    <div class="row">
-      <span>${escapeHtml(c)}</span>
-      <button onclick="adm.bannedCodes=adm.bannedCodes.filter(x=>x!=='${escapeHtml(c)}');saveAdm();">解除</button>
-    </div>
-  `).join('');
+  document.getElementById('notice-list').innerHTML = (adm.notices||[]).map(n=>`<div class="row"><div><b>[${escapeHtml(n.tag)}] ${escapeHtml(n.title)}</b>: ${escapeHtml(n.body)}</div><button class="danger" onclick="delNotice('${escapeHtml(n.id)}')">削除</button></div>`).join('');
+  document.getElementById('gift-list').innerHTML = (adm.gifts||[]).map(g=>`<div class="row"><div><b>${escapeHtml(g.title)}</b> (${g.targetCode?'宛先:'+escapeHtml(g.targetCode):'全員'}) / ¥${Number(g.money||0).toLocaleString()} ${g.spikeId?'/ '+escapeHtml(g.spikeId):''} ${g.headId?'/ '+escapeHtml(g.headId):''} ${g.topId?'/ '+escapeHtml(g.topId):''} ${g.bottomId?'/ '+escapeHtml(g.bottomId):''}</div><button class="danger" onclick="delGift('${escapeHtml(g.id)}')">配布取消・削除</button></div>`).join('');
+  document.getElementById('cmeet-list').innerHTML = (adm.customMeets||[]).map(c=>`<div class="row"><div><b>${escapeHtml(c.name)}</b> (${escapeHtml(c.eventDate)} / ${escapeHtml(c.format)} / 倍率${c.rivalDiff})</div><button class="danger" onclick="delCustomMeet('${escapeHtml(c.id)}')">削除</button></div>`).join('');
+  document.getElementById('ban-list').innerHTML = (adm.bannedCodes||[]).map(c=>`<div class="row"><span>BAN中ID: <b>${escapeHtml(c)}</b></span><button onclick="unbanPlayer('${escapeHtml(c)}')">解除</button></div>`).join('');
 }
+
 renderAll();
+renderAdminPicker('spike');
 </script>
 </body>
 </html>
