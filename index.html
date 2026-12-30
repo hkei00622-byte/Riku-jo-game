@@ -17,11 +17,11 @@
     --success: #16a34a;
     --text: #0f172a;
     --muted: #475569;
-    --border: #cbd5e1;
+    --border: #0f172a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
-    background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 100%);
+    background: linear-gradient(180deg, #38bdf8 0%, #e0f2fe 55%, #f8fafc 100%);
     color: var(--text);
     font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
     min-height: 100vh;
@@ -30,23 +30,25 @@
   }
   #app {
     width: 100%;
-    max-width: 1060px;
+    max-width: 1080px;
     min-height: 100vh;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     display: flex;
     flex-direction: column;
     position: relative;
+    border-left: 3px solid var(--border);
+    border-right: 3px solid var(--border);
   }
   .banner {
-    background: #fef08a; color: #713f12; padding: 8px 12px;
-    font-size: 12px; font-weight: 800; text-align: center; border-bottom: 1px solid #eab308;
+    background: #fef08a; color: #713f12; padding: 7px 12px;
+    font-size: 12px; font-weight: 900; text-align: center; border-bottom: 2px solid var(--border);
     display: none;
   }
   .banner.show { display: block; }
   .race-day-alert {
     background: linear-gradient(90deg, #f97316, #ef4444);
     color: #fff; padding: 8px 12px; font-size: 12px; font-weight: 900;
-    text-align: center; display: none; cursor: pointer;
+    text-align: center; display: none; cursor: pointer; border-bottom: 2px solid var(--border);
   }
   .race-day-alert.show { display: block; }
   .lock-overlay {
@@ -58,89 +60,101 @@
 
   .top-bar {
     display: flex; justify-content: space-between; align-items: flex-start;
-    padding: 10px 14px; background: #fff; border-bottom: 2px solid var(--border);
+    padding: 10px 14px; background: #fff; border-bottom: 3px solid var(--border);
     gap: 10px; flex-wrap: wrap;
   }
   .player-meta { font-size: 13px; line-height: 1.45; }
   .money { color: #b45309; font-weight: 900; font-size: 16px; }
   .badge {
     display: inline-block; padding: 2px 9px; border-radius: 99px;
-    font-size: 11px; font-weight: 800; margin-right: 4px; margin-top: 2px;
+    font-size: 11px; font-weight: 800; margin-right: 4px; margin-top: 2px; border: 1.5px solid var(--border);
   }
   .badge.power { background: linear-gradient(90deg,#f59e0b,#ef4444); color: #fff; }
-  .badge.team { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .badge.team { background: #dbeafe; color: #1e40af; }
   .pb-box {
     text-align: right; background: #f8fafc; padding: 6px 10px;
-    border-radius: 10px; border: 1px solid var(--border); font-size: 11px; min-width: 165px;
+    border-radius: 10px; border: 2px solid var(--border); font-size: 11px; min-width: 175px;
   }
 
   .screen { display: none; flex: 1; flex-direction: column; padding: 14px; padding-bottom: 88px; }
   .screen.active { display: flex; }
 
+  /* 動画参考：ホーム画面 */
   .home-layout { display: flex; flex-direction: column; gap: 12px; flex: 1; }
-  @media (orientation: landscape) and (min-width: 640px) {
+  @media (min-width: 720px) {
     .home-layout { flex-direction: row; align-items: stretch; }
-    .home-left { flex: 1.15; display: flex; flex-direction: column; gap: 10px; }
+    .home-left { flex: 1.25; display: flex; flex-direction: column; gap: 10px; }
     .home-actions { flex: 1; align-content: center; }
   }
   .home-stage-wrap {
-    position: relative; width: 100%; height: 245px; min-height: 215px;
-    border-radius: 18px; overflow: hidden; border: 2px solid #7dd3fc; background: #bae6fd;
+    position: relative; width: 100%; height: 280px; min-height: 240px;
+    border-radius: 16px; overflow: hidden; border: 3px solid var(--border); background: #38bdf8;
+    box-shadow: 0 5px 0 var(--border);
   }
   #homeCanvas { width: 100%; height: 100%; display: block; }
   .home-overlay {
     position: absolute; inset: 0; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
   }
-  .pill { background: rgba(255,255,255,0.92); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; align-self: flex-start; border: 1px solid #94a3b8; }
-  .pill.dark { background: rgba(15,23,42,0.82); color: #fff; border: none; align-self: center; }
+  .home-top-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.95); padding: 4px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 900; border: 2px solid var(--border); box-shadow: 0 2px 0 var(--border);
+  }
+  .pill.stat-card { line-height: 1.35; }
+  .pill.dark { background: rgba(15,23,42,0.88); color: #facc15; border: 2px solid #fff; align-self: center; }
 
   .cal-card {
-    background: #fff; border: 2px solid #bae6fd; border-radius: 14px; padding: 10px 12px;
+    background: #fff; border: 2.5px solid var(--border); border-radius: 14px; padding: 10px 12px;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    box-shadow: 0 3px 0 var(--border);
   }
   .cal-date { font-size: 15px; font-weight: 900; color: #0284c7; }
-  .cal-sub { font-size: 11px; color: #475569; font-weight: 700; }
+  .cal-sub { font-size: 11px; color: #334155; font-weight: 800; }
 
   .home-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .menu-btn {
-    background: #fff; border: 2px solid #cbd5e1; color: var(--text);
-    padding: 13px 10px; border-radius: 14px; font-size: 13px; font-weight: 800;
+    background: #fff; border: 2.5px solid var(--border); color: var(--text);
+    padding: 12px 10px; border-radius: 14px; font-size: 13px; font-weight: 900;
     cursor: pointer; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3px; min-height: 62px;
+    justify-content: center; gap: 3px; min-height: 62px; box-shadow: 0 3px 0 var(--border);
   }
+  .menu-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
   .menu-btn.primary {
-    grid-column: span 2; background: linear-gradient(135deg,#0284c7,#2563eb);
-    border-color: #0369a1; color: #fff; font-size: 16px; min-height: 70px;
+    grid-column: span 2; background: linear-gradient(135deg,#f97316,#ef4444);
+    color: #fff; font-size: 16px; min-height: 70px;
   }
-  .menu-btn span.sub { font-size: 11px; opacity: 0.9; font-weight: 600; }
+  .menu-btn span.sub { font-size: 11px; opacity: 0.92; font-weight: 700; }
 
   .bottom-nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 1060px; display: flex; background: #fff;
-    border-top: 2px solid var(--border); z-index: 40; overflow-x: auto;
+    width: 100%; max-width: 1080px; display: flex; background: #fff;
+    border-top: 3px solid var(--border); z-index: 40; overflow-x: auto;
   }
   .nav-btn {
     flex: 1; min-width: 58px; background: none; border: none; color: var(--muted);
-    padding: 9px 2px; font-size: 11px; font-weight: 700; cursor: pointer;
+    padding: 8px 2px; font-size: 11px; font-weight: 800; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
-  .nav-btn.active { color: var(--accent2); background: #f0f9ff; }
+  .nav-btn.active { color: #fff; background: #0284c7; }
 
   h2.section-title { font-size: 18px; margin-bottom: 10px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
   .tab {
-    background: #fff; border: 2px solid #cbd5e1; color: #334155;
-    padding: 8px 13px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    background: #fff; border: 2px solid var(--border); color: #334155;
+    padding: 7px 13px; border-radius: 99px; font-size: 12px; font-weight: 800;
     white-space: nowrap; cursor: pointer;
   }
-  .tab.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .tab.active { background: #0284c7; color: #fff; }
 
-  .card { background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+  .card {
+    background: #fff; border: 2.5px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 10px; box-shadow: 0 3px 0 rgba(15,23,42,0.18);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
 
-  .rarity-frame { position: relative; border-radius: 12px; padding: 4px; cursor: pointer; overflow: hidden; }
+  .rarity-frame { position: relative; border-radius: 12px; padding: 4px; cursor: pointer; overflow: hidden; border: 2px solid var(--border); }
   .rarity-frame.R { background: linear-gradient(135deg,#f1f5f9,#cbd5e1,#94a3b8); }
   .rarity-frame.SR { background: linear-gradient(135deg,#fef9c3,#facc15,#eab308); }
   .rarity-frame.SSR {
@@ -154,75 +168,81 @@
     justify-content: space-between; text-align: center;
   }
   .rarity-frame.selected .frame-inner { outline: 3px solid #0284c7; background: #f0f9ff; }
-  .rarity-badge { position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; }
+  .rarity-badge { position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; border: 1px solid #0f172a; }
   .rarity-badge.R { background: #e2e8f0; color: #1e293b; }
   .rarity-badge.SR { background: #fef08a; color: #713f12; }
   .rarity-badge.SSR { background: linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6); color: #fff; }
-  .item-name { font-size: 11px; font-weight: 800; line-height: 1.25; }
-  .item-sub { font-size: 10px; color: #475569; margin-top: 2px; }
+  .item-name { font-size: 11px; font-weight: 900; line-height: 1.25; }
+  .item-sub { font-size: 10px; color: #475569; margin-top: 2px; font-weight: 700; }
   .price-tag { font-size: 12px; color: #b45309; font-weight: 900; margin-top: 4px; }
 
-  .btn { background: #0284c7; color: #fff; border: none; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; min-height: 44px; }
+  .btn {
+    background: #0284c7; color: #fff; border: 2px solid var(--border); padding: 9px 12px;
+    border-radius: 10px; font-size: 12px; font-weight: 900; cursor: pointer; min-height: 40px;
+    box-shadow: 0 2px 0 var(--border);
+  }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn.outline { background: #fff; color: #0f172a; border: 2px solid #94a3b8; }
+  .btn.outline { background: #fff; color: #0f172a; }
   .btn.success { background: var(--success); }
   .btn.warn { background: var(--warning); }
   .btn.danger { background: var(--danger); }
 
   .stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
-  .stat-label { width: 82px; font-weight: 700; }
-  .stat-bar-bg { flex: 1; height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-  .stat-bar-fill { height: 100%; background: linear-gradient(90deg,#0284c7,#eab308); }
-  .stat-val { width: 74px; text-align: right; font-weight: 800; }
+  .stat-label { width: 82px; font-weight: 800; }
+  .stat-bar-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; border: 1.5px solid var(--border); }
+  .stat-bar-fill { height: 100%; background: linear-gradient(90deg,#0284c7,#f97316); }
+  .stat-val { width: 78px; text-align: right; font-weight: 900; }
 
   .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #cbd5e1; cursor: pointer; }
   .swatch.active { border-color: #0284c7; transform: scale(1.12); }
 
-  /* 動画参考：サイドビューレースHUD＆左右2ボタン */
-  #race-overlay { display: none; position: fixed; inset: 0; background: #bae6fd; z-index: 100; flex-direction: column; justify-content: space-between; }
+  /* 動画参考：走る画面HUD＆左右2ボタン */
+  #race-overlay { display: none; position: fixed; inset: 0; background: #38bdf8; z-index: 100; flex-direction: column; justify-content: space-between; }
   #race-overlay.active { display: flex; }
   .race-hud {
     position: absolute; top: 0; left: 0; right: 0; z-index: 5;
     display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    padding: 8px 12px; background: rgba(255,255,255,0.92); border-bottom: 2px solid #94a3b8; pointer-events: none;
+    padding: 8px 12px; background: rgba(255,255,255,0.95); border-bottom: 3px solid var(--border); pointer-events: none;
   }
   .hud-metrics { text-align: right; font-size: 12px; font-weight: 900; line-height: 1.3; }
-  .race-time { font-size: 24px; font-weight: 900; color: #b45309; font-variant-numeric: tabular-nums; }
+  .race-time { font-size: 24px; font-weight: 900; color: #dc2626; font-variant-numeric: tabular-nums; }
   #raceCanvas { width: 100%; height: 100%; display: block; flex: 1; }
   #race-msg {
     position: absolute; top: 28%; left: 50%; transform: translate(-50%,-50%);
-    font-size: 32px; font-weight: 900; color: #facc15; -webkit-text-stroke: 1.5px #0f172a;
+    font-size: 34px; font-weight: 900; color: #facc15; -webkit-text-stroke: 2px #0f172a;
     pointer-events: none; z-index: 6; white-space: nowrap; text-align: center;
+    text-shadow: 0 4px 0 #0f172a;
   }
-  .control-deck { padding: 10px 14px 14px; background: #fff; border-top: 2px solid #94a3b8; z-index: 5; }
-  .timing-bar { position: relative; width: 100%; height: 30px; background: #e2e8f0; border-radius: 15px; border: 2px solid #64748b; overflow: hidden; margin: 6px 0 8px; }
-  .sweet-spot { position: absolute; top: 0; bottom: 0; left: 36%; width: 28%; background: rgba(34,197,94,0.45); }
-  .perfect-spot { position: absolute; top: 0; bottom: 0; left: 46%; width: 8%; background: rgba(250,204,21,0.92); }
-  .cursor-pin { position: absolute; top: 0; bottom: 0; width: 7px; background: #0f172a; }
+  .control-deck { padding: 10px 14px 14px; background: #fff; border-top: 3px solid var(--border); z-index: 5; }
+  .timing-bar { position: relative; width: 100%; height: 30px; background: #e2e8f0; border-radius: 15px; border: 2.5px solid var(--border); overflow: hidden; margin: 6px 0 8px; }
+  .sweet-spot { position: absolute; top: 0; bottom: 0; left: 36%; width: 28%; background: rgba(34,197,94,0.48); }
+  .perfect-spot { position: absolute; top: 0; bottom: 0; left: 46%; width: 8%; background: rgba(250,204,21,0.95); }
+  .cursor-pin { position: absolute; top: 0; bottom: 0; width: 8px; background: #0f172a; }
   .dual-tap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .tap-pad {
-    min-height: 60px; border-radius: 14px; border: none; font-size: 16px; font-weight: 900;
-    color: #fff; cursor: pointer; box-shadow: 0 4px 0 rgba(15,23,42,0.25);
+    min-height: 60px; border-radius: 14px; border: 2.5px solid var(--border); font-size: 16px; font-weight: 900;
+    color: #fff; cursor: pointer; box-shadow: 0 4px 0 var(--border);
   }
-  .tap-pad:active { transform: translateY(3px); box-shadow: none; }
+  .tap-pad:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
   .tap-left { background: linear-gradient(135deg, #0284c7, #2563eb); }
   .tap-right { background: linear-gradient(135deg, #ea580c, #dc2626); }
   #baton-btn {
     width: 100%; margin-bottom: 8px; min-height: 46px;
     background: linear-gradient(90deg, #16a34a, #eab308); color: #0f172a;
-    border: 2px solid #0f172a; border-radius: 12px; font-size: 15px; font-weight: 900;
+    border: 2.5px solid var(--border); border-radius: 12px; font-size: 15px; font-weight: 900;
     cursor: pointer; display: none;
   }
   #baton-btn.active { display: block; }
 
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200; align-items: center; justify-content: center; padding: 14px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 200; align-items: center; justify-content: center; padding: 14px; }
   .modal-bg.active { display: flex; }
-  .modal-box { background: #fff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 16px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; text-align: center; }
-  input.text-input { width: 100%; padding: 10px; border: 2px solid #94a3b8; border-radius: 10px; margin: 8px 0; font-size: 14px; }
+  .modal-box { background: #fff; border: 3px solid var(--border); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; text-align: center; box-shadow: 0 6px 0 var(--border); }
+  input.text-input { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 10px; margin: 8px 0; font-size: 14px; }
   table.startlist { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; text-align: left; }
-  table.startlist th, table.startlist td { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; }
-  #speed-graph { width: 100%; height: 150px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; margin-top: 8px; }
+  table.startlist th, table.startlist td { border-bottom: 1px solid #cbd5e1; padding: 6px 4px; }
+  #speed-graph { width: 100%; height: 150px; border: 2px solid var(--border); border-radius: 10px; background: #f8fafc; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -243,12 +263,12 @@
         <span class="badge power">競技者力 <span id="ui-power">0</span></span>
         <span class="badge team" id="ui-team">地元の陸上クラブ</span>
       </div>
-      <div style="font-size:11px;margin-top:3px;font-weight:800;">
-        <span id="ui-fatigue">疲労 0%</span> / <span id="ui-injury" style="color:#16a34a;">怪我なし</span>
+      <div style="font-size:11px;margin-top:3px;font-weight:900;">
+        <span id="ui-fatigue">疲労 0%</span> / <span id="ui-cond" style="color:#16a34a;">調子: 好調</span> / <span id="ui-injury" style="color:#16a34a;">怪我なし</span>
       </div>
     </div>
     <div class="pb-box">
-      <div style="color:#0284c7;font-weight:800;">自己ベスト (風速)</div>
+      <div style="color:#0284c7;font-weight:900;">自己ベスト (風速)</div>
       <div>100m: <span id="pb-100">--.--</span></div>
       <div>200m: <span id="pb-200">--.--</span></div>
       <div>400m: <span id="pb-400">--.--</span></div>
@@ -273,22 +293,25 @@
         <div class="home-stage-wrap">
           <canvas id="homeCanvas"></canvas>
           <div class="home-overlay">
-            <div class="pill" id="home-spike-label">装備: 初期スパイク</div>
+            <div class="home-top-row">
+              <div class="pill stat-card" id="home-left-stats">POWER: 15<br>STAMINA: 15<br>SPEED: 15</div>
+              <div class="pill" id="home-spike-label">装備: 初期スパイク</div>
+            </div>
             <div class="pill dark" id="home-status-summary">ピッチ: 3.40歩/秒 | ストライド: 1.50m</div>
           </div>
         </div>
       </div>
       <div class="home-actions">
         <button class="menu-btn primary" onclick="switchScreen('race-select')">
-          🏁 大会・記録会スケジュール＆エントリー
-          <span class="sub">1日1回出走・400mトラック・リレーバトンパス</span>
+          🏁 PLAY / 大会・記録会エントリー
+          <span class="sub">標準記録・予選→準決勝→決勝・400m/リレー</span>
         </button>
         <button class="menu-btn" onclick="openRaceHistoryModal()">📜 大会・記録会 成績一覧<span class="sub" id="home-history-sub">これまでの出走記録</span></button>
         <button class="menu-btn" onclick="switchScreen('train')">💪 練習・休養・治療<span class="sub">低/中/高強度・1日1回</span></button>
-        <button class="menu-btn" onclick="switchScreen('team')">🏟️ 所属チーム選択<span class="sub">現在のステージ・記録条件</span></button>
+        <button class="menu-btn" onclick="switchScreen('team')">🏟️ 所属チーム選択<span class="sub">全33チーム・ステージ条件</span></button>
         <button class="menu-btn" onclick="switchScreen('mission')">🎯 ミッション<span class="sub">通貨GETのメイン</span></button>
         <button class="menu-btn" onclick="switchScreen('gift')">🎁 プレゼント<span class="sub" id="gift-badge">受け取り確認</span></button>
-        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">項目ごとに表示・装備</span></button>
+        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">スパイク・衣装・見た目</span></button>
         <button class="menu-btn" onclick="switchScreen('shop')">🛒 ショップ<span class="sub" id="home-shop-sub">現実日付で毎日0時更新</span></button>
       </div>
     </div>
@@ -298,15 +321,18 @@
   <div id="screen-race-select" class="screen">
     <h2 class="section-title">大会・記録会スケジュール <span style="font-size:12px;color:#0284c7;" id="race-cur-date"></span></h2>
     <div class="card">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">出場種目を選択</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:900;">出場種目を選択</div>
+        <div style="font-size:12px;font-weight:900;" id="today-condition-banner"></div>
+      </div>
       <div class="grid-2">
         <button class="btn event-btn" data-ev="100" onclick="selectEvent('100')">100m</button>
         <button class="btn outline event-btn" data-ev="200" onclick="selectEvent('200')">200m</button>
         <button class="btn outline event-btn" data-ev="400" onclick="selectEvent('400')">400m</button>
         <button class="btn outline event-btn" data-ev="400r" onclick="selectEvent('400r')">4×100mR（4人編成）</button>
       </div>
-      <div id="relay-picker" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
-        <div style="font-size:12px;font-weight:800;color:#0284c7;margin-bottom:6px;">リレー走者（あなた＋3人＝4人）を選択</div>
+      <div id="relay-picker" style="display:none;margin-top:10px;padding-top:10px;border-top:2px dashed #cbd5e1;">
+        <div style="font-size:12px;font-weight:900;color:#0284c7;margin-bottom:6px;">リレー走者（あなた＋3人＝4人）を選択</div>
         <div id="relay-members-ui" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
       </div>
     </div>
@@ -393,7 +419,7 @@
     <div class="card">
       <div style="font-size:13px;font-weight:800;margin-bottom:6px;">あなたのQRコード</div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-        <div id="my-qr-box" style="background:#fff;padding:6px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+        <div id="my-qr-box" style="background:#fff;padding:6px;border:2px solid var(--border);border-radius:8px;"></div>
         <div style="font-size:12px;">
           <div>コード: <b id="friend-mycode-text" style="color:#0284c7;"></b></div>
           <button class="btn outline" style="margin-top:6px;" onclick="openManualCodeModal()">コードで追加</button>
@@ -421,16 +447,18 @@
   </div>
 </div>
 
-<!-- 動画参考サイドビュー・レース画面 -->
+<!-- 動画参考の走る画面 -->
 <div id="race-overlay">
   <div class="race-hud">
     <div>
-      <div id="race-event-name" style="font-weight:900;font-size:14px;color:#0284c7;">100m</div>
-      <div style="font-size:11px;font-weight:800;">天候: <b id="race-weather">☀️ 晴れ</b> | 風: <span id="race-wind">+0.0m</span> | 走者:<span id="race-leg-info">個人</span></div>
+      <div id="race-event-name" style="font-weight:900;font-size:14px;color:#dc2626;">100m</div>
+      <div style="font-size:11px;font-weight:800;">
+        天候: <b id="race-weather">☀️ 晴れ</b> | 風: <span id="race-wind">+0.0m</span> | 調子: <span id="race-cond">好調</span> | 走者:<span id="race-leg-info">個人</span>
+      </div>
     </div>
     <div class="hud-metrics">
       <div>速度: <span id="race-speed" style="color:#0284c7;">0.0 m/s</span></div>
-      <div>ピッチ: <span id="race-cadence">0.0</span> | 疲労/残力: <span id="race-energy">100</span></div>
+      <div>ピッチ: <span id="race-cadence">0.0</span> | 残力/疲労: <span id="race-energy">100</span></div>
     </div>
     <div class="race-time" id="race-time">0.00</div>
   </div>
@@ -438,7 +466,7 @@
   <canvas id="raceCanvas"></canvas>
   <div class="control-deck">
     <button id="baton-btn" onclick="handleBatonPass()">🤝 バトンパス！（タイミングを合わせろ）</button>
-    <div style="font-size:12px;font-weight:800;text-align:center;">左右ボタンをタイミングよく押して進む！（合図前の押しすぎはフライング）</div>
+    <div style="font-size:12px;font-weight:900;text-align:center;">左右ボタンをタイミングよく押して進む！（合図前の押しすぎはフライング）</div>
     <div class="timing-bar">
       <div class="sweet-spot"></div>
       <div class="perfect-spot"></div>
@@ -460,7 +488,7 @@
 </div>
 
 <script>
-const SAVE_KEY = 'riku_life_v6';
+const SAVE_KEY = 'riku_life_v7';
 const ADMIN_KEY = 'riku_admin_v1';
 
 function getAdminState() {
@@ -472,7 +500,7 @@ function getAdminState() {
   } catch { return { bannedCodes: [], maintenance: false, maintenanceMsg: '', announcement: '', gifts: [] }; }
 }
 
-// ========== ステージ＆実在チーム ==========
+// ========== ステージ＆実在系チーム（大幅拡充：全33チーム） ==========
 const STAGES = [
   { key:'elem', label:'小学生', minGrade:0, maxGrade:5 },
   { key:'jh',   label:'中学生', minGrade:6, maxGrade:8 },
@@ -482,27 +510,42 @@ const STAGES = [
 ];
 
 const REAL_TEAMS = [
+  // 小学生（7）
   { id:'t_local', name:'地元の陸上クラブ', stages:['elem'], cat:'小学生クラブ', req100:null, bonus:'トレ効率+5%', trainMul:1.05 },
   { id:'t_kag_ac', name:'鹿児島ACジュニア', stages:['elem'], cat:'小学生クラブ', req100:16.2, bonus:'トレ効率+9%', trainMul:1.09 },
   { id:'t_tok_jr', name:'東京ジュニアAC', stages:['elem'], cat:'小学生クラブ', req100:15.5, bonus:'トレ効率+12%', trainMul:1.12 },
   { id:'t_osk_jr', name:'大阪スプリントJr', stages:['elem'], cat:'小学生クラブ', req100:15.0, bonus:'トレ効率+14%', trainMul:1.14 },
+  { id:'t_fuk_jr', name:'福岡ジュニア陸上クラブ', stages:['elem'], cat:'小学生クラブ', req100:15.8, bonus:'トレ効率+10%', trainMul:1.10 },
+  { id:'t_nag_jr', name:'名古屋ジュニアAC', stages:['elem'], cat:'小学生クラブ', req100:15.3, bonus:'トレ効率+13%', trainMul:1.13 },
+  { id:'t_sap_jr', name:'札幌ジュニアスプリント', stages:['elem'], cat:'小学生クラブ', req100:15.7, bonus:'トレ効率+11%', trainMul:1.11 },
 
+  // 中学生（7）
   { id:'t_j_local', name:'市立中学校陸上部', stages:['jh'], cat:'中学校', req100:null, bonus:'トレ効率+8%', trainMul:1.08 },
   { id:'t_j_club1', name:'みなとみらい陸上クラブ', stages:['jh'], cat:'クラブ', req100:13.8, bonus:'トレ効率+12%', trainMul:1.12 },
   { id:'t_j_club2', name:'京都スプリントクラブ', stages:['jh'], cat:'クラブ', req100:13.1, bonus:'トレ効率+15%', trainMul:1.15 },
   { id:'t_j_elite', name:'全国中学強化クラブ', stages:['jh'], cat:'クラブ', req100:12.4, bonus:'トレ効率+18%', trainMul:1.18 },
+  { id:'t_j_sendai', name:'仙台ジュニアスプリント', stages:['jh'], cat:'クラブ', req100:13.5, bonus:'トレ効率+13%', trainMul:1.13 },
+  { id:'t_j_hiro', name:'広島アスリートクラブJr', stages:['jh'], cat:'クラブ', req100:13.0, bonus:'トレ効率+15%', trainMul:1.15 },
+  { id:'t_j_kumamoto', name:'熊本スプリントアカデミー', stages:['jh'], cat:'クラブ', req100:12.8, bonus:'トレ効率+16%', trainMul:1.16 },
 
+  // 高校生（7）
   { id:'t_h_pref', name:'県立高校陸上部', stages:['hs'], cat:'高校', req100:null, bonus:'トレ効率+10%', trainMul:1.10 },
   { id:'t_h_funabashi', name:'市立船橋高校', stages:['hs'], cat:'高校', req100:12.2, bonus:'トレ効率+15%', trainMul:1.15 },
   { id:'t_h_rakunan', name:'洛南高校', stages:['hs'], cat:'高校', req100:11.7, bonus:'トレ効率+18%', trainMul:1.18 },
   { id:'t_h_club', name:'関東スプリントクラブ', stages:['hs'], cat:'クラブ', req100:11.5, bonus:'トレ効率+20%', trainMul:1.20 },
+  { id:'t_h_tokai', name:'東海大菅生高校', stages:['hs'], cat:'高校', req100:11.9, bonus:'トレ効率+17%', trainMul:1.17 },
+  { id:'t_h_kanazawa', name:'金沢学院大学附属高校', stages:['hs'], cat:'高校', req100:11.8, bonus:'トレ効率+18%', trainMul:1.18 },
+  { id:'t_h_kokugakuin', name:'國學院久我山高校', stages:['hs'], cat:'高校', req100:12.0, bonus:'トレ効率+16%', trainMul:1.16 },
 
+  // 大学生（6）
   { id:'t_u_gen', name:'地域大学陸上部', stages:['univ'], cat:'大学', req100:null, bonus:'トレ効率+12%', trainMul:1.12 },
   { id:'t_u_keio', name:'慶應義塾大学', stages:['univ'], cat:'大学', req100:11.5, bonus:'トレ効率+16%', trainMul:1.16 },
   { id:'t_u_tsukuba', name:'筑波大学', stages:['univ'], cat:'大学', req100:11.0, bonus:'トレ効率+19%', trainMul:1.19 },
   { id:'t_u_waseda', name:'早稲田大学', stages:['univ'], cat:'大学', req100:10.7, bonus:'トレ効率+22%', trainMul:1.22 },
+  { id:'t_u_toyo', name:'東洋大学', stages:['univ'], cat:'大学', req100:10.9, bonus:'トレ効率+20%', trainMul:1.20 },
   { id:'t_u_club', name:'東京アスリートクラブ', stages:['univ'], cat:'クラブ', req100:10.6, bonus:'トレ効率+23%', trainMul:1.23 },
 
+  // 実業団（6）
   { id:'t_c_local', name:'地域実業団RC', stages:['corp'], cat:'実業団', req100:null, bonus:'トレ効率+14%', trainMul:1.14 },
   { id:'t_c_denso', name:'デンソー', stages:['corp'], cat:'実業団', req100:11.1, bonus:'トレ効率+18%', trainMul:1.18 },
   { id:'t_c_honda', name:'Honda', stages:['corp'], cat:'実業団', req100:10.8, bonus:'トレ効率+21%', trainMul:1.21 },
@@ -518,7 +561,7 @@ const RELAY_POOL = [
   { id:'rm4', name:'イトウ ソウマ', speedMult:0.96 }
 ];
 
-// ========== スパイク＆衣装 ==========
+// ========== スパイク（+12足追加＝全24足）＆衣装（各+10個以上追加） ==========
 const BASE_SPIKES = [
   { id:'starter', name:'初期スパイク', rarity:'R', price:0, sole:'薄底', upper:'#64748b', midsole:'#e2e8f0', accent:'#ffffff', pin:'#94a3b8', color:0x64748b, r:30, st:35, du:80, co:40, li:40 },
   { id:'heat_flat_r', name:'ヒートフラット (レッド)', rarity:'R', price:11000, sole:'薄底', upper:'#ef4444', midsole:'#ffffff', accent:'#facc15', pin:'#e2e8f0', color:0xef4444, r:46, st:50, du:86, co:58, li:54 },
@@ -531,7 +574,20 @@ const BASE_SPIKES = [
   { id:'maxfly_1', name:'エアズームマックスフライ', rarity:'SSR', price:150000, sole:'厚底', upper:'#ec4899', midsole:'#fdf4ff', accent:'#facc15', pin:'#facc15', color:0xec4899, r:98, st:88, du:50, co:82, li:92 },
   { id:'maxfly_2', name:'エアズームマックスフライ2', rarity:'SSR', price:175000, sole:'厚底', upper:'#f43f5e', midsole:'#ffffff', accent:'#38bdf8', pin:'#facc15', color:0xf43f5e, r:100, st:90, du:52, co:85, li:95 },
   { id:'prime_sp2', name:'アディゼロプライムSP2', rarity:'SSR', price:165000, sole:'厚底', upper:'#10b981', midsole:'#ecfdf5', accent:'#111827', pin:'#38bdf8', color:0x10b981, r:96, st:92, du:55, co:92, li:96 },
-  { id:'prime_sp3', name:'アディゼロプライムSP3', rarity:'SSR', price:190000, sole:'厚底', upper:'#0d9488', midsole:'#0f172a', accent:'#facc15', pin:'#facc15', color:0x0d9488, r:99, st:95, du:56, co:95, li:99 }
+  { id:'prime_sp3', name:'アディゼロプライムSP3', rarity:'SSR', price:190000, sole:'厚底', upper:'#0d9488', midsole:'#0f172a', accent:'#facc15', pin:'#facc15', color:0x0d9488, r:99, st:95, du:56, co:95, li:99 },
+  // +12足追加
+  { id:'sprintstar', name:'アディゼロ スプリントスター', rarity:'R', price:12500, sole:'薄底', upper:'#3b82f6', midsole:'#ffffff', accent:'#f97316', pin:'#e2e8f0', color:0x3b82f6, r:48, st:52, du:84, co:60, li:58 },
+  { id:'evospeed_sprint', name:'プーマ エヴォスピード スプリント', rarity:'SR', price:58000, sole:'厚底', upper:'#facc15', midsole:'#0f172a', accent:'#ef4444', pin:'#facc15', color:0xfacc15, r:84, st:76, du:62, co:84, li:88 },
+  { id:'evospeed_tokyo', name:'プーマ エヴォスピード トーキョー', rarity:'SR', price:64000, sole:'厚底', upper:'#a855f7', midsole:'#ffffff', accent:'#22d3ee', pin:'#ffffff', color:0xa855f7, r:86, st:78, du:59, co:87, li:91 },
+  { id:'chrono_onyx2', name:'クロノオニキス2', rarity:'SR', price:60000, sole:'薄底', upper:'#f8fafc', midsole:'#0f172a', accent:'#0f172a', pin:'#facc15', color:0xf8fafc, r:87, st:72, du:57, co:88, li:92 },
+  { id:'geo_sprint4', name:'ジオスプリント4', rarity:'R', price:19500, sole:'薄底', upper:'#0ea5e9', midsole:'#f8fafc', accent:'#facc15', pin:'#cbd5e1', color:0x0ea5e9, r:60, st:56, du:78, co:65, li:66 },
+  { id:'zoom_ja_fly3', name:'ズームJAフライ3', rarity:'SR', price:52000, sole:'薄底', upper:'#22c55e', midsole:'#ffffff', accent:'#0f172a', pin:'#e2e8f0', color:0x22c55e, r:79, st:73, du:63, co:82, li:86 },
+  { id:'zoom_superfly_elite2', name:'ズームスーパーフライエリート2', rarity:'SSR', price:155000, sole:'厚底', upper:'#eab308', midsole:'#111827', accent:'#ef4444', pin:'#facc15', color:0xeab308, r:95, st:86, du:54, co:86, li:94 },
+  { id:'prime_sp4', name:'アディゼロプライムSP4', rarity:'SSR', price:205000, sole:'厚底', upper:'#6366f1', midsole:'#0f172a', accent:'#38bdf8', pin:'#facc15', color:0x6366f1, r:100, st:96, du:57, co:96, li:100 },
+  { id:'fuelcell_flite_s', name:'ニューバランス FuelCell Flite-S', rarity:'SR', price:66000, sole:'厚底', upper:'#f43f5e', midsole:'#0f172a', accent:'#facc15', pin:'#ffffff', color:0xf43f5e, r:88, st:79, du:60, co:85, li:89 },
+  { id:'geo_spurt_md', name:'ジオスパートMD', rarity:'SR', price:49000, sole:'薄底', upper:'#ec4899', midsole:'#ffffff', accent:'#0f172a', pin:'#cbd5e1', color:0xec4899, r:74, st:85, du:68, co:80, li:82 },
+  { id:'zoom_matumbo3', name:'ズームマトゥンボ3', rarity:'R', price:17000, sole:'薄底', upper:'#f97316', midsole:'#ffffff', accent:'#2563eb', pin:'#cbd5e1', color:0xf97316, r:55, st:74, du:82, co:70, li:72 },
+  { id:'dragonfly_xc', name:'ズームXドラゴンフライ', rarity:'SSR', price:145000, sole:'厚底', upper:'#38bdf8', midsole:'#0f172a', accent:'#facc15', pin:'#facc15', color:0x38bdf8, r:92, st:97, du:58, co:90, li:98 }
 ];
 const SPIKES = BASE_SPIKES.map(s => ({
   id:s.id, name:s.name, rarity:s.rarity, price:s.price, sole:s.sole,
@@ -546,7 +602,18 @@ const OUTFITS = {
     { id:'hachimaki_r', name:'闘魂ハチマキ', rarity:'R', price:2500, color:0xef4444, stripe:0xfacc15 },
     { id:'visor_sky', name:'サンバイザー(青)', rarity:'R', price:3200, color:0x0ea5e9, stripe:0xffffff },
     { id:'headband_pro', name:'プロヘアバンド', rarity:'SR', price:12000, color:0x38bdf8, stripe:0x0f172a },
-    { id:'crown', name:'世界王者クラウン', rarity:'SSR', price:90000, color:0xfacc15, stripe:0xef4444 }
+    { id:'crown', name:'世界王者クラウン', rarity:'SSR', price:90000, color:0xfacc15, stripe:0xef4444 },
+    // +10追加
+    { id:'hachimaki_b', name:'必勝ハチマキ(青)', rarity:'R', price:2200, color:0x1d4ed8, stripe:0xfacc15 },
+    { id:'hachimaki_y', name:'疾風ハチマキ(黄)', rarity:'R', price:2400, color:0xeab308, stripe:0x0f172a },
+    { id:'visor_red', name:'サンバイザー(赤)', rarity:'R', price:3400, color:0xdc2626, stripe:0xffffff },
+    { id:'visor_blk', name:'サンバイザー(黒)', rarity:'R', price:3500, color:0x111827, stripe:0xfacc15 },
+    { id:'headband_red', name:'スプリントヘアバンド(赤)', rarity:'SR', price:11500, color:0xef4444, stripe:0xffffff },
+    { id:'headband_grn', name:'スプリントヘアバンド(緑)', rarity:'SR', price:11500, color:0x16a34a, stripe:0xfacc15 },
+    { id:'cap_track', name:'トラックキャップ(白)', rarity:'R', price:4800, color:0xf8fafc, stripe:0x0284c7 },
+    { id:'cap_navy', name:'トラックキャップ(紺)', rarity:'SR', price:13500, color:0x1e3a8a, stripe:0xfacc15 },
+    { id:'aura_band', name:'ゴールデンサークレット', rarity:'SSR', price:85000, color:0xf59e0b, stripe:0xffffff },
+    { id:'champion_halo', name:'ナショナルチャンピオンバンド', rarity:'SSR', price:105000, color:0xe11d48, stripe:0xfacc15 }
   ],
   top: [
     { id:'t_white', name:'体操服(白)', rarity:'R', price:0, color:0xf1f5f9, stripe:0x0284c7 },
@@ -554,14 +621,36 @@ const OUTFITS = {
     { id:'singlet_r', name:'ランシャツ(赤)', rarity:'R', price:4000, color:0xdc2626, stripe:0xffffff },
     { id:'singlet_y', name:'ランシャツ(黄)', rarity:'R', price:4500, color:0xeab308, stripe:0x0f172a },
     { id:'pro_jp', name:'代表風ユニ(上)', rarity:'SR', price:25000, color:0xbe123c, stripe:0xf8fafc },
-    { id:'cyber_top', name:'ネオンスーツ(上)', rarity:'SSR', price:110000, color:0x22d3ee, stripe:0xfacc15 }
+    { id:'cyber_top', name:'ネオンスーツ(上)', rarity:'SSR', price:110000, color:0x22d3ee, stripe:0xfacc15 },
+    // +10追加
+    { id:'singlet_grn', name:'ランシャツ(緑)', rarity:'R', price:4200, color:0x16a34a, stripe:0xffffff },
+    { id:'singlet_org', name:'ランシャツ(橙)', rarity:'R', price:4300, color:0xea580c, stripe:0x0f172a },
+    { id:'singlet_pur', name:'ランシャツ(紫)', rarity:'R', price:4600, color:0x7c3aed, stripe:0xfacc15 },
+    { id:'singlet_blk', name:'ランシャツ(黒)', rarity:'R', price:4800, color:0x111827, stripe:0x38bdf8 },
+    { id:'club_tank_w', name:'クラブシングレット(白/青)', rarity:'SR', price:18000, color:0xf8fafc, stripe:0x0284c7 },
+    { id:'club_tank_n', name:'クラブシングレット(紺/赤)', rarity:'SR', price:19000, color:0x1e3a8a, stripe:0xef4444 },
+    { id:'relay_jersey', name:'リレーユニフォーム(上)', rarity:'SR', price:24000, color:0x0284c7, stripe:0xfacc15 },
+    { id:'sprint_mesh', name:'エアロメッシュシングレット', rarity:'SR', price:27000, color:0xf43f5e, stripe:0xfef08a },
+    { id:'gold_singlet', name:'ゴールドメダリスト(上)', rarity:'SSR', price:100000, color:0xeab308, stripe:0xffffff },
+    { id:'legend_top', name:'レジェンドスプリンター(上)', rarity:'SSR', price:125000, color:0x111827, stripe:0xfacc15 }
   ],
   bottom: [
     { id:'s_navy', name:'体操短パン(紺)', rarity:'R', price:0, color:0x1e3a8a, stripe:0xffffff },
     { id:'tights_blk', name:'ランタイツ(黒)', rarity:'R', price:5000, color:0x111827, stripe:0x38bdf8 },
     { id:'short_red', name:'レーシング短パン(赤)', rarity:'R', price:4500, color:0xb91c1c, stripe:0xfacc15 },
     { id:'half_pro', name:'プロハーフタイツ', rarity:'SR', price:22000, color:0x4f46e5, stripe:0xfacc15 },
-    { id:'gold_tights', name:'黄金タイツ', rarity:'SSR', price:95000, color:0xd97706, stripe:0xfef08a }
+    { id:'gold_tights', name:'黄金タイツ', rarity:'SSR', price:95000, color:0xd97706, stripe:0xfef08a },
+    // +10追加
+    { id:'short_blu', name:'レーシング短パン(青)', rarity:'R', price:4600, color:0x1d4ed8, stripe:0xfacc15 },
+    { id:'short_grn', name:'レーシング短パン(緑)', rarity:'R', price:4600, color:0x15803d, stripe:0xffffff },
+    { id:'short_blk', name:'レーシング短パン(黒)', rarity:'R', price:4800, color:0x18181b, stripe:0xef4444 },
+    { id:'tights_nvy', name:'コンプレッションタイツ(紺)', rarity:'SR', price:17500, color:0x1e293b, stripe:0xfacc15 },
+    { id:'tights_red', name:'コンプレッションタイツ(赤)', rarity:'SR', price:18500, color:0x991b1b, stripe:0xffffff },
+    { id:'half_blu', name:'スプリントハーフタイツ(青)', rarity:'SR', price:21000, color:0x0369a1, stripe:0x38bdf8 },
+    { id:'half_blk', name:'スプリントハーフタイツ(黒)', rarity:'SR', price:21500, color:0x0f172a, stripe:0xf97316 },
+    { id:'relay_short', name:'リレーレーシングショーツ', rarity:'SR', price:23000, color:0x0284c7, stripe:0xffffff },
+    { id:'cyber_bot', name:'ネオンスーツ(下)', rarity:'SSR', price:108000, color:0x0891b2, stripe:0xfacc15 },
+    { id:'legend_bot', name:'レジェンドスプリンター(下)', rarity:'SSR', price:120000, color:0x111827, stripe:0xfacc15 }
   ]
 };
 
@@ -580,6 +669,26 @@ const MISSIONS = [
 
 const GRADE_NAMES = ['小学1年生','小学2年生','小学3年生','小学4年生','小学5年生','小学6年生','中学1年生','中学2年生','中学3年生','高校1年生','高校2年生','高校3年生','大学1年生','大学2年生','大学3年生','大学4年生','実業団1年目','実業団2年目','レジェンド期'];
 
+// ========== 大会・記録会テンプレート（+12個追加＝全16種類、現実の参加標準記録＆ラウンド形式） ==========
+const MEET_TEMPLATES = [
+  { id:'ev_spring_trial', name:'春季記録会', offset: 1, rivalDiff: 0.70, desc:'記録会・標準記録なし', format:'タイムレース決勝', std:{ '100':null, '200':null, '400':null, '400r':null } },
+  { id:'ev_city_meet', name:'地区陸上競技大会', offset: 3, rivalDiff: 0.80, desc:'地区大会・標準記録なし', format:'予選 → 決勝', std:{ '100':null, '200':null, '400':null, '400r':null } },
+  { id:'ev_time_trial_summer', name:'夏季記録会', offset: 5, rivalDiff: 0.85, desc:'記録会・標準記録なし', format:'タイムレース決勝', std:{ '100':null, '200':null, '400':null, '400r':null } },
+  { id:'ev_pref_meet', name:'県選手権・記録会', offset: 7, rivalDiff: 0.90, desc:'県レベル実力戦', format:'予選 → 決勝', std:{ '100':13.80, '200':28.50, '400':64.00, '400r':56.00 } },
+  { id:'ev_zenchu_std', name:'全日本中学校陸上競技選手権大会(全中)', offset: 9, rivalDiff: 0.96, desc:'全中標準(100m 11.20s / 200m 22.75s / 400m 51.60s)', format:'予選 → 準決勝 → 決勝', std:{ '100':11.20, '200':22.75, '400':51.60, '400r':46.50 } },
+  { id:'ev_interhigh_std', name:'全国高等学校総合体育大会(高校総体/IH)', offset: 11, rivalDiff: 1.02, desc:'高校総体標準(100m 10.55s / 200m 21.20s / 400m 47.40s)', format:'予選 → 準決勝 → 決勝', std:{ '100':10.55, '200':21.20, '400':47.40, '400r':42.20 } },
+  { id:'ev_autumn_trial', name:'秋季記録会', offset: 13, rivalDiff: 0.84, desc:'記録会・標準記録なし', format:'タイムレース決勝', std:{ '100':null, '200':null, '400':null, '400r':null } },
+  { id:'ev_jr_olympic', name:'JOCジュニアオリンピックカップ', offset: 15, rivalDiff: 0.95, desc:'ジュニア五輪標準(100m 11.35s / 200m 23.10s)', format:'予選 → 決勝', std:{ '100':11.35, '200':23.10, '400':53.00, '400r':47.00 } },
+  { id:'ev_kyushu_meet', name:'九州陸上競技選手権大会', offset: 17, rivalDiff: 0.94, desc:'ブロック選手権(100m 11.50s / 200m 23.50s)', format:'予選 → 決勝', std:{ '100':11.50, '200':23.50, '400':54.00, '400r':48.00 } },
+  { id:'ev_kanto_meet', name:'関東陸上競技選手権大会', offset: 18, rivalDiff: 0.97, desc:'ブロック選手権(100m 11.30s / 200m 23.00s)', format:'予選 → 準決勝 → 決勝', std:{ '100':11.30, '200':23.00, '400':52.50, '400r':46.80 } },
+  { id:'ev_zenkoku_univ', name:'日本学生陸上競技対校選手権(日本インカレ)', offset: 19, rivalDiff: 1.05, desc:'インカレ標準(100m 10.45s / 200m 21.15s / 400m 47.20s)', format:'予選 → 準決勝 → 決勝', std:{ '100':10.45, '200':21.15, '400':47.20, '400r':40.80 } },
+  { id:'ev_kokutai', name:'国民スポーツ大会(国スポ陸上)', offset: 21, rivalDiff: 1.04, desc:'国スポ選抜水準(100m 10.65s / 200m 21.40s)', format:'予選 → 準決勝 → 決勝', std:{ '100':10.65, '200':21.40, '400':48.00, '400r':41.50 } },
+  { id:'ev_jitsugyodan', name:'全日本実業団対抗陸上競技選手権', offset: 22, rivalDiff: 1.07, desc:'実業団標準(100m 10.40s / 200m 21.05s)', format:'予選 → 決勝', std:{ '100':10.40, '200':21.05, '400':47.00, '400r':40.50 } },
+  { id:'ev_winter_trial', name:'冬季記録会・タイムトライアル', offset: 23, rivalDiff: 0.78, desc:'冬季記録会・標準記録なし', format:'タイムレース決勝', std:{ '100':null, '200':null, '400':null, '400r':null } },
+  { id:'ev_nihon_senshuken', name:'日本陸上競技選手権大会', offset: 24, rivalDiff: 1.12, desc:'日本選手権標準(100m 10.25s / 200m 20.75s / 400m 46.20s)', format:'予選 → 準決勝 → 決勝', std:{ '100':10.25, '200':20.75, '400':46.20, '400r':39.80 } },
+  { id:'ev_nat_meet', name:'全国陸上競技大会ファイナル', offset: 26, rivalDiff: 1.10, desc:'全国大会決勝ステージ', format:'予選 → 準決勝 → 決勝', std:{ '100':11.00, '200':22.30, '400':50.50, '400r':44.50 } }
+];
+
 function realTodayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -593,17 +702,21 @@ function toISO(dt) { return `${dt.getFullYear()}-${String(dt.getMonth()+1).padSt
 function addDaysISO(isoStr, days) { const dt = parseGameDate(isoStr); dt.setDate(dt.getDate() + days); return toISO(dt); }
 function diffDaysISO(fromISO, toISOstr) { return Math.round((parseGameDate(toISOstr).getTime() - parseGameDate(fromISO).getTime()) / 86400000); }
 
+function getDailyCondition(dateStr) {
+  let h = 0;
+  for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) % 1000;
+  const roll = h % 100;
+  if (roll < 20) return { label:'絶好調', mult:1.05, color:'#16a34a' };
+  if (roll < 55) return { label:'好調', mult:1.02, color:'#0284c7' };
+  if (roll < 85) return { label:'普通', mult:1.00, color:'#334155' };
+  return { label:'やや不調', mult:0.95, color:'#dc2626' };
+}
+
 function getScheduleEvents() {
   const base = parseGameDate(save.gameDate);
   const startYear = base.getFullYear();
-  const templates = [
-    { id:'ev_spring_trial', name:'春季記録会', offset: 2, rivalDiff: 0.72, desc:'基礎記録計測' },
-    { id:'ev_city_meet', name:'地区陸上競技大会', offset: 6, rivalDiff: 0.85, desc:'地区ランキング戦' },
-    { id:'ev_pref_meet', name:'県選手権・記録会', offset: 12, rivalDiff: 0.96, desc:'県レベル実力戦' },
-    { id:'ev_nat_meet', name:'全国陸上競技大会', offset: 20, rivalDiff: 1.08, desc:'全国大会決勝ステージ' }
-  ];
-  const anchor = toISO(new Date(startYear, base.getMonth(), Math.max(1, Math.floor((base.getDate()-1)/25)*25 + 1)));
-  return templates.map(t => {
+  const anchor = toISO(new Date(startYear, base.getMonth(), 1));
+  return MEET_TEMPLATES.map(t => {
     const eventDate = addDaysISO(anchor, t.offset);
     const entryStart = addDaysISO(eventDate, -5);
     const daysLeft = diffDaysISO(save.gameDate, eventDate);
@@ -651,75 +764,75 @@ let save = (() => {
 })();
 function persist() { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 
-// ========== リアルな3Dランナー ==========
+// ========== 動画参考・力強い3Dランナー ==========
 function buildRealisticRunner(appData, eqData, shirtOverrideHex = null) {
   const group = new THREE.Group();
   const bodyDef = BODY_TYPES.find(b => b.id === appData.body) || BODY_TYPES[1];
-  const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_COLORS[appData.skin], roughness:0.65 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.55 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_COLORS[appData.skin], roughness:0.55 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.5 });
   const topItem = OUTFITS.top.find(i => i.id === eqData.top) || OUTFITS.top[0];
   const botItem = OUTFITS.bottom.find(i => i.id === eqData.bottom) || OUTFITS.bottom[0];
   const headItem = OUTFITS.head.find(i => i.id === eqData.head) || OUTFITS.head[0];
   const spikeItem = SPIKES.find(s => s.id === eqData.spike) || SPIKES[0];
 
-  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.45 });
-  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.4 });
-  const botMat = new THREE.MeshStandardMaterial({ color: botItem.color, roughness:0.55 });
-  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.4 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.35 });
+  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.42 });
+  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.35 });
+  const botMat = new THREE.MeshStandardMaterial({ color: botItem.color, roughness:0.5 });
+  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.35 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.3 });
   const soleMat = new THREE.MeshStandardMaterial({ color: spikeItem.sole==='厚底' ? 0xfacc15 : 0xf8fafc });
 
-  const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.42*bodyDef.scaleX, 0.24, 0.24), botMat);
+  const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.45*bodyDef.scaleX, 0.25, 0.26), botMat);
   pelvis.position.y = 0.96;
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.48*bodyDef.scaleX, 0.54, 0.26), topMat);
-  chest.position.y = 1.34;
-  const chestStripe = new THREE.Mesh(new THREE.BoxGeometry(0.49*bodyDef.scaleX, 0.06, 0.27), topStripeMat);
-  chestStripe.position.y = 1.36;
-  const bib = new THREE.Mesh(new THREE.BoxGeometry(0.26*bodyDef.scaleX, 0.16, 0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  bib.position.set(0, 1.32, -0.135);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.54*bodyDef.scaleX, 0.56, 0.29), topMat);
+  chest.position.y = 1.35;
+  const chestStripe = new THREE.Mesh(new THREE.BoxGeometry(0.55*bodyDef.scaleX, 0.065, 0.30), topStripeMat);
+  chestStripe.position.y = 1.37;
+  const bib = new THREE.Mesh(new THREE.BoxGeometry(0.28*bodyDef.scaleX, 0.17, 0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  bib.position.set(0, 1.33, -0.15);
   group.add(pelvis, chest, chestStripe, bib);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), skinMat);
-  head.position.y = 1.92;
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 8), skinMat);
-  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.91, 0.23);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 18), skinMat);
+  head.position.y = 1.93;
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 8), skinMat);
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.92, 0.24);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat); eyeL.position.set(-0.075, 1.94, 0.205);
-  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat); eyeR.position.set(0.075, 1.94, 0.205);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), eyeMat); eyeL.position.set(-0.08, 1.95, 0.215);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), eyeMat); eyeR.position.set(0.08, 1.95, 0.215);
   group.add(head, nose, eyeL, eyeR);
 
   if (appData.hairStyle !== 'buzz') {
     const hair = new THREE.Mesh(
       appData.hairStyle==='afro'
-        ? new THREE.SphereGeometry(0.32, 16, 16)
-        : new THREE.SphereGeometry(0.235, 16, 16, 0, Math.PI*2, 0, Math.PI*0.62),
+        ? new THREE.SphereGeometry(0.33, 16, 16)
+        : new THREE.SphereGeometry(0.245, 16, 16, 0, Math.PI*2, 0, Math.PI*0.62),
       hairMat
     );
-    hair.position.set(0, appData.hairStyle==='afro' ? 1.99 : 1.95, -0.02);
+    hair.position.set(0, appData.hairStyle==='afro' ? 2.0 : 1.96, -0.02);
     group.add(hair);
     if (appData.hairStyle === 'ponytail') {
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.34, 10), hairMat);
-      tail.position.set(0, 1.88, -0.26); tail.rotation.x = -0.65;
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.36, 10), hairMat);
+      tail.position.set(0, 1.88, -0.27); tail.rotation.x = -0.65;
       group.add(tail);
     }
   }
   if (headItem.color) {
-    const acc = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.085, 0.49), new THREE.MeshStandardMaterial({ color: headItem.color }));
-    acc.position.y = headItem.id==='crown' ? 2.2 : 2.02;
-    const accBand = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.025, 0.50), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
+    const acc = new THREE.Mesh(new THREE.BoxGeometry(0.51, 0.09, 0.51), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    acc.position.y = headItem.id==='crown' ? 2.22 : 2.03;
+    const accBand = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.025, 0.52), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
     accBand.position.y = acc.position.y;
     group.add(acc, accBand);
   }
 
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side*0.29*bodyDef.scaleX, 1.54, 0);
-    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.30, 10), topMat);
-    upper.position.y = -0.15;
+    shoulder.position.set(side*0.32*bodyDef.scaleX, 1.56, 0);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.31, 10), topMat);
+    upper.position.y = -0.155;
     const elbow = new THREE.Group();
-    elbow.position.y = -0.30;
-    const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.28, 10), skinMat);
-    fore.position.y = -0.14;
+    elbow.position.y = -0.31;
+    const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.29, 10), skinMat);
+    fore.position.y = -0.145;
     elbow.add(fore);
     shoulder.add(upper, elbow);
     group.add(shoulder);
@@ -728,33 +841,33 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null) {
   const leftArm = makeArm(-1), rightArm = makeArm(1);
 
   const isTights = botItem.id.includes('tights') || botItem.id.includes('half');
-  const shoeH = spikeItem.sole==='厚底' ? 0.13 : 0.08;
+  const shoeH = spikeItem.sole==='厚底' ? 0.135 : 0.085;
   const pinMat = new THREE.MeshStandardMaterial({ color: spikeItem.pinColor, metalness:0.6, roughness:0.3 });
 
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(side*0.13*bodyDef.scaleX, 0.88, 0);
-    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.40, 12), botMat);
-    thigh.position.y = -0.20;
-    const thighLine = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.04), botStripeMat);
-    thighLine.position.set(side*0.078, -0.20, 0);
+    hip.position.set(side*0.14*bodyDef.scaleX, 0.88, 0);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.074, 0.41, 12), botMat);
+    thigh.position.y = -0.205;
+    const thighLine = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.37, 0.045), botStripeMat);
+    thighLine.position.set(side*0.084, -0.205, 0);
 
     const knee = new THREE.Group();
-    knee.position.y = -0.40;
-    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.048, 0.38, 12), isTights ? botMat : skinMat);
-    shin.position.y = -0.19;
+    knee.position.y = -0.41;
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.39, 12), isTights ? botMat : skinMat);
+    shin.position.y = -0.195;
 
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, shoeH, 0.30), shoeMat);
-    shoe.position.set(0, -0.38, 0.05);
-    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.146, 0.025, 0.24), new THREE.MeshStandardMaterial({ color: spikeItem.accent }));
-    shoeAccent.position.set(0, -0.38 + shoeH*0.15, 0.05);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.035, 0.31), soleMat);
-    sole.position.set(0, -0.38 - shoeH/2 - 0.015, 0.05);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, shoeH, 0.32), shoeMat);
+    shoe.position.set(0, -0.39, 0.05);
+    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.156, 0.026, 0.25), new THREE.MeshStandardMaterial({ color: spikeItem.accent }));
+    shoeAccent.position.set(0, -0.39 + shoeH*0.15, 0.05);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.038, 0.33), soleMat);
+    sole.position.set(0, -0.39 - shoeH/2 - 0.015, 0.05);
 
     const pin1 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 6), pinMat);
-    pin1.rotation.x = Math.PI; pin1.position.set(-0.04, -0.38 - shoeH/2 - 0.045, 0.16);
+    pin1.rotation.x = Math.PI; pin1.position.set(-0.04, -0.39 - shoeH/2 - 0.045, 0.17);
     const pin2 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 6), pinMat);
-    pin2.rotation.x = Math.PI; pin2.position.set(0.04, -0.38 - shoeH/2 - 0.045, 0.16);
+    pin2.rotation.x = Math.PI; pin2.position.set(0.04, -0.39 - shoeH/2 - 0.045, 0.17);
 
     knee.add(shin, thighLine, shoe, shoeAccent, sole, pin1, pin2);
     hip.add(thigh, knee);
@@ -768,19 +881,19 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null) {
 
 function animateRunnerPose(r, phase, speedRatio = 1) {
   const s = Math.sin(phase), c = Math.cos(phase);
-  const amp = Math.min(1.05, 0.55 + speedRatio * 0.45);
+  const amp = Math.min(1.18, 0.65 + speedRatio * 0.52);
   r.leftLeg.hip.rotation.x = s * amp;
-  r.leftLeg.knee.rotation.x = Math.max(0, -c * 1.25);
+  r.leftLeg.knee.rotation.x = Math.max(0, -c * 1.35);
   r.rightLeg.hip.rotation.x = -s * amp;
-  r.rightLeg.knee.rotation.x = Math.max(0, c * 1.25);
+  r.rightLeg.knee.rotation.x = Math.max(0, c * 1.35);
 
-  r.leftArm.shoulder.rotation.x = -s * amp * 0.9;
-  r.leftArm.elbow.rotation.x = -0.95;
-  r.rightArm.shoulder.rotation.x = s * amp * 0.9;
-  r.rightArm.elbow.rotation.x = -0.95;
+  r.leftArm.shoulder.rotation.x = -s * amp * 1.05;
+  r.leftArm.elbow.rotation.x = -1.05;
+  r.rightArm.shoulder.rotation.x = s * amp * 1.05;
+  r.rightArm.elbow.rotation.x = -1.05;
 
-  r.chest.rotation.x = 0.16 + Math.min(0.2, speedRatio * 0.15);
-  r.group.position.y = Math.abs(c) * 0.05;
+  r.chest.rotation.x = 0.20 + Math.min(0.24, speedRatio * 0.18);
+  r.group.position.y = Math.abs(c) * 0.06;
 }
 
 function spikeSVG(s) {
@@ -796,39 +909,52 @@ function spikeSVG(s) {
   </svg>`;
 }
 
-// ========== ホーム3D表示 ==========
+// ========== 動画参考のホーム画面 ==========
 let homeScene, homeCam, homeRenderer, homeModel;
 function resizeHome() {
   const canvas = document.getElementById('homeCanvas');
   if (!homeRenderer || !canvas) return;
-  const w = canvas.clientWidth || 320, h = canvas.clientHeight || 220;
+  const w = canvas.clientWidth || 320, h = canvas.clientHeight || 240;
   homeCam.aspect = w / h; homeCam.updateProjectionMatrix();
   homeRenderer.setSize(w, h, false);
 }
 function initHome() {
   const canvas = document.getElementById('homeCanvas');
   homeScene = new THREE.Scene();
-  homeScene.background = new THREE.Color(0xbae6fd);
-  homeCam = new THREE.PerspectiveCamera(45, (canvas.clientWidth||320)/(canvas.clientHeight||220), 0.1, 100);
-  homeCam.position.set(0, 1.5, 4.0); homeCam.lookAt(0, 1.1, 0);
+  homeScene.background = new THREE.Color(0x38bdf8);
+  homeCam = new THREE.PerspectiveCamera(44, (canvas.clientWidth||320)/(canvas.clientHeight||240), 0.1, 120);
+  homeCam.position.set(1.2, 1.75, 4.2); homeCam.lookAt(0, 1.15, 0);
   homeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   resizeHome();
   window.addEventListener('resize', resizeHome);
 
-  const dir = new THREE.DirectionalLight(0xffffff, 1.35); dir.position.set(3, 6, 4);
-  homeScene.add(dir, new THREE.AmbientLight(0xffffff, 0.9));
-  const track = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.12, 32), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
-  track.position.y = -0.06;
-  const grass = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 0.08, 32), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-  grass.position.y = -0.12;
-  homeScene.add(track, grass);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.4); dir.position.set(4, 8, 5);
+  homeScene.add(dir, new THREE.AmbientLight(0xffffff, 0.95));
+
+  // 背景スタジアム＆トラック（動画参考）
+  const track = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
+  track.position.set(0, -0.08, -2);
+  const stands = new THREE.Mesh(new THREE.BoxGeometry(24, 3.2, 3), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+  stands.position.set(0, 1.4, -10);
+  const standRoof = new THREE.Mesh(new THREE.BoxGeometry(25, 0.35, 3.6), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+  standRoof.position.set(0, 3.1, -10);
+  homeScene.add(track, stands, standRoof);
+
+  for (let i = -3; i <= 3; i++) {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    line.position.set(i * 1.6, -0.07, -2);
+    homeScene.add(line);
+  }
 
   rebuildHomeModel();
   let t = 0;
   (function loop() {
     requestAnimationFrame(loop);
-    t += 0.05;
-    if (homeModel) { homeModel.group.rotation.y += 0.01; animateRunnerPose(homeModel, t * 1.5, 0.7); }
+    t += 0.04;
+    if (homeModel) {
+      homeModel.group.rotation.y = Math.sin(t * 0.5) * 0.25;
+      animateRunnerPose(homeModel, t * 1.4, 0.55);
+    }
     homeRenderer.render(homeScene, homeCam);
   })();
 }
@@ -839,7 +965,7 @@ function rebuildHomeModel() {
   homeScene.add(homeModel.group);
 }
 
-// ========== ヘッダー・当日大会お知らせ ==========
+// ========== ヘッダー・当日コンディション・大会お知らせ ==========
 function getCurrentSpike() { return SPIKES.find(s => s.id === save.equipped.spike) || SPIKES[0]; }
 function getCurrentTeam() { return REAL_TEAMS.find(t => t.id === save.teamId) || REAL_TEAMS[0]; }
 function getCurrentStage() { return STAGES[save.stageIdx] || STAGES[0]; }
@@ -885,6 +1011,11 @@ function updateHeader() {
 
   const f = Math.round(save.fatigue);
   document.getElementById('ui-fatigue').textContent = `疲労 ${f}%`;
+  const cond = getDailyCondition(save.gameDate);
+  const condEl = document.getElementById('ui-cond');
+  condEl.textContent = `調子: ${cond.label}`;
+  condEl.style.color = cond.color;
+
   const injEl = document.getElementById('ui-injury');
   if (save.injury) {
     injEl.textContent = `怪我: ${save.injury.name}`;
@@ -905,10 +1036,10 @@ function updateHeader() {
     alertBar.classList.add('show');
     if (lastNotifiedRaceDate !== save.gameDate) {
       lastNotifiedRaceDate = save.gameDate;
-      showMsg('🏁 大会・記録会 当日のお知らせ！', `本日は <b>${names}</b> の開催日です！<br>エントリー済みの場合は「大会」タブから出走できます。`);
+      showMsg('🏁 大会・記録会 当日のお知らせ！', `本日は <b>${names}</b> の開催日です！<br>コンディション: <b style="color:${cond.color};">${cond.label}</b> / 疲労: <b>${f}%</b>`);
     }
   } else {
-    document.getElementById('cal-schedule-hint').textContent = '本日の開催大会はありません';
+    document.getElementById('cal-schedule-hint').textContent = `本日の開催大会はありません（コンディション: ${cond.label}）`;
     alertBar.classList.remove('show');
   }
 
@@ -916,8 +1047,10 @@ function updateHeader() {
     const r = save.pb[ev];
     document.getElementById(`pb-${ev}`).textContent = r ? `${r.time.toFixed(2)}s (${r.wind>=0?'+':''}${r.wind.toFixed(1)}m)` : '--.--';
   });
+
+  document.getElementById('home-left-stats').innerHTML = `POWER: ${save.stats.explosive}<br>SPEED: ${save.stats.maxSpeed}<br>STAMINA: ${save.stats.endurance}`;
   document.getElementById('home-spike-label').textContent = `装備: ${getCurrentSpike().name}`;
-  document.getElementById('home-status-summary').textContent = `ピッチ: ${getPitchValue().toFixed(2)}歩/秒 | ストライド: ${getStrideValue().toFixed(2)}m`;
+  document.getElementById('home-status-summary').textContent = `ピッチ: ${getPitchValue().toFixed(2)}歩/秒 | ストライド: ${getStrideValue().toFixed(2)}m | 疲労: ${f}%`;
   document.getElementById('home-shop-sub').textContent = `ショップ日付: ${realTodayKey()} (毎日0時更新)`;
   document.getElementById('home-history-sub').textContent = `全${save.raceHistory.length}件の出走記録`;
 
@@ -956,7 +1089,7 @@ function openRaceHistoryModal() {
         <tbody>${hist.slice().reverse().map(h => `
           <tr>
             <td>${h.date}</td>
-            <td><b>${h.meetName}</b><br><span style="font-size:10px;color:#0284c7;">${h.evLabel}</span></td>
+            <td><b>${h.meetName}</b><br><span style="font-size:10px;color:#0284c7;">${h.evLabel} (${h.roundLabel||'決勝'})</span></td>
             <td><b>${h.rank}位</b></td>
             <td><b>${h.time.toFixed(2)}s</b></td>
             <td>${h.wind>=0?'+':''}${h.wind.toFixed(1)}m<br><span style="font-size:10px;">${h.weather}</span></td>
@@ -1116,7 +1249,7 @@ function renderTeams() {
   document.getElementById('team-list').innerHTML = list.map(t => {
     const cur = save.teamId === t.id;
     const ok = !t.req100 || (my100 !== null && my100 <= t.req100);
-    return `<div class="card" style="margin:0;border-color:${cur?'#0284c7':'#e2e8f0'};">
+    return `<div class="card" style="margin:0;border-color:${cur?'#0284c7':'#0f172a'};">
       <div style="font-size:11px;color:#0284c7;font-weight:800;">${st.label} / ${t.cat}</div>
       <div style="font-size:14px;font-weight:900;margin:2px 0;">${t.name}</div>
       <div style="font-size:12px;color:#16a34a;font-weight:700;">恩恵: ${t.bonus}</div>
@@ -1128,7 +1261,7 @@ function renderTeams() {
   }).join('');
 }
 
-// ========== 大会・記録会 ==========
+// ========== 大会・記録会（参加標準記録＆ラウンド制＆コンディション） ==========
 let selectedEvent = '100', raceCtx = null, raceRAF = null;
 function selectEvent(ev) {
   selectedEvent = ev;
@@ -1143,15 +1276,25 @@ function renderRelayPicker() {
   const options = [{ id:'me', name:'あなた' }, ...RELAY_POOL];
   box.innerHTML = [0,1,2,3].map(slot => {
     const curId = save.relayTeam[slot] || 'me';
-    return `<select style="padding:6px;border-radius:8px;border:1px solid #94a3b8;font-size:12px;" onchange="save.relayTeam[${slot}]=this.value;persist();">
+    return `<select style="padding:6px;border-radius:8px;border:2px solid #0f172a;font-size:12px;font-weight:700;" onchange="save.relayTeam[${slot}]=this.value;persist();">
       ${options.map(o => `<option value="${o.id}" ${o.id===curId?'selected':''}>${slot+1}走: ${o.name}</option>`).join('')}
     </select>`;
   }).join('');
 }
 
+function checkStandardCleared(evObj) {
+  const req = evObj.std ? evObj.std[selectedEvent] : null;
+  if (!req) return { ok:true, req:null };
+  const myBest = save.pb[selectedEvent] ? save.pb[selectedEvent].time : null;
+  return { ok: myBest !== null && myBest <= req, req, myBest };
+}
+
 function renderMeets() {
+  const cond = getDailyCondition(save.gameDate);
+  document.getElementById('today-condition-banner').innerHTML = `当日コンディション: <span style="color:${cond.color};">${cond.label}</span> / 疲労: <b>${Math.round(save.fatigue)}%</b>`;
   document.getElementById('race-cur-date').textContent = `現在: ${formatGameDate(parseGameDate(save.gameDate))}`;
   const evs = getScheduleEvents();
+
   document.getElementById('meet-list').innerHTML = evs.map(ev => {
     const key = `${ev.id}_${ev.eventDate}`;
     const entered = save.entries.includes(key);
@@ -1160,6 +1303,11 @@ function renderMeets() {
     const inEntryWindow = !withdrawn && !entered && ev.daysLeft > 0 && ev.daysLeft <= 5;
     const isToday = ev.daysLeft === 0;
     const isPast = ev.daysLeft < 0;
+    const stdCheck = checkStandardCleared(ev);
+
+    const stdLabel = stdCheck.req
+      ? `<span style="color:${stdCheck.ok?'#16a34a':'#dc2626'};font-weight:900;">参加標準: ${stdCheck.req.toFixed(2)}s以内 (${stdCheck.ok?'突破済':'未突破'})</span>`
+      : `<span style="color:#0284c7;font-weight:800;">参加標準: なし</span>`;
 
     let actionHTML = '';
     if (finishedToday) {
@@ -1175,17 +1323,17 @@ function renderMeets() {
     } else if (entered) {
       actionHTML = `<span style="font-size:12px;color:#0284c7;font-weight:800;">エントリー済</span> <button class="btn danger" onclick="withdrawEvent('${key}')">棄権</button>`;
     } else if (inEntryWindow) {
-      actionHTML = `<button class="btn" onclick="enterEvent('${key}','${ev.name}')">エントリー</button>`;
+      actionHTML = `<button class="btn" ${stdCheck.ok?'':'disabled'} onclick="enterEvent('${key}','${ev.name}')">${stdCheck.ok?'エントリー':'標準記録未突破'}</button>`;
     } else {
       actionHTML = `<span style="font-size:11px;color:#475569;">${ev.daysLeft > 5 ? `申込開始まであと${ev.daysLeft - 5}日` : '期間外'}</span>`;
     }
 
-    return `<div class="card" style="border-color:${isToday?'#f97316':'#e2e8f0'};">
+    return `<div class="card" style="border-color:${isToday?'#f97316':'#0f172a'};">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div>
-          <div style="font-size:11px;color:${isToday?'#ea580c':'#0284c7'};font-weight:900;">開催日: ${ev.eventDate} (${isToday?'★本日開催★':ev.daysLeft>0?`あと${ev.daysLeft}日`:'終了'})</div>
+          <div style="font-size:11px;color:${isToday?'#ea580c':'#0284c7'};font-weight:900;">開催日: ${ev.eventDate} (${isToday?'★本日開催★':ev.daysLeft>0?`あと${ev.daysLeft}日`:'終了'}) | 形式: ${ev.format}</div>
           <div style="font-weight:900;font-size:15px;">${ev.name}</div>
-          <div style="font-size:11px;color:#475569;">申込期間: ${ev.entryStart} 〜 ${ev.eventDate} | ${ev.desc}</div>
+          <div style="font-size:11px;color:#475569;">申込: ${ev.entryStart} 〜 ${ev.eventDate} | ${ev.desc} | ${stdLabel}</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <button class="btn outline" onclick="openStartList('${ev.id}','${ev.eventDate}')">スタートリスト</button>
@@ -1219,6 +1367,7 @@ function openStartList(evId, dateStr) {
   ];
   document.getElementById('modal-title').textContent = `${ev.name} スタートリスト (${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'})`;
   document.getElementById('modal-body').innerHTML = `
+    <div style="font-size:11px;color:#475569;margin-bottom:6px;">ラウンド形式: <b>${ev.format}</b></div>
     <table class="startlist">
       <thead><tr><th>レーン</th><th>選手名</th><th>所属</th><th>自己ベスト</th></tr></thead>
       <tbody>${rows.map(r=>`<tr><td><b>${r.lane}</b></td><td>${r.name}</td><td>${r.team}</td><td>${r.pb}</td></tr>`).join('')}</tbody>
@@ -1228,35 +1377,46 @@ function openStartList(evId, dateStr) {
   document.getElementById('modal').classList.add('active');
 }
 
-// ========== レース進行＆他選手記録＆速さ推移グラフ ==========
-function startRace(meet) {
+// ========== 動画参考の走る画面＆右斜め後ろ上カメラ＆疲労減速＆予選→準決勝→決勝 ==========
+function startRace(meet, roundIndex = 0) {
   const raceKey = `${meet.id}_${meet.eventDate}`;
-  if (save.completedRaces.includes(raceKey)) {
+  if (roundIndex === 0 && save.completedRaces.includes(raceKey)) {
     return showMsg('出走済み', 'この大会・記録会は本日すでに走っています（1日1回）。');
   }
 
+  const rounds = meet.format.includes('準決勝')
+    ? ['予選', '準決勝', '決勝']
+    : meet.format.includes('予選')
+      ? ['予選', '決勝']
+      : ['決勝'];
+  const roundLabel = rounds[Math.min(roundIndex, rounds.length - 1)];
+
   const dist = selectedEvent==='100'?100 : selectedEvent==='200'?200 : 400;
   const weathers = [
-    { id:'sunny', label:'☀️ 晴れ', sky:0x7dd3fc, fog:0xbae6fd, mod:1.0 },
+    { id:'sunny', label:'☀️ 晴れ', sky:0x38bdf8, fog:0xbae6fd, mod:1.0 },
     { id:'cloudy', label:'☁️ 曇り', sky:0x94a3b8, fog:0xcbd5e1, mod:0.99 },
     { id:'rainy', label:'🌧️ 雨', sky:0x475569, fog:0x64748b, mod:0.95 }
   ];
   const weather = weathers[Math.floor(Math.random()*weathers.length)];
   const wind = parseFloat(((Math.random()*4)-1.5).toFixed(1));
+  const cond = getDailyCondition(save.gameDate);
   const sp = getCurrentSpike().stats;
   const injPen = save.injury ? 0.88 : 1.0;
-  const fatPen = 1 - (save.fatigue / 100) * 0.2;
-  const baseSpeed = (4.8 + (save.stats.maxSpeed/100)*5.0 + (sp.rebound/100)*1.0 + wind*0.12) * weather.mod * injPen * fatPen;
+  // 疲労が溜まっていると走る速さが明確に遅くなる
+  const fatPen = Math.max(0.62, 1.0 - Math.pow(save.fatigue / 100, 1.15) * 0.36);
+  const roundBoost = 1 + roundIndex * 0.025;
+  const baseSpeed = (4.7 + (save.stats.maxSpeed/100)*5.1 + (sp.rebound/100)*1.0 + wind*0.12) * weather.mod * injPen * fatPen * cond.mult * roundBoost;
 
   document.getElementById('race-overlay').classList.add('active');
-  document.getElementById('race-event-name').textContent = `${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'} ${meet.name}`;
+  document.getElementById('race-event-name').textContent = `${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'} ${meet.name} [${roundLabel}]`;
   document.getElementById('race-weather').textContent = weather.label;
   document.getElementById('race-wind').textContent = `${wind>=0?'+':''}${wind.toFixed(1)}m`;
+  document.getElementById('race-cond').textContent = cond.label;
   document.getElementById('race-leg-info').textContent = selectedEvent==='400r' ? '1走' : '個人';
   document.getElementById('race-time').textContent = '0.00';
   document.getElementById('race-speed').textContent = '0.0 m/s';
   document.getElementById('race-cadence').textContent = '0.0';
-  document.getElementById('race-energy').textContent = Math.max(10, 100 - Math.round(save.fatigue));
+  document.getElementById('race-energy').textContent = `${Math.max(10, 100 - Math.round(save.fatigue))}/疲${Math.round(save.fatigue)}%`;
   document.getElementById('race-msg').textContent = 'READY...';
   document.getElementById('baton-btn').classList.remove('active');
 
@@ -1264,46 +1424,66 @@ function startRace(meet) {
   const w = window.innerWidth, h = Math.max(220, window.innerHeight - 235);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(weather.sky);
-  scene.fog = new THREE.FogExp2(weather.fog, 0.004);
-  const cam = new THREE.PerspectiveCamera(58, w/h, 0.1, 350);
+  scene.fog = new THREE.FogExp2(weather.fog, 0.0035);
+  const cam = new THREE.PerspectiveCamera(56, w/h, 0.1, 400);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(w, h, false);
 
-  const dir = new THREE.DirectionalLight(0xffffff, 1.4); dir.position.set(15, 25, 18);
-  scene.add(dir, new THREE.AmbientLight(0xffffff, 0.92));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.45); dir.position.set(16, 28, 18);
+  scene.add(dir, new THREE.AmbientLight(0xffffff, 0.95));
 
-  // 400mトラック（直線＋カーブコーナー＋レーン線）
-  const field = new THREE.Mesh(new THREE.BoxGeometry(160, 0.4, 160), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
-  field.position.set(0, -0.35, 45);
+  // 観客席・旗・赤い全天候トラック・白いレーン線（動画参考）
+  const field = new THREE.Mesh(new THREE.BoxGeometry(220, 0.4, 220), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+  field.position.set(0, -0.35, 60);
   scene.add(field);
 
   const trackMat = new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0xbe123c:0xe11d48 });
   const curveRadius = 28, straightLen = 84;
-  const st1 = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.16, straightLen), trackMat);
+  const st1 = new THREE.Mesh(new THREE.BoxGeometry(11, 0.16, straightLen), trackMat);
   st1.position.set(0, -0.08, straightLen/2);
-  const st2 = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.16, straightLen), trackMat);
+  const st2 = new THREE.Mesh(new THREE.BoxGeometry(11, 0.16, straightLen), trackMat);
   st2.position.set(-curveRadius*2, -0.08, straightLen/2);
-  const curve1 = new THREE.Mesh(new THREE.TorusGeometry(curveRadius, 4.75, 12, 32, Math.PI), trackMat);
+  const curve1 = new THREE.Mesh(new THREE.TorusGeometry(curveRadius, 5.5, 12, 32, Math.PI), trackMat);
   curve1.rotation.x = Math.PI/2; curve1.rotation.z = Math.PI;
   curve1.position.set(-curveRadius, -0.08, straightLen);
   scene.add(st1, st2, curve1);
+
+  // 白いレーンライン
+  for (let l = -4; l <= 4; l++) {
+    const wLine = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.19, straightLen), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    wLine.position.set(l * 1.3, -0.06, straightLen/2);
+    scene.add(wLine);
+  }
+
+  // スタンドと国旗風バナー
+  const flagColors = [0xef4444, 0x0284c7, 0xfacc15, 0x16a34a, 0x8b5cf6];
+  for (let zPos = 8; zPos <= 84; zPos += 14) {
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.2, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    stand.position.set(8.5, 1.5, zPos);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.3, 10.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    roof.position.set(8.5, 3.2, zPos);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.1, 1.8), new THREE.MeshStandardMaterial({ color: flagColors[(zPos/14)%flagColors.length] }));
+    flag.position.set(6.8, 4.1, zPos);
+    scene.add(stand, stand, roof, flag);
+  }
 
   const playerMesh = buildRealisticRunner(save.appearance, save.equipped);
   scene.add(playerMesh.group);
 
   const rivalDefs = [
-    { name:'スズキ レイナ', team:'青葉クラブ', mult:1.08, color:0x0284c7 },
-    { name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.98, color:0x16a34a },
-    { name:'サトウ ケンタ', team:'中央AC', mult:0.87, color:0xea580c }
+    { name:'スズキ レイナ', team:'青葉クラブ', mult:1.06, color:0x0284c7 },
+    { name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.97, color:0x16a34a },
+    { name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c }
   ];
   const rivals = rivalDefs.map((rd, i) => {
     const rm = buildRealisticRunner({ skin:i, hairColor:i, hairStyle:'short', body:'normal' }, { spike:'starter', head:'none', top:'t_white', bottom:'s_navy' }, rd.color);
     scene.add(rm.group);
-    return { ...rd, mesh:rm, laneOffset:(i+1)*1.8, distRun:0, v:baseSpeed * meet.rivalDiff * rd.mult, finishTime:null };
+    return { ...rd, mesh:rm, laneOffset:(i+1)*1.6, distRun:0, v:baseSpeed * meet.rivalDiff * rd.mult, finishTime:null };
   });
 
   raceCtx = {
-    meet, raceKey, dist, wind, weather, ev:selectedEvent, scene, cam, renderer, playerMesh, rivals,
+    meet, rounds, roundIndex, roundLabel, raceKey, dist, wind, weather, cond, ev:selectedEvent,
+    scene, cam, renderer, playerMesh, rivals,
     phase:'countdown', timer:0, raceTime:0, playerDist:0, baseSpeed, bonusSpeed:0, currentSpeed:0,
     speedLog: [], lastStep:null, batonPassed:[false,false,false], currentLeg:1,
     cursor:0, cursorDir:1, last:performance.now(), animPhase:0, finished:false
@@ -1410,12 +1590,12 @@ function raceLoop(now) {
     raceCtx.speedLog.push({ t: raceCtx.raceTime, v: spd });
     raceCtx.bonusSpeed *= 0.965;
     raceCtx.playerDist += spd * dt;
-    raceCtx.animPhase += spd * dt * 2.2;
+    raceCtx.animPhase += spd * dt * 2.3;
 
     document.getElementById('race-speed').textContent = `${spd.toFixed(1)} m/s`;
     document.getElementById('race-cadence').textContent = (getPitchValue() * (spd / 8)).toFixed(1);
 
-    const pCoord = trackCoord(raceCtx.playerDist, 1.8);
+    const pCoord = trackCoord(raceCtx.playerDist, 1.5);
     animateRunnerPose(raceCtx.playerMesh, raceCtx.animPhase, spd / 10);
     raceCtx.playerMesh.group.position.set(pCoord.x, 0, pCoord.z);
     raceCtx.playerMesh.group.rotation.y = pCoord.rotY;
@@ -1438,7 +1618,6 @@ function raceLoop(now) {
       const time = raceCtx.raceTime, wind = raceCtx.wind, ev = raceCtx.ev;
       const evLabel = ev==='400r' ? '4×100mR' : ev+'m';
 
-      // 他選手の記録を算出
       const standings = [
         { name:'あなた', team:getCurrentTeam().name, time, isMe:true },
         ...raceCtx.rivals.map(r => {
@@ -1448,41 +1627,53 @@ function raceLoop(now) {
       ].sort((a,b) => a.time - b.time);
 
       const rank = standings.findIndex(x => x.isMe) + 1;
+      const hasNextRound = (raceCtx.roundIndex + 1 < raceCtx.rounds.length) && rank <= 2;
+
       save.counters.races++;
-      save.completedRaces.push(raceCtx.raceKey);
-      save.fatigue = Math.min(100, save.fatigue + (ev==='400'||ev==='400r'?24:16));
+      if (!hasNextRound) save.completedRaces.push(raceCtx.raceKey);
+      save.fatigue = Math.min(100, save.fatigue + (ev==='400'||ev==='400r'?20:13));
       let pbUpdated = false;
       if (!save.pb[ev] || time < save.pb[ev].time) { save.pb[ev] = { time, wind }; pbUpdated = true; }
 
       save.raceHistory.push({
-        date: save.gameDate, meetName: raceCtx.meet.name, evLabel,
+        date: save.gameDate, meetName: raceCtx.meet.name, evLabel, roundLabel: raceCtx.roundLabel,
         rank, time, wind, weather: raceCtx.weather.label
       });
       const speedLogCopy = raceCtx.speedLog.slice();
+      const meetRef = raceCtx.meet;
+      const nextRoundIdx = raceCtx.roundIndex + 1;
+      const nextRoundName = raceCtx.rounds[nextRoundIdx];
       persist(); updateHeader();
 
       setTimeout(() => {
         document.getElementById('race-overlay').classList.remove('active');
-        openRaceResultModal(rank, time, wind, evLabel, standings, speedLogCopy, pbUpdated);
+        openRaceResultModal(rank, time, wind, evLabel, raceCtx.roundLabel, standings, speedLogCopy, pbUpdated, hasNextRound ? () => startRace(meetRef, nextRoundIdx) : null, nextRoundName);
         raceCtx = null;
       }, 400);
     }
   }
 
-  // 動画参考の横スクロール寄りのカメラ追従
-  const pCur = trackCoord(raceCtx.playerDist, 1.8);
-  raceCtx.cam.position.set(pCur.x - Math.sin(pCur.rotY)*3.6 + 2.2, 2.2, pCur.z - Math.cos(pCur.rotY)*3.6 + 1.5);
-  raceCtx.cam.lookAt(pCur.x + Math.sin(pCur.rotY)*6.5, 1.25, pCur.z + Math.cos(pCur.rotY)*6.5);
+  // 右斜め後ろ少し上から自分と一緒に追従するカメラ
+  const pCur = trackCoord(raceCtx.playerDist, 1.5);
+  const sinY = Math.sin(pCur.rotY), cosY = Math.cos(pCur.rotY);
+  const camBack = 3.5, camRight = 2.1, camUp = 2.45;
+  raceCtx.cam.position.set(
+    pCur.x - sinY * camBack + cosY * camRight,
+    camUp,
+    pCur.z - cosY * camBack - sinY * camRight
+  );
+  raceCtx.cam.lookAt(pCur.x + sinY * 5.5, 1.2, pCur.z + cosY * 5.5);
   raceCtx.renderer.render(raceCtx.scene, raceCtx.cam);
   if (!raceCtx.finished) raceRAF = requestAnimationFrame(raceLoop);
 }
 
-function openRaceResultModal(rank, time, wind, evLabel, standings, speedLog, pbUpdated) {
-  document.getElementById('modal-title').textContent = `🏁 リザルト (${evLabel} / ${rank}位)`;
+function openRaceResultModal(rank, time, wind, evLabel, roundLabel, standings, speedLog, pbUpdated, nextRoundCb, nextRoundName) {
+  document.getElementById('modal-title').textContent = `🏁 リザルト (${evLabel} / ${roundLabel} / ${rank}位)`;
   document.getElementById('modal-body').innerHTML = `
     <div style="margin-bottom:8px;">
       記録: <b>${time.toFixed(2)}秒</b> (風 ${wind>=0?'+':''}${wind.toFixed(1)}m) / 疲労: <b>${Math.round(save.fatigue)}%</b>
       ${pbUpdated ? '<br><b style="color:#b45309;">🎉 自己ベスト更新！</b>' : ''}
+      ${nextRoundCb ? `<br><b style="color:#16a34a;">🔥 上位通過！次は「${nextRoundName}」へ進めます！</b>` : ''}
     </div>
     <div style="font-size:12px;font-weight:900;text-align:left;color:#0284c7;">【出場選手 記録一覧】</div>
     <table class="startlist">
@@ -1499,9 +1690,13 @@ function openRaceResultModal(rank, time, wind, evLabel, standings, speedLog, pbU
     <div style="font-size:12px;font-weight:900;text-align:left;color:#0284c7;margin-top:10px;">【自分の速さの推移 (m/s)】</div>
     <canvas id="speed-graph" width="460" height="150"></canvas>
   `;
-  document.getElementById('modal-actions').innerHTML = `<button class="btn" onclick="closeModal()">閉じる</button>`;
+  document.getElementById('modal-actions').innerHTML = nextRoundCb
+    ? `<button class="btn success" id="next-round-btn">▶ ${nextRoundName}へ進む</button><button class="btn outline" onclick="closeModal()">終了</button>`
+    : `<button class="btn" onclick="closeModal()">閉じる</button>`;
   document.getElementById('modal').classList.add('active');
-
+  if (nextRoundCb) {
+    document.getElementById('next-round-btn').onclick = () => { closeModal(); nextRoundCb(); };
+  }
   setTimeout(() => drawSpeedGraph(speedLog), 50);
 }
 
