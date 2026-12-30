@@ -142,7 +142,7 @@
 
 <script>
 const ADMIN_KEY = 'riku_admin_v1';
-const SAVE_KEY = 'riku_life_v13';
+const SAVE_KEYS = ['riku_life_v14', 'riku_life_v13', 'riku_life_v12', 'riku_life_v11', 'riku_life_v1'];
 const ADMIN_CHANNEL_NAME = 'riku_live_sync_v1';
 const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(ADMIN_CHANNEL_NAME) : null;
 
@@ -150,10 +150,11 @@ function loadAdm() {
   return Object.assign({
     secretPin: 'RK-ADMIN-2026',
     bannedCodes: [],
+    revokedGiftIds: [],
     maintenance: false,
     maintenanceMsg: '現在メンテナンス中です。',
     announcement: '',
-    patchVersion: 'v13.0',
+    patchVersion: 'v14.0',
     eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
     customMeets: [],
     customFlags: {},
@@ -162,6 +163,15 @@ function loadAdm() {
   }, JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}'));
 }
 let adm = loadAdm();
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function saveAdm() {
   localStorage.setItem(ADMIN_KEY, JSON.stringify(adm));
@@ -179,7 +189,7 @@ function saveCore() {
   adm.secretPin = (document.getElementById('adm-pin').value || 'RK-ADMIN-2026').trim();
   adm.maintenanceMsg = document.getElementById('adm-maint-msg').value;
   adm.announcement = document.getElementById('adm-ann').value;
-  adm.patchVersion = document.getElementById('adm-ver').value || 'v13.0';
+  adm.patchVersion = document.getElementById('adm-ver').value || 'v14.0';
   saveAdm();
   alert('基本設定を保存しました！');
 }
@@ -221,8 +231,10 @@ function removeCustomMeet(id) {
 function addGift() {
   const title = (document.getElementById('g-title').value || '').trim();
   if (!title) return alert('配布タイトルを入力してください');
+  const gId = 'g_' + Date.now();
+  adm.revokedGiftIds = (adm.revokedGiftIds || []).filter(x => x !== gId);
   adm.gifts.push({
-    id: 'g_' + Date.now(),
+    id: gId,
     title,
     targetCode: (document.getElementById('g-target').value || '').trim(),
     money: Number(document.getElementById('g-money').value) || 0,
@@ -234,15 +246,17 @@ function addGift() {
   saveAdm();
 }
 function revokeGift(id) {
-  // 配布リストから削除し、ゲーム側でも自動取り消し（回収）対象になるようにする
   adm.gifts = (adm.gifts || []).filter(g => g.id !== id);
-  try {
-    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-    if (Array.isArray(raw.revokedGiftIds) && !raw.revokedGiftIds.includes(id)) {
-      raw.revokedGiftIds.push(id);
-      localStorage.setItem(SAVE_KEY, JSON.stringify(raw));
-    }
-  } catch {}
+  adm.revokedGiftIds = Array.from(new Set([...(adm.revokedGiftIds || []), id]));
+  for (const k of SAVE_KEYS) {
+    try {
+      const rawStr = localStorage.getItem(k);
+      if (!rawStr) continue;
+      const raw = JSON.parse(rawStr);
+      raw.revokedGiftIds = Array.from(new Set([...(raw.revokedGiftIds || []), id]));
+      localStorage.setItem(k, JSON.stringify(raw));
+    } catch {}
+  }
   saveAdm();
   alert('配布を取り消しました！');
 }
@@ -264,6 +278,24 @@ function addNotice() {
 function removeNotice(id) {
   adm.notices = (adm.notices || []).filter(n => n.id !== id);
   saveAdm();
+}
+
+function getTomorrowISO() {
+  try {
+    for (const k of SAVE_KEYS) {
+      const rawStr = localStorage.getItem(k);
+      if (!rawStr) continue;
+      const raw = JSON.parse(rawStr);
+      if (raw && typeof raw.gameDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.gameDate)) {
+        const [y,m,d] = raw.gameDate.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      }
+    }
+  } catch {}
+  const now = new Date();
+  now.setDate(now.getDate() + 1);
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 }
 
 function generateAiPatch() {
@@ -291,7 +323,7 @@ function generateAiPatch() {
     patch.addCustomMeet = {
       id: 'ai_meet_' + Date.now(),
       name: promptText.slice(0, 24) + ' 特設大会',
-      eventDate: '2026-04-02',
+      eventDate: getTomorrowISO(),
       format: '予選 → 決勝',
       rivalDiff: 0.96,
       desc: 'AI変更サポートで追加された特設大会',
@@ -328,7 +360,10 @@ function applyAiPatch() {
     const patch = JSON.parse(document.getElementById('ai-patch-json').value || '{}');
     if (patch.eventConfig) adm.eventConfig = Object.assign({}, adm.eventConfig, patch.eventConfig);
     if (patch.addCustomMeet) adm.customMeets.unshift(patch.addCustomMeet);
-    if (patch.addGift) adm.gifts.push(patch.addGift);
+    if (patch.addGift) {
+      adm.revokedGiftIds = (adm.revokedGiftIds || []).filter(x => x !== patch.addGift.id);
+      adm.gifts.push(patch.addGift);
+    }
     if (patch.addNotice) adm.notices.unshift(patch.addNotice);
     if (patch.customFlags) adm.customFlags = Object.assign({}, adm.customFlags, patch.customFlags);
     saveAdm();
@@ -351,7 +386,7 @@ function renderAll() {
   document.getElementById('adm-pin').value = adm.secretPin || 'RK-ADMIN-2026';
   document.getElementById('adm-maint-msg').value = adm.maintenanceMsg || '';
   document.getElementById('adm-ann').value = adm.announcement || '';
-  document.getElementById('adm-ver').value = adm.patchVersion || 'v13.0';
+  document.getElementById('adm-ver').value = adm.patchVersion || 'v14.0';
 
   const ev = adm.eventConfig || {};
   document.getElementById('ev-active').value = String(!!ev.active);
@@ -364,34 +399,34 @@ function renderAll() {
 
   document.getElementById('custom-meet-list').innerHTML = (adm.customMeets || []).map(m => `
     <div class="row">
-      <div><b>${m.name}</b> <span class="pill">${m.eventDate}</span><span class="pill">${m.format}</span></div>
-      <button class="danger" onclick="removeCustomMeet('${m.id}')">削除</button>
+      <div><b>${escapeHtml(m.name)}</b> <span class="pill">${escapeHtml(m.eventDate)}</span><span class="pill">${escapeHtml(m.format)}</span></div>
+      <button class="danger" onclick="removeCustomMeet('${escapeHtml(m.id)}')">削除</button>
     </div>
   `).join('') || '<div style="font-size:12px;color:#94a3b8;">特設大会はありません</div>';
 
   document.getElementById('gift-list').innerHTML = (adm.gifts || []).map(g => `
     <div class="row">
       <div>
-        <b>${g.title}</b>
-        <span class="pill">${g.targetCode ? '宛先:'+g.targetCode : '全員'}</span>
+        <b>${escapeHtml(g.title)}</b>
+        <span class="pill">${g.targetCode ? '宛先:'+escapeHtml(g.targetCode) : '全員'}</span>
         <span class="pill">¥${Number(g.money||0).toLocaleString()}</span>
-        ${g.spikeId ? `<span class="pill">スパイク:${g.spikeId}</span>` : ''}
+        ${g.spikeId ? `<span class="pill">スパイク:${escapeHtml(g.spikeId)}</span>` : ''}
       </div>
-      <button class="danger" onclick="revokeGift('${g.id}')">配布取り消し</button>
+      <button class="danger" onclick="revokeGift('${escapeHtml(g.id)}')">配布取り消し</button>
     </div>
   `).join('') || '<div style="font-size:12px;color:#94a3b8;">配布はありません</div>';
 
   document.getElementById('notice-list').innerHTML = (adm.notices || []).map(n => `
     <div class="row">
-      <div><b>[${n.tag || '通知'}] ${n.title}</b> — ${n.body}</div>
-      <button class="danger" onclick="removeNotice('${n.id}')">削除</button>
+      <div><b>[${escapeHtml(n.tag || '通知')}] ${escapeHtml(n.title)}</b> — ${escapeHtml(n.body)}</div>
+      <button class="danger" onclick="removeNotice('${escapeHtml(n.id)}')">削除</button>
     </div>
   `).join('') || '<div style="font-size:12px;color:#94a3b8;">お知らせはありません</div>';
 
   document.getElementById('ban-list').innerHTML = (adm.bannedCodes || []).map(c => `
     <div class="row">
-      <span>${c}</span>
-      <button onclick="adm.bannedCodes=adm.bannedCodes.filter(x=>x!=='${c}');saveAdm();">解除</button>
+      <span>${escapeHtml(c)}</span>
+      <button onclick="adm.bannedCodes=adm.bannedCodes.filter(x=>x!=='${escapeHtml(c)}');saveAdm();">解除</button>
     </div>
   `).join('');
 }
