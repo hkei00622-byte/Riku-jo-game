@@ -209,7 +209,7 @@
   .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #cbd5e1; cursor: pointer; }
   .swatch.active { border-color: #0284c7; transform: scale(1.12); }
 
-  /* 走る画面（画面左右直接操作・雨粒キャンバス・HUD） */
+  /* 走る画面 */
   #race-overlay { display: none; position: fixed; inset: 0; background: #38bdf8; z-index: 100; flex-direction: column; }
   #race-overlay.active { display: flex; }
   .race-stage { position: relative; flex: 1; width: 100%; overflow: hidden; touch-action: none; }
@@ -453,7 +453,7 @@
   </div>
 </div>
 
-<!-- 走る画面（画面左右直接操作・雨粒キャンバス・HUD） -->
+<!-- 走る画面 -->
 <div id="race-overlay">
   <div class="race-stage" id="race-stage">
     <div class="race-hud">
@@ -877,96 +877,96 @@ function makeBibTexture(bibText) {
   return new THREE.CanvasTexture(c);
 }
 
-// 曲線（球・回転体・丸み帯びた胴体・四肢）を使った滑らかな3Dランナー生成
+// 曲線（LatheGeometry・CapsuleGeometry・SphereGeometry・TubeGeometry）を使った滑らかな3Dランナー生成
 function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText = '101', enableShadow = false) {
   const group = new THREE.Group();
   const build = getBodyBuildMetrics(appData);
   const sx = build.widthScale;
-  const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_COLORS[appData.skin], roughness:0.46 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.45 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_COLORS[appData.skin], roughness:0.45 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.42 });
   const topItem = OUTFITS.top.find(i => i.id === eqData.top) || OUTFITS.top[0];
   const botItem = OUTFITS.bottom.find(i => i.id === eqData.bottom) || OUTFITS.bottom[0];
   const headItem = OUTFITS.head.find(i => i.id === eqData.head) || OUTFITS.head[0];
   const spikeItem = SPIKES.find(s => s.id === eqData.spike) || SPIKES[0];
 
-  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.38 });
-  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.32 });
-  const botMat = new THREE.MeshStandardMaterial({ color: botItem.color, roughness:0.45 });
-  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.32 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.28 });
+  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.36 });
+  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.30 });
+  const botMat = new THREE.MeshStandardMaterial({ color: botItem.color, roughness:0.42 });
+  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.30 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.25 });
   const soleMat = new THREE.MeshStandardMaterial({ color: spikeItem.sole==='厚底' ? 0xfacc15 : 0xf8fafc });
 
-  // 滑らかな曲線シルエットを作るLatheGeometry（体幹・骨盤）
+  // 滑らかな曲線シルエットを作るLatheGeometry（骨盤・腰・体幹）
   const pelvisPts = [
     new THREE.Vector2(0.01, 0.82),
     new THREE.Vector2(0.18 * sx, 0.85),
-    new THREE.Vector2(0.22 * sx, 0.96),
+    new THREE.Vector2(0.225 * sx, 0.96),
     new THREE.Vector2(0.19 * sx, 1.08),
     new THREE.Vector2(0.01, 1.10)
   ];
-  const pelvisGeo = new THREE.LatheGeometry(pelvisPts, 20);
-  pelvisGeo.scale(1.12, 1, 0.72);
+  const pelvisGeo = new THREE.LatheGeometry(pelvisPts, 22);
+  pelvisGeo.scale(1.12, 1, 0.74);
   const pelvis = new THREE.Mesh(pelvisGeo, botMat);
 
-  const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.195 * sx, 0.024, 12, 24), botStripeMat);
+  const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.195 * sx, 0.022, 12, 24), botStripeMat);
   waistRing.rotation.x = Math.PI / 2;
-  waistRing.scale.set(1.1, 0.72, 1);
+  waistRing.scale.set(1.1, 0.74, 1);
   waistRing.position.y = 1.07;
 
-  // 体幹（chestグループ：前傾・トルソー時に滑らかに回転）
+  // 体幹（chestグループ）
   const chest = new THREE.Group();
   chest.position.set(0, 1.08, 0);
 
   const torsoPts = [
     new THREE.Vector2(0.01, 0.0),
     new THREE.Vector2(0.185 * sx, 0.04),
-    new THREE.Vector2(0.245 * sx, 0.28),
-    new THREE.Vector2(0.265 * sx, 0.48),
+    new THREE.Vector2(0.25 * sx, 0.28),
+    new THREE.Vector2(0.27 * sx, 0.48),
     new THREE.Vector2(0.16 * sx, 0.57),
     new THREE.Vector2(0.01, 0.59)
   ];
-  const torsoGeo = new THREE.LatheGeometry(torsoPts, 22);
-  torsoGeo.scale(1.15, 1, 0.68);
+  const torsoGeo = new THREE.LatheGeometry(torsoPts, 24);
+  torsoGeo.scale(1.15, 1, 0.70);
   const torso = new THREE.Mesh(torsoGeo, topMat);
 
-  const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.255 * sx, 0.022, 12, 24), topStripeMat);
+  const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.258 * sx, 0.02, 12, 24), topStripeMat);
   chestBand.rotation.x = Math.PI / 2;
-  chestBand.scale.set(1.13, 0.68, 1);
+  chestBand.scale.set(1.13, 0.70, 1);
   chestBand.position.y = 0.36;
 
-  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.125 * sx, 0.022, 12, 20), topStripeMat);
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.125 * sx, 0.02, 12, 20), topStripeMat);
   collarRing.rotation.x = Math.PI / 2;
   collarRing.position.set(0, 0.56, 0.01);
 
   const bibMat = new THREE.MeshBasicMaterial({ map: makeBibTexture(bibText) });
   const bibBack = new THREE.Mesh(new THREE.BoxGeometry(0.30 * sx, 0.16, 0.018), bibMat);
-  bibBack.position.set(0, 0.25, -0.178 * sx);
+  bibBack.position.set(0, 0.25, -0.18 * sx);
   const bibFront = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sx, 0.14, 0.018), bibMat);
-  bibFront.position.set(0, 0.25, 0.178 * sx);
+  bibFront.position.set(0, 0.25, 0.18 * sx);
 
-  // 首と頭部（丸みのある球体＋鼻・目）
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072 * sx, 0.088 * sx, 0.12, 14), skinMat);
+  // 首と頭部（丸みのある球体）
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072 * sx, 0.088 * sx, 0.12, 16), skinMat);
   neck.position.set(0, 0.62, 0.01);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.225, 22, 22), skinMat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 24), skinMat);
   head.scale.set(0.94, 1.04, 1.0);
   head.position.set(0, 0.85, 0.02);
 
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), skinMat);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), skinMat);
   nose.scale.set(0.8, 0.85, 1.35);
   nose.position.set(0, 0.84, 0.245);
 
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), eyeMat); eyeL.position.set(-0.075, 0.87, 0.225);
-  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), eyeMat); eyeR.position.set(0.075, 0.87, 0.225);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 10), eyeMat); eyeL.position.set(-0.075, 0.87, 0.225);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 10), eyeMat); eyeR.position.set(0.075, 0.87, 0.225);
 
   chest.add(torso, chestBand, collarRing, bibBack, bibFront, neck, head, nose, eyeL, eyeR);
 
   if (appData.hairStyle !== 'buzz') {
     const hair = new THREE.Mesh(
       appData.hairStyle==='afro'
-        ? new THREE.SphereGeometry(0.33, 20, 20)
-        : new THREE.SphereGeometry(0.24, 20, 20, 0, Math.PI*2, 0, Math.PI*0.64),
+        ? new THREE.SphereGeometry(0.33, 22, 22)
+        : new THREE.SphereGeometry(0.24, 22, 22, 0, Math.PI*2, 0, Math.PI*0.64),
       hairMat
     );
     hair.position.set(0, appData.hairStyle==='afro' ? 0.92 : 0.88, 0.0);
@@ -989,7 +989,7 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
     chest.add(acc);
   }
 
-  // 滑らかな関節付き腕（肩・肘に球関節＋曲線前腕）
+  // 滑らかな曲線腕（肩・肘球関節＋カプセル上腕・前腕）
   function makeArm(side) {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * 0.29 * sx, 0.48, 0);
@@ -1040,7 +1040,6 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
     const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.064 * sx, 0.25, 10, 16), isTights ? botMat : skinMat);
     shin.position.y = -0.195;
 
-    // 曲線アッパーのスパイクシューズ
     const shoeGroup = new THREE.Group();
     shoeGroup.position.set(0, -0.39, 0.05);
 
@@ -1142,7 +1141,6 @@ function animateRunnerPose(r, phase, speedRatio = 1, leanForward = 0.2, holdSide
     tElR = -0.96;
   }
 
-  // 関節角度を滑らかに補間してカクつきを防止
   const k = 0.36;
   r.leftLeg.hip.rotation.x += (tHipL - r.leftLeg.hip.rotation.x) * k;
   r.leftLeg.knee.rotation.x += (tKneeL - r.leftLeg.knee.rotation.x) * k;
@@ -1746,11 +1744,6 @@ const LANE_WIDTH = 1.25;
 const STRAIGHT_LEN = 84;
 const BASE_CURVE_R = 26;
 
-// 左回り（反時計回り）トラック：
-// 0 .. STRAIGHT_LEN : ホームストレート（+Z方向へ進行）
-// STRAIGHT_LEN .. STRAIGHT_LEN + PI*r : 第1〜第2コーナー左回り半円（-X側へ回り込む）
-// STRAIGHT_LEN + PI*r .. 2*STRAIGHT_LEN + PI*r : バックストレート（-Z方向へ進行）
-// 残り半円 : 左回り半円（+X側へ戻りスタートラインへ接続）
 function laneCenterOffset(laneNumber1to9) {
   return (laneNumber1to9 - 5) * LANE_WIDTH;
 }
@@ -1760,6 +1753,7 @@ function laneCurveRadius(laneNumber1to9) {
   return Math.max(14, BASE_CURVE_R - off * 0.45);
 }
 
+// 左回り（反時計回り）400mトラック座標変換（レーン番号1〜9の横幅・カーブ半径を厳密維持）
 function trackCoord(distance, laneNumber1to9) {
   const off = laneCenterOffset(laneNumber1to9);
   const r = laneCurveRadius(laneNumber1to9);
@@ -1767,12 +1761,12 @@ function trackCoord(distance, laneNumber1to9) {
   const lapLen = STRAIGHT_LEN * 2 + arcLen * 2;
   const d = ((distance % lapLen) + lapLen) % lapLen;
 
-  // 1) ホームストレート (+Z 方向へ進む、進行方向ベクトルは (0, 0, +1))
+  // 1) ホームストレート (+Z 方向へ進行)
   if (d <= STRAIGHT_LEN) {
     return { x: -off, z: d, rotY: 0, isCurve: false };
   }
 
-  // 2) 北側左回り半円：中心 (-r - off, STRAIGHT_LEN)、theta: 0 -> PI で左回り（-X側へ膨らむ）
+  // 2) 北側左回り半円 (theta: 0 -> PI で -X側へ回り込む)
   const s1 = d - STRAIGHT_LEN;
   if (s1 <= arcLen) {
     const theta = s1 / r;
@@ -1786,7 +1780,7 @@ function trackCoord(distance, laneNumber1to9) {
     };
   }
 
-  // 3) バックストレート (-Z 方向へ進む、進行方向は rotY = Math.PI)
+  // 3) バックストレート (-Z 方向へ進行)
   const s2 = s1 - arcLen;
   if (s2 <= STRAIGHT_LEN) {
     return {
@@ -1797,7 +1791,7 @@ function trackCoord(distance, laneNumber1to9) {
     };
   }
 
-  // 4) 南側左回り半円：中心 (-r - off, 0)、theta: PI -> 2*PI で左回り（+X側へ戻り z=0, x=-off へ）
+  // 4) 南側左回り半円 (theta: PI -> 2*PI で +X側へ戻りスタートラインへ接続)
   const s3 = s2 - STRAIGHT_LEN;
   const theta2 = Math.PI + Math.min(Math.PI, s3 / r);
   const cx2 = -r - off;
@@ -1906,7 +1900,7 @@ function startRace(meet, roundIndex = 0) {
   sun.shadow.camera.bottom = -dCam;
   scene.add(sun);
 
-  // 現実的な400mトラック（左回り・2直線＋両端半円・9レーン・芝生・観客席）
+  // 完全な400m左回りトラック（2直線＋両端半円・9レーン・芝生・観客席）
   const fieldGround = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({ color: 0x166534, roughness:0.88 }));
   fieldGround.rotation.x = -Math.PI / 2;
   fieldGround.position.set(-BASE_CURVE_R, -0.22, STRAIGHT_LEN / 2);
@@ -1926,7 +1920,6 @@ function startRace(meet, roundIndex = 0) {
 
   scene.add(straightA, straightB);
 
-  // 9レーンの白線（レーン1〜9の境界線）
   const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   for (let i = 0; i <= LANE_COUNT; i++) {
     const lineOffset = (i - LANE_COUNT / 2) * LANE_WIDTH;
@@ -1937,7 +1930,6 @@ function startRace(meet, roundIndex = 0) {
     scene.add(lLineA, lLineB);
   }
 
-  // 両端カーブの9レーンセグメント＋カーブ白線
   const segCount = 28;
   for (let lane = 1; lane <= LANE_COUNT; lane++) {
     const off = laneCenterOffset(lane);
@@ -1948,13 +1940,11 @@ function startRace(meet, roundIndex = 0) {
       const midA = (a0 + a1) / 2;
       const segLen = (a1 - a0) * r + 0.16;
 
-      // 北側左回りカーブ（theta: 0 -> PI）
       const nSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
       nSeg.position.set(-r - off + Math.cos(midA) * r, -0.075, STRAIGHT_LEN + Math.sin(midA) * r);
       nSeg.rotation.y = midA;
       nSeg.receiveShadow = true;
 
-      // 南側左回りカーブ（theta: PI -> 2*PI）
       const sSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
       sSeg.position.set(-r - off + Math.cos(Math.PI + midA) * r, -0.075, Math.sin(Math.PI + midA) * r);
       sSeg.rotation.y = Math.PI + midA;
@@ -1964,7 +1954,7 @@ function startRace(meet, roundIndex = 0) {
     }
   }
 
-  // 観客席スタンド＆座っている観客
+  // 観客席スタンド＆観客
   const seatColors = [0xef4444, 0x2563eb, 0xfacc15, 0x16a34a, 0xf8fafc, 0x7c3aed, 0xf97316];
   const standTierMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness:0.8 });
   const standUpperMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness:0.8 });
@@ -2002,7 +1992,7 @@ function startRace(meet, roundIndex = 0) {
     }
   }
 
-  // 9レーンに1人ずつ配置（自分は5レーン、他選手は別レーンで重なりゼロ、各レーンにスタブロ設置、一部DNSあり）
+  // 自分（5レーン）と対戦相手（別レーン）をスタブロ付きで配置
   const playerLane = 5;
   const playerBlock = buildStartingBlockMesh();
   const initCoord = trackCoord(0, playerLane);
@@ -2213,7 +2203,6 @@ function raceLoop(now) {
     const leanSpeedBonus = leanDepth * 1.35;
     const torsoBoost = isTorso ? 1.15 : 0;
 
-    // 何も押していない時は進まず直立姿勢を保つ
     const targetSpd = anyInputActive
       ? Math.max(1.8, liveMetrics.baseSpeed * 0.50 + raceCtx.bonusSpeed + leanSpeedBonus + torsoBoost)
       : 0;
@@ -2235,7 +2224,7 @@ function raceLoop(now) {
       applyUprightIdlePose(raceCtx.playerMesh);
     }
 
-    // レーン中心線厳守（他レーンへ一切はみ出さない）
+    // レーン中心線厳守（他レーンへはみ出さない）
     const nextCoord = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
     raceCtx.playerMesh.group.position.set(nextCoord.x, raceCtx.playerMesh.group.position.y, nextCoord.z);
     raceCtx.playerMesh.group.rotation.y = nextCoord.rotY;
@@ -2314,7 +2303,6 @@ function raceLoop(now) {
     }
   }
 
-  // スピード感＆引き気味カメラ
   const pCur = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
   const sinY = Math.sin(pCur.rotY), cosY = Math.cos(pCur.rotY);
   const camBack = 7.4, camLeft = 4.3, camUp = 5.0;
@@ -2376,7 +2364,6 @@ function openRaceResultModal(rank, myQualMark, time, wind, evLabel, roundLabel, 
   setTimeout(() => drawSpeedGraph(speedLog), 50);
 }
 
-// 滑らかな移動平均＋2次ベジェ曲線でスピード推移グラフを描画
 function drawSpeedGraph(log) {
   const c = document.getElementById('speed-graph');
   if (!c || !log || log.length < 2) return;
@@ -2601,7 +2588,7 @@ function showMsg(t, b) {
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 function openRetireModal() {
   document.getElementById('modal-title').textContent = 'リセット確認';
-  document.getElementById('modal-body').textContent = 'すべてのセーブデータを消去しますか？';
+  document.getElementById('modal-body').innerHTML = 'すべてのセーブデータを消去しますか？';
   document.getElementById('modal-actions').innerHTML = `<button class="btn outline" onclick="closeModal()">やめる</button><button class="btn danger" onclick="localStorage.removeItem(SAVE_KEY); save=defaultData(); persist(); closeModal(); switchScreen('home');">リセット</button>`;
   document.getElementById('modal').classList.add('active');
 }
