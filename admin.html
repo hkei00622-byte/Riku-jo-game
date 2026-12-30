@@ -218,7 +218,10 @@ function addNotice() {
   document.getElementById('n-body').value = '';
   saveAdm('ADMIN_SYNC');
 }
-function delNotice(id) { adm.notices = adm.notices.filter(x=>x.id!==id); saveAdm('ADMIN_SYNC'); }
+function delNotice(id) {
+  adm.notices = (adm.notices || []).filter(x => x.id !== id);
+  saveAdm('ADMIN_SYNC');
+}
 
 function createCustomItem() {
   const cat = document.getElementById('new-item-cat').value;
