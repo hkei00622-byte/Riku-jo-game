@@ -262,6 +262,9 @@
   table.startlist { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; text-align: left; }
   table.startlist th, table.startlist td { border-bottom: 1px solid #cbd5e1; padding: 6px 4px; }
   #speed-graph { width: 100%; height: 150px; border: 2px solid var(--border); border-radius: 10px; background: #f8fafc; margin-top: 8px; }
+  .qual-tag { display:inline-block; padding:1px 6px; border-radius:5px; font-size:11px; font-weight:900; margin-left:4px; border:1px solid #0f172a; }
+  .qual-Q { background:#fef08a; color:#713f12; }
+  .qual-q { background:#bae6fd; color:#0369a1; }
 </style>
 </head>
 <body>
@@ -450,7 +453,7 @@
   </div>
 </div>
 
-<!-- 走る画面（画面左右直接操作・雨粒キャンバス・効果音） -->
+<!-- 走る画面（画面左右直接操作・雨粒キャンバス・HUD） -->
 <div id="race-overlay">
   <div class="race-stage" id="race-stage">
     <div class="race-hud">
@@ -874,7 +877,7 @@ function makeBibTexture(bibText) {
   return new THREE.CanvasTexture(c);
 }
 
-function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText = '101') {
+function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText = '101', enableShadow = false) {
   const group = new THREE.Group();
   const build = getBodyBuildMetrics(appData);
   const sx = build.widthScale;
@@ -892,7 +895,6 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.3 });
   const soleMat = new THREE.MeshStandardMaterial({ color: spikeItem.sole==='厚底' ? 0xfacc15 : 0xf8fafc });
 
-  // 胴体＆凝った衣装ディテール（サイドパネル・襟トリム・ナンバーカード）
   const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.45*sx, 0.25, 0.26*sx), botMat);
   pelvis.position.y = 0.96;
   const waistTrim = new THREE.Mesh(new THREE.BoxGeometry(0.465*sx, 0.045, 0.275*sx), botStripeMat);
@@ -1002,74 +1004,95 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   }
   const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
 
-  group.scale.set(1, build.heightScale, 1);
+  if (enableShadow) {
+    group.traverse(obj => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+  }
 
+  group.scale.set(1, build.heightScale, 1);
   return { group, chest, leftArm, rightArm, leftLeg, rightLeg };
 }
 
 function applyStartBlockPose(r, mode) {
   if (mode === 'oym') {
     r.group.position.y = 0.0;
-    r.chest.rotation.x = 0.42;
-    r.leftLeg.hip.rotation.x = -0.85;
-    r.leftLeg.knee.rotation.x = 1.65;
-    r.rightLeg.hip.rotation.x = -0.45;
-    r.rightLeg.knee.rotation.x = 1.25;
-    r.leftArm.shoulder.rotation.x = -0.55;
+    r.chest.rotation.x = 0.36;
+    r.leftLeg.hip.rotation.x = -0.75;
+    r.leftLeg.knee.rotation.x = 1.45;
+    r.rightLeg.hip.rotation.x = -0.40;
+    r.rightLeg.knee.rotation.x = 1.15;
+    r.leftArm.shoulder.rotation.x = -0.45;
     r.leftArm.elbow.rotation.x = -0.25;
-    r.rightArm.shoulder.rotation.x = -0.55;
+    r.rightArm.shoulder.rotation.x = -0.45;
     r.rightArm.elbow.rotation.x = -0.25;
   } else {
-    r.group.position.y = 0.12;
-    r.chest.rotation.x = 0.72;
-    r.leftLeg.hip.rotation.x = -1.05;
-    r.leftLeg.knee.rotation.x = 1.45;
-    r.rightLeg.hip.rotation.x = -0.55;
-    r.rightLeg.knee.rotation.x = 0.85;
-    r.leftArm.shoulder.rotation.x = -0.65;
-    r.leftArm.elbow.rotation.x = -0.15;
-    r.rightArm.shoulder.rotation.x = -0.65;
-    r.rightArm.elbow.rotation.x = -0.15;
+    r.group.position.y = 0.10;
+    r.chest.rotation.x = 0.62;
+    r.leftLeg.hip.rotation.x = -0.92;
+    r.leftLeg.knee.rotation.x = 1.25;
+    r.rightLeg.hip.rotation.x = -0.50;
+    r.rightLeg.knee.rotation.x = 0.80;
+    r.leftArm.shoulder.rotation.x = -0.55;
+    r.leftArm.elbow.rotation.x = -0.20;
+    r.rightArm.shoulder.rotation.x = -0.55;
+    r.rightArm.elbow.rotation.x = -0.20;
   }
+}
+
+function applyUprightIdlePose(r) {
+  r.chest.rotation.x += (0 - r.chest.rotation.x) * 0.25;
+  r.leftLeg.hip.rotation.x += (0 - r.leftLeg.hip.rotation.x) * 0.25;
+  r.leftLeg.knee.rotation.x += (0 - r.leftLeg.knee.rotation.x) * 0.25;
+  r.rightLeg.hip.rotation.x += (0 - r.rightLeg.hip.rotation.x) * 0.25;
+  r.rightLeg.knee.rotation.x += (0 - r.rightLeg.knee.rotation.x) * 0.25;
+  r.leftArm.shoulder.rotation.x += (0 - r.leftArm.shoulder.rotation.x) * 0.25;
+  r.leftArm.elbow.rotation.x += (0 - r.leftArm.elbow.rotation.x) * 0.25;
+  r.rightArm.shoulder.rotation.x += (0 - r.rightArm.shoulder.rotation.x) * 0.25;
+  r.rightArm.elbow.rotation.x += (0 - r.rightArm.elbow.rotation.x) * 0.25;
+  r.group.position.y += (0 - r.group.position.y) * 0.25;
 }
 
 function animateRunnerPose(r, phase, speedRatio = 1, leanForward = 0.2, holdSide = null, isTorso = false) {
   const s = Math.sin(phase), c = Math.cos(phase);
-  const amp = Math.min(1.18, 0.65 + speedRatio * 0.52);
+  const amp = Math.min(1.12, 0.62 + speedRatio * 0.45);
 
   if (holdSide === 'R') {
-    r.rightLeg.hip.rotation.x = -0.92;
-    r.rightLeg.knee.rotation.x = 1.15;
-    r.leftLeg.hip.rotation.x = 0.65;
-    r.leftLeg.knee.rotation.x = 0.45;
-    r.leftArm.shoulder.rotation.x = -0.95;
-    r.leftArm.elbow.rotation.x = -1.05;
-    r.rightArm.shoulder.rotation.x = 0.65;
-    r.rightArm.elbow.rotation.x = -0.95;
-  } else if (holdSide === 'L') {
-    r.leftLeg.hip.rotation.x = -0.92;
-    r.leftLeg.knee.rotation.x = 1.15;
-    r.rightLeg.hip.rotation.x = 0.65;
-    r.rightLeg.knee.rotation.x = 0.45;
-    r.rightArm.shoulder.rotation.x = -0.95;
-    r.rightArm.elbow.rotation.x = -1.05;
-    r.leftArm.shoulder.rotation.x = 0.65;
+    r.rightLeg.hip.rotation.x = -0.85;
+    r.rightLeg.knee.rotation.x = 1.05;
+    r.leftLeg.hip.rotation.x = 0.58;
+    r.leftLeg.knee.rotation.x = 0.40;
+    r.leftArm.shoulder.rotation.x = -0.88;
     r.leftArm.elbow.rotation.x = -0.95;
+    r.rightArm.shoulder.rotation.x = 0.58;
+    r.rightArm.elbow.rotation.x = -0.85;
+  } else if (holdSide === 'L') {
+    r.leftLeg.hip.rotation.x = -0.85;
+    r.leftLeg.knee.rotation.x = 1.05;
+    r.rightLeg.hip.rotation.x = 0.58;
+    r.rightLeg.knee.rotation.x = 0.40;
+    r.rightArm.shoulder.rotation.x = -0.88;
+    r.rightArm.elbow.rotation.x = -0.95;
+    r.leftArm.shoulder.rotation.x = 0.58;
+    r.leftArm.elbow.rotation.x = -0.85;
   } else {
     r.leftLeg.hip.rotation.x = s * amp;
-    r.leftLeg.knee.rotation.x = Math.max(0, -c * 1.35);
+    r.leftLeg.knee.rotation.x = Math.max(0, -c * 1.25);
     r.rightLeg.hip.rotation.x = -s * amp;
-    r.rightLeg.knee.rotation.x = Math.max(0, c * 1.35);
+    r.rightLeg.knee.rotation.x = Math.max(0, c * 1.25);
 
-    r.leftArm.shoulder.rotation.x = -s * amp * 1.05;
-    r.leftArm.elbow.rotation.x = -1.05;
-    r.rightArm.shoulder.rotation.x = s * amp * 1.05;
-    r.rightArm.elbow.rotation.x = -1.05;
+    r.leftArm.shoulder.rotation.x = -s * amp * 0.95;
+    r.leftArm.elbow.rotation.x = -0.95;
+    r.rightArm.shoulder.rotation.x = s * amp * 0.95;
+    r.rightArm.elbow.rotation.x = -0.95;
   }
 
-  const targetLean = isTorso ? 0.62 : Math.min(0.75, 0.18 + leanForward);
-  r.chest.rotation.x += (targetLean - r.chest.rotation.x) * 0.25;
-  r.group.position.y += (Math.abs(c) * 0.06 - r.group.position.y) * 0.35;
+  const targetLean = isTorso ? 0.56 : Math.min(0.68, 0.16 + leanForward);
+  r.chest.rotation.x += (targetLean - r.chest.rotation.x) * 0.22;
+  r.group.position.y += (Math.abs(c) * 0.045 - r.group.position.y) * 0.3;
 }
 
 function spikeSVG(s) {
@@ -1137,7 +1160,7 @@ function initHome() {
   const dir = new THREE.DirectionalLight(0xffffff, 1.4); dir.position.set(4, 8, 5);
   homeScene.add(dir, new THREE.AmbientLight(0xffffff, 0.95));
 
-  const track = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
+  const track = new THREE.Mesh(new THREE.BoxGeometry(16, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xc2410c }));
   track.position.set(0, -0.08, -2);
   const stands = new THREE.Mesh(new THREE.BoxGeometry(24, 3.2, 3), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
   stands.position.set(0, 1.4, -10);
@@ -1166,7 +1189,7 @@ function initHome() {
 function rebuildHomeModel() {
   if (!homeScene) return;
   if (homeModel) homeScene.remove(homeModel.group);
-  homeModel = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber);
+  homeModel = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber, false);
   homeScene.add(homeModel.group);
 }
 
@@ -1325,7 +1348,7 @@ function openRaceHistoryModal() {
           <tr>
             <td>${h.date}</td>
             <td><b>${h.meetName}</b><br><span style="font-size:10px;color:#0284c7;">${h.evLabel} (${h.roundLabel||'決勝'})</span></td>
-            <td><b>${h.rank}位</b></td>
+            <td><b>${h.rank}位</b>${h.qualMark ? `<span class="qual-tag qual-${h.qualMark}">${h.qualMark}</span>` : ''}</td>
             <td><b>${h.time.toFixed(2)}s</b></td>
             <td>${h.wind>=0?'+':''}${h.wind.toFixed(1)}m<br><span style="font-size:10px;">${h.weather}</span></td>
           </tr>
@@ -1654,7 +1677,45 @@ function updateAndDrawRain(dt) {
   ctx.stroke();
 }
 
-// ========== 走る画面（短いロード → On Your Mark → Set → 発砲音 → 左右長押し前傾＆トルソー） ==========
+// ========== 走る画面（9レーン・シャドウ・DNS・Q/q・未押下直立・タップ時のみ脚腕動作・引きカメラ） ==========
+const LANE_COUNT = 9;
+const LANE_WIDTH = 1.25;
+const STRAIGHT_LEN = 84;
+const BASE_CURVE_R = 26;
+
+function laneCenterOffset(laneNumber1to9) {
+  return (laneNumber1to9 - 5) * LANE_WIDTH;
+}
+
+function trackCoord(distance, laneNumber1to9) {
+  const offset = laneCenterOffset(laneNumber1to9);
+  const r = Math.max(14, BASE_CURVE_R - offset * 0.45);
+  const d = Math.max(0, distance);
+  if (d <= STRAIGHT_LEN) {
+    return { x: -offset, z: d, rotY: 0, isCurve: false };
+  }
+  const cDist = d - STRAIGHT_LEN;
+  const arcLen = Math.PI * r;
+  if (cDist <= arcLen) {
+    const theta = cDist / r;
+    const cx = -r - offset;
+    const cz = STRAIGHT_LEN;
+    return {
+      x: cx + Math.cos(theta) * r,
+      z: cz + Math.sin(theta) * r,
+      rotY: theta,
+      isCurve: true
+    };
+  }
+  const backDist = cDist - arcLen;
+  return {
+    x: -r * 2 - offset,
+    z: STRAIGHT_LEN - backDist,
+    rotY: Math.PI,
+    isCurve: false
+  };
+}
+
 function startRace(meet, roundIndex = 0) {
   ensureAudio();
   const raceKey = `${meet.id}_${meet.eventDate}`;
@@ -1693,7 +1754,7 @@ function startRace(meet, roundIndex = 0) {
   document.getElementById('race-cadence').textContent = '0.0';
   document.getElementById('race-energy').textContent = `${Math.max(10, 100 - Math.round(save.fatigue))}/疲${Math.round(save.fatigue)}%`;
   document.getElementById('race-msg').textContent = '🏟️ 競技場ロード中...';
-  document.getElementById('race-sub-guide').textContent = `最適リズム目安: 約${buildMetrics.idealIntervalMs}ms間隔 / 左右長押し＝前傾 / 両側長押し＝トルソー`;
+  document.getElementById('race-sub-guide').textContent = `未押下＝直立 / タップで脚腕動作 / 両側長押し＝トルソー`;
   document.getElementById('baton-btn').classList.remove('active');
 
   const stageEl = document.getElementById('race-stage');
@@ -1704,107 +1765,178 @@ function startRace(meet, roundIndex = 0) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(weather.sky);
-  scene.fog = new THREE.FogExp2(weather.fog, 0.0022);
-  const cam = new THREE.PerspectiveCamera(52, w/h, 0.1, 500);
+  scene.fog = new THREE.FogExp2(weather.fog, 0.0018);
+  const cam = new THREE.PerspectiveCamera(54, w/h, 0.1, 600);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(w, h, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const dir = new THREE.DirectionalLight(0xffffff, weather.id==='rainy'?0.95:1.45);
-  dir.position.set(18, 32, 20);
-  scene.add(dir, new THREE.AmbientLight(0xffffff, weather.id==='rainy'?0.75:0.95));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x475569, weather.id==='rainy'?0.75:0.95);
+  scene.add(hemi);
 
-  // 400mトラック（2本の直線＋両端の半円カーブ）と周囲の観客席スタンド
-  const fieldGround = new THREE.Mesh(new THREE.PlaneGeometry(360, 360), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+  const sun = new THREE.DirectionalLight(0xfffbeb, weather.id==='rainy'?1.0:1.55);
+  sun.position.set(22, 42, 24);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 1024;
+  sun.shadow.mapSize.height = 1024;
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 140;
+  const dCam = 48;
+  sun.shadow.camera.left = -dCam;
+  sun.shadow.camera.right = dCam;
+  sun.shadow.camera.top = dCam;
+  sun.shadow.camera.bottom = -dCam;
+  scene.add(sun);
+
+  // 現実的な400mトラック（2直線＋両端半円・9レーン・インフィールド芝・観客席）
+  const fieldGround = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshStandardMaterial({ color: 0x166534, roughness:0.9 }));
   fieldGround.rotation.x = -Math.PI / 2;
-  fieldGround.position.set(-30, -0.22, 60);
+  fieldGround.position.set(-26, -0.22, 50);
+  fieldGround.receiveShadow = true;
   scene.add(fieldGround);
 
-  const trackMat = new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0xbe123c:0xe11d48 });
-  const straightLen = 84;
-  const curveRadius = 28;
+  const trackMat = new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0x9a3412:0xb91c1c, roughness:0.75 });
+  const totalTrackW = LANE_COUNT * LANE_WIDTH + 1.2;
 
-  const trackStraightA = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.14, straightLen), trackMat);
-  trackStraightA.position.set(-2.5, -0.07, straightLen/2);
-  const trackStraightB = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.14, straightLen), trackMat);
-  trackStraightB.position.set(-curveRadius*2 - 2.5, -0.07, straightLen/2);
+  const straightA = new THREE.Mesh(new THREE.BoxGeometry(totalTrackW, 0.14, STRAIGHT_LEN), trackMat);
+  straightA.position.set(0, -0.07, STRAIGHT_LEN / 2);
+  straightA.receiveShadow = true;
 
-  const trackCurveNorth = new THREE.Mesh(new THREE.TorusGeometry(curveRadius, 5.2, 12, 36, Math.PI), trackMat);
-  trackCurveNorth.rotation.x = Math.PI / 2;
-  trackCurveNorth.rotation.z = Math.PI;
-  trackCurveNorth.position.set(-curveRadius - 2.5, -0.07, straightLen);
+  const straightB = new THREE.Mesh(new THREE.BoxGeometry(totalTrackW, 0.14, STRAIGHT_LEN), trackMat);
+  straightB.position.set(-BASE_CURVE_R * 2, -0.07, STRAIGHT_LEN / 2);
+  straightB.receiveShadow = true;
 
-  const trackCurveSouth = new THREE.Mesh(new THREE.TorusGeometry(curveRadius, 5.2, 12, 36, Math.PI), trackMat);
-  trackCurveSouth.rotation.x = Math.PI / 2;
-  trackCurveSouth.position.set(-curveRadius - 2.5, -0.07, 0);
+  scene.add(straightA, straightB);
 
-  scene.add(trackStraightA, trackStraightB, trackCurveNorth, trackCurveSouth);
-
-  for (let l = 0; l <= 6; l++) {
-    const xPos = -l * 1.45;
-    const laneLine = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.17, straightLen), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    laneLine.position.set(xPos, -0.055, straightLen/2);
-    scene.add(laneLine);
+  // 9レーンライン（レーン1〜9の境界線）
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (let i = 0; i <= LANE_COUNT; i++) {
+    const lineOffset = (i - LANE_COUNT / 2) * LANE_WIDTH;
+    const lLineA = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, STRAIGHT_LEN), lineMat);
+    lLineA.position.set(-lineOffset, -0.06, STRAIGHT_LEN / 2);
+    const lLineB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, STRAIGHT_LEN), lineMat);
+    lLineB.position.set(-BASE_CURVE_R * 2 - lineOffset, -0.06, STRAIGHT_LEN / 2);
+    scene.add(lLineA, lLineB);
   }
 
-  // 観客席（段差・屋根・観客・フラッグ・照明塔）
-  const flagColors = [0xef4444, 0x0284c7, 0xfacc15, 0x16a34a, 0x8b5cf6];
-  const specColors = [0x38bdf8, 0xf97316, 0xfacc15, 0xf8fafc, 0x22c55e, 0xe11d48];
-  for (let zPos = -10; zPos <= 94; zPos += 12) {
-    const tier1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 10.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    tier1.position.set(7.2, 1.0, zPos);
-    const tier2 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.2, 10.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
-    tier2.position.set(10.4, 2.0, zPos);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 11.2), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    roof.position.set(8.8, 4.4, zPos);
-    const flag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 1.7), new THREE.MeshStandardMaterial({ color: flagColors[(Math.floor((zPos+20)/12))%flagColors.length] }));
-    flag.position.set(5.4, 4.9, zPos);
-    scene.add(tier1, tier2, roof, flag);
+  // 両端カーブのレーンセグメント（赤い破綻が出ないよう分割配置）
+  const segCount = 24;
+  for (let lane = 1; lane <= LANE_COUNT; lane++) {
+    const off = laneCenterOffset(lane);
+    const r = Math.max(14, BASE_CURVE_R - off * 0.45);
+    for (let s = 0; s < segCount; s++) {
+      const a0 = (s / segCount) * Math.PI;
+      const a1 = ((s + 1) / segCount) * Math.PI;
+      const midA = (a0 + a1) / 2;
+      const segLen = (a1 - a0) * r + 0.15;
 
-    for (let s = -3; s <= 3; s += 3) {
-      const spec = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshStandardMaterial({ color: specColors[Math.abs(s + Math.floor(zPos)) % specColors.length] }));
-      spec.position.set(10.4, 4.3, zPos + s);
-      scene.add(spec);
+      const nSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
+      nSeg.position.set(-r - off + Math.cos(midA) * r, -0.075, STRAIGHT_LEN + Math.sin(midA) * r);
+      nSeg.rotation.y = midA;
+      nSeg.receiveShadow = true;
+
+      const sSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
+      sSeg.position.set(-r - off + Math.cos(midA) * r, -0.075, Math.sin(midA) * r);
+      sSeg.rotation.y = Math.PI - midA;
+      sSeg.receiveShadow = true;
+
+      scene.add(nSeg, sSeg);
     }
   }
-  for (const lz of [12, 72]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 14, 8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    pole.position.set(13.8, 7.0, lz);
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 2.4), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
-    lamp.position.set(13.0, 14.0, lz);
-    scene.add(pole, lamp);
+
+  // 観客席スタンド＆座っている観客
+  const seatColors = [0xef4444, 0x2563eb, 0xfacc15, 0x16a34a, 0xf8fafc, 0x7c3aed, 0xf97316];
+  const standTierMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness:0.8 });
+  const standUpperMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness:0.8 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness:0.6 });
+
+  for (let zPos = -8; zPos <= 92; zPos += 10) {
+    const t1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.8, 9.6), standTierMat);
+    t1.position.set(11.5, 0.85, zPos);
+    t1.castShadow = true; t1.receiveShadow = true;
+
+    const t2 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.6, 9.6), standUpperMat);
+    t2.position.set(14.5, 1.75, zPos);
+    t2.castShadow = true; t2.receiveShadow = true;
+
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 10.2), roofMat);
+    roof.position.set(13.0, 4.3, zPos);
+    roof.castShadow = true;
+
+    scene.add(t1, t2, roof);
+
+    // 座っている観客（胴体＋頭）を複数配置
+    for (let k = -3; k <= 3; k += 2) {
+      const col = seatColors[Math.abs(k + Math.floor(zPos)) % seatColors.length];
+      const clothMat = new THREE.MeshStandardMaterial({ color: col, roughness:0.7 });
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xf5cba7, roughness:0.6 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.38), clothMat);
+      torso.position.set(14.5, 3.82, zPos + k);
+      torso.castShadow = true;
+
+      const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 10), headMat);
+      sHead.position.set(14.5, 4.25, zPos + k);
+      sHead.castShadow = true;
+
+      scene.add(torso, sHead);
+    }
   }
 
-  const playerMesh = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber);
+  // 9レーンに1人ずつ配置（自分は5レーン、他選手は別レーンで重なりゼロ、一部DNSあり）
+  const playerLane = 5;
+  const playerMesh = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber, true);
   applyStartBlockPose(playerMesh, 'oym');
   scene.add(playerMesh.group);
 
   const stageScale = 0.90 + save.stageIdx * 0.05;
-  const rivalDefs = [
-    { name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
-    { name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
-    { name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' }
+  const rivalConfigs = [
+    { lane: 2, name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
+    { lane: 4, name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
+    { lane: 7, name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' },
+    { lane: 8, name:'イトウ ソウマ', team:'西日本AC', mult:0.92, color:0x8b5cf6, bib:'519' }
   ];
   const rivalBase = (6.8 + save.stageIdx * 0.55) * meet.rivalDiff * stageScale * weather.mod;
-  const rivals = rivalDefs.map((rd, i) => {
-    const rm = buildRealisticRunner({ skin:i, hairColor:i, hairStyle:'short', body:'normal', heightCm:168, weightKg:58 }, { spike:'starter', head:'none', top:'t_white', bottom:'s_navy' }, rd.color, rd.bib);
-    applyStartBlockPose(rm, 'oym');
+
+  const rivals = rivalConfigs.map((rc, i) => {
+    const isDns = Math.random() < 0.14; // たまにDNS
+    const rm = buildRealisticRunner(
+      { skin:(i+1)%6, hairColor:i%7, hairStyle:'short', body:'normal', heightCm:168, weightKg:58 },
+      { spike:'starter', head:'none', top:'t_white', bottom:'s_navy' },
+      rc.color,
+      rc.bib,
+      true
+    );
+    if (isDns) {
+      applyUprightIdlePose(rm);
+      rm.group.visible = false;
+    } else {
+      applyStartBlockPose(rm, 'oym');
+    }
     scene.add(rm.group);
-    return { ...rd, mesh:rm, laneOffset:(i+2)*1.45, distRun:0, v:rivalBase * rd.mult, finishTime:null };
+    return {
+      ...rc,
+      mesh: rm,
+      dns: isDns,
+      distRun: 0,
+      v: rivalBase * rc.mult,
+      finishTime: null
+    };
   });
 
-  // 初期位置をトラック上に配置
-  const initCoord = trackCoord(0, 1.45);
+  const initCoord = trackCoord(0, playerLane);
   playerMesh.group.position.set(initCoord.x, 0, initCoord.z);
   playerMesh.group.rotation.y = initCoord.rotY;
   rivals.forEach(r => {
-    const rc = trackCoord(0, r.laneOffset);
-    r.mesh.group.position.set(rc.x, 0, rc.z);
-    r.mesh.group.rotation.y = rc.rotY;
+    const c = trackCoord(0, r.lane);
+    r.mesh.group.position.set(c.x, 0, c.z);
+    r.mesh.group.rotation.y = c.rotY;
   });
 
   raceCtx = {
     meet, rounds, roundIndex, roundLabel, raceKey, dist, wind, weather, cond, roundBoost, ev:selectedEvent,
-    scene, cam, renderer, playerMesh, rivals,
+    scene, cam, renderer, playerMesh, playerLane, rivals,
     startPhase:'loading', // 'loading' -> 'oym' -> 'set' -> 'go'
     cueTimer:0, oymPlayed:false, setPlayed:false, gunPlayed:false,
     raceTime:0, playerDist:0,
@@ -1815,25 +1947,10 @@ function startRace(meet, roundIndex = 0) {
     holdLeanL:0, holdLeanR:0,
     batonPassed:[false,false,false], currentLeg:1,
     last:performance.now(), animPhase:0, finished:false,
-    camPosSmoothed: new THREE.Vector3(initCoord.x - 2.2, 2.55, initCoord.z - 3.6)
+    camPosSmoothed: new THREE.Vector3(initCoord.x - 4.2, 5.2, initCoord.z - 8.2)
   };
   if (raceRAF) cancelAnimationFrame(raceRAF);
   raceRAF = requestAnimationFrame(raceLoop);
-}
-
-function trackCoord(distance, laneOffset) {
-  const r = Math.max(12, 28 - laneOffset * 0.65);
-  const sLen = 84;
-  if (distance <= sLen) return { x: -laneOffset, z: distance, rotY: 0, isCurve:false };
-  const cDist = distance - sLen;
-  const arcLen = Math.PI * r;
-  if (cDist <= arcLen) {
-    const theta = cDist / r;
-    const cx = -r - laneOffset, cz = sLen;
-    return { x: cx + Math.cos(theta) * r, z: cz + Math.sin(theta) * r, rotY: theta, isCurve:true };
-  }
-  const backDist = cDist - arcLen;
-  return { x: -r * 2 - laneOffset, z: sLen - backDist, rotY: Math.PI, isCurve:false };
 }
 
 function handleZoneDown(side, ev) {
@@ -1870,7 +1987,7 @@ function handleZoneDown(side, ev) {
       ? '⚡ 身長・体重に合った完璧な交互リズム！'
       : '左右交互ステップOK（長押しで前傾キープ）';
   } else {
-    raceCtx.bonusSpeed = Math.max(0.15, raceCtx.bonusSpeed * 0.85 + 0.12);
+    raceCtx.bonusSpeed = Math.max(0.2, raceCtx.bonusSpeed * 0.85 + 0.15);
     document.getElementById('race-sub-guide').textContent = '左右交互に押そう！（両側長押し＝トルソー）';
   }
   raceCtx.lastSide = side;
@@ -1906,7 +2023,7 @@ function raceLoop(now) {
       raceCtx.oymPlayed = true;
       document.getElementById('race-msg').textContent = 'On Your Mark';
       applyStartBlockPose(raceCtx.playerMesh, 'oym');
-      raceCtx.rivals.forEach(r => applyStartBlockPose(r.mesh, 'oym'));
+      raceCtx.rivals.forEach(r => { if (!r.dns) applyStartBlockPose(r.mesh, 'oym'); });
       playCueTone('oym');
     }
   } else if (raceCtx.startPhase === 'oym') {
@@ -1917,7 +2034,7 @@ function raceLoop(now) {
       raceCtx.cueTimer = 0;
       document.getElementById('race-msg').textContent = 'Set';
       applyStartBlockPose(raceCtx.playerMesh, 'set');
-      raceCtx.rivals.forEach(r => applyStartBlockPose(r.mesh, 'set'));
+      raceCtx.rivals.forEach(r => { if (!r.dns) applyStartBlockPose(r.mesh, 'set'); });
       playCueTone('set');
     }
   } else if (raceCtx.startPhase === 'set') {
@@ -1933,6 +2050,7 @@ function raceLoop(now) {
     raceCtx.raceTime += dt;
     document.getElementById('race-time').textContent = raceCtx.raceTime.toFixed(2);
 
+    const anyInputActive = raceCtx.downL || raceCtx.downR || raceCtx.bonusSpeed > 0.06;
     const isTorso = raceCtx.downL && raceCtx.downR;
     let activeHoldSide = null;
     if (!isTorso && raceCtx.downR) {
@@ -1963,37 +2081,47 @@ function raceLoop(now) {
       } else bBtn.classList.remove('active');
     }
 
-    const pCoord = trackCoord(raceCtx.playerDist, 1.45);
+    const pCoord = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
     const liveMetrics = computeRunnerSpeedMetrics(raceCtx.weather.mod, raceCtx.wind, raceCtx.cond.mult, raceCtx.roundBoost, pCoord.isCurve);
-    const activeFactor = raceCtx.bonusSpeed > 0.05 ? 1.0 : 0.28;
     const leanDepth = Math.max(raceCtx.holdLeanL, raceCtx.holdLeanR);
     const leanSpeedBonus = leanDepth * 1.15;
     const torsoBoost = isTorso ? 0.95 : 0;
 
-    const targetSpd = Math.max(1.2, (liveMetrics.baseSpeed * activeFactor) + raceCtx.bonusSpeed + leanSpeedBonus + torsoBoost);
-    raceCtx.smoothedSpeed += (targetSpd - raceCtx.smoothedSpeed) * Math.min(1, dt * 11);
-    const spd = raceCtx.smoothedSpeed;
+    // 何も押していない時は進まず直立姿勢を保つ
+    const targetSpd = anyInputActive
+      ? Math.max(1.5, liveMetrics.baseSpeed * 0.45 + raceCtx.bonusSpeed + leanSpeedBonus + torsoBoost)
+      : 0;
+
+    raceCtx.smoothedSpeed += (targetSpd - raceCtx.smoothedSpeed) * Math.min(1, dt * 12);
+    const spd = anyInputActive ? Math.max(targetSpd, raceCtx.smoothedSpeed) : 0;
     raceCtx.currentSpeed = spd;
     raceCtx.speedLog.push({ t: raceCtx.raceTime, v: spd });
     raceCtx.bonusSpeed *= Math.pow(0.955, dt * 60);
-    raceCtx.playerDist += spd * dt;
-    if (!activeHoldSide) raceCtx.animPhase += spd * dt * 2.1;
+    raceCtx.playerDist = Math.min(raceCtx.dist, raceCtx.playerDist + spd * dt);
 
     document.getElementById('race-speed').textContent = `${spd.toFixed(1)} m/s`;
-    document.getElementById('race-cadence').textContent = (getPitchValue() * (spd / 8)).toFixed(1);
+    document.getElementById('race-cadence').textContent = anyInputActive ? (getPitchValue() * (spd / 8)).toFixed(1) : '0.0';
 
-    animateRunnerPose(raceCtx.playerMesh, raceCtx.animPhase, spd / 10, leanDepth, activeHoldSide, isTorso);
-    raceCtx.playerMesh.group.position.set(pCoord.x, 0, pCoord.z);
-    raceCtx.playerMesh.group.rotation.y = pCoord.rotY;
+    if (anyInputActive) {
+      raceCtx.animPhase += Math.max(4.5, spd) * dt * 2.1;
+      animateRunnerPose(raceCtx.playerMesh, raceCtx.animPhase, spd / 10, leanDepth, activeHoldSide, isTorso);
+    } else {
+      applyUprightIdlePose(raceCtx.playerMesh);
+    }
+
+    const nextCoord = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
+    raceCtx.playerMesh.group.position.set(nextCoord.x, raceCtx.playerMesh.group.position.y, nextCoord.z);
+    raceCtx.playerMesh.group.rotation.y = nextCoord.rotY;
 
     raceCtx.rivals.forEach((r, idx) => {
+      if (r.dns) return;
       if (r.finishTime === null) {
-        r.distRun += r.v * dt;
+        r.distRun = Math.min(raceCtx.dist, r.distRun + r.v * dt);
         if (r.distRun >= raceCtx.dist) r.finishTime = raceCtx.raceTime;
       }
-      const rc = trackCoord(Math.min(r.distRun, raceCtx.dist), r.laneOffset);
-      animateRunnerPose(r.mesh, raceCtx.animPhase + idx, r.v / 10, 0.2, null, false);
-      r.mesh.group.position.set(rc.x, 0, rc.z);
+      const rc = trackCoord(r.distRun, r.lane);
+      animateRunnerPose(r.mesh, raceCtx.animPhase + idx * 1.1, r.v / 10, 0.2, null, false);
+      r.mesh.group.position.set(rc.x, r.mesh.group.position.y, rc.z);
       r.mesh.group.rotation.y = rc.rotY;
     });
 
@@ -2004,16 +2132,37 @@ function raceLoop(now) {
       const time = raceCtx.raceTime, wind = raceCtx.wind, ev = raceCtx.ev;
       const evLabel = ev==='400r' ? '4×100mR' : ev+'m';
 
-      const standings = [
-        { name:`${save.playerName || 'あなた'} [No.${save.bibNumber || '101'}]`, team:getCurrentTeam().name, time, isMe:true },
-        ...raceCtx.rivals.map(r => {
+      const activeStandings = [
+        { lane: raceCtx.playerLane, name:`${save.playerName || 'あなた'} [No.${save.bibNumber || '101'}]`, team:getCurrentTeam().name, time, isMe:true, dns:false },
+        ...raceCtx.rivals.filter(r => !r.dns).map(r => {
           const estTime = r.finishTime !== null ? r.finishTime : (raceCtx.dist / r.v);
-          return { name:`${r.name} [No.${r.bib}]`, team:r.team, time:estTime, isMe:false };
+          return { lane: r.lane, name:`${r.name} [No.${r.bib}]`, team:r.team, time:estTime, isMe:false, dns:false };
         })
       ].sort((a,b) => a.time - b.time);
 
-      const rank = standings.findIndex(x => x.isMe) + 1;
-      const hasNextRound = (raceCtx.roundIndex + 1 < raceCtx.rounds.length) && rank <= 2;
+      const dnsRows = raceCtx.rivals.filter(r => r.dns).map(r => ({
+        lane: r.lane, name:`${r.name} [No.${r.bib}]`, team:r.team, time:null, isMe:false, dns:true
+      }));
+
+      // 予選・準決勝などの途中ラウンドでは着順通過(Q)とタイム通過(q)を付与（決勝のみは付与しない）
+      const isIntermediateRound = raceCtx.rounds.length > 1 && (raceCtx.roundIndex + 1 < raceCtx.rounds.length);
+      activeStandings.forEach((row, idx) => {
+        if (!isIntermediateRound) {
+          row.qualMark = null;
+        } else if (idx < 2) {
+          row.qualMark = 'Q';
+        } else if (idx === 2 && (idx + 1 < activeStandings.length)) {
+          row.qualMark = 'q';
+        } else {
+          row.qualMark = null;
+        }
+      });
+
+      const standings = [...activeStandings, ...dnsRows];
+      const myStanding = activeStandings.find(x => x.isMe);
+      const rank = activeStandings.findIndex(x => x.isMe) + 1;
+      const myQualMark = myStanding ? myStanding.qualMark : null;
+      const hasNextRound = isIntermediateRound && (myQualMark === 'Q' || myQualMark === 'q');
 
       save.counters.races++;
       if (!hasNextRound) save.completedRaces.push(raceCtx.raceKey);
@@ -2023,7 +2172,7 @@ function raceLoop(now) {
 
       save.raceHistory.push({
         date: save.gameDate, meetName: raceCtx.meet.name, evLabel, roundLabel: raceCtx.roundLabel,
-        rank, time, wind, weather: raceCtx.weather.label
+        rank, qualMark: myQualMark, time, wind, weather: raceCtx.weather.label
       });
       const speedLogCopy = raceCtx.speedLog.slice();
       const meetRef = raceCtx.meet;
@@ -2033,47 +2182,60 @@ function raceLoop(now) {
 
       setTimeout(() => {
         document.getElementById('race-overlay').classList.remove('active');
-        openRaceResultModal(rank, time, wind, evLabel, raceCtx.roundLabel, standings, speedLogCopy, pbUpdated, hasNextRound ? () => startRace(meetRef, nextRoundIdx) : null, nextRoundName);
+        openRaceResultModal(rank, myQualMark, time, wind, evLabel, raceCtx.roundLabel, standings, speedLogCopy, pbUpdated, hasNextRound ? () => startRace(meetRef, nextRoundIdx) : null, nextRoundName);
         raceCtx = null;
       }, 400);
     }
   }
 
-  // 斜め左後ろ・少し上から見下ろすカメラ（自分が画面端に切れないよう中央付近に収める）
-  const pCur = trackCoord(raceCtx.playerDist, 1.45);
+  // 引き気味＆斜め左後ろ・少し上から見下ろすカメラ
+  const pCur = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
   const sinY = Math.sin(pCur.rotY), cosY = Math.cos(pCur.rotY);
-  const camBack = 4.2, camLeft = 2.0, camUp = 2.85;
+  const camBack = 7.6, camLeft = 4.2, camUp = 5.1;
   const desiredCamPos = new THREE.Vector3(
     pCur.x - sinY * camBack - cosY * camLeft,
     camUp,
     pCur.z - cosY * camBack + sinY * camLeft
   );
-  raceCtx.camPosSmoothed.lerp(desiredCamPos, Math.min(1, dt * 10));
+  raceCtx.camPosSmoothed.lerp(desiredCamPos, Math.min(1, dt * 8));
   raceCtx.cam.position.copy(raceCtx.camPosSmoothed);
-  raceCtx.cam.lookAt(pCur.x + sinY * 4.5, 1.15, pCur.z + cosY * 4.5);
+  raceCtx.cam.lookAt(pCur.x + sinY * 6.0, 1.35, pCur.z + cosY * 6.0);
   raceCtx.renderer.render(raceCtx.scene, raceCtx.cam);
   if (!raceCtx.finished) raceRAF = requestAnimationFrame(raceLoop);
 }
 
-function openRaceResultModal(rank, time, wind, evLabel, roundLabel, standings, speedLog, pbUpdated, nextRoundCb, nextRoundName) {
-  document.getElementById('modal-title').textContent = `🏁 リザルト (${evLabel} / ${roundLabel} / ${rank}位)`;
+function openRaceResultModal(rank, myQualMark, time, wind, evLabel, roundLabel, standings, speedLog, pbUpdated, nextRoundCb, nextRoundName) {
+  const qBadge = myQualMark ? `<span class="qual-tag qual-${myQualMark}">${myQualMark}</span>` : '';
+  document.getElementById('modal-title').innerHTML = `🏁 リザルト (${evLabel} / ${roundLabel} / ${rank}位${qBadge})`;
   document.getElementById('modal-body').innerHTML = `
     <div style="margin-bottom:8px;">
       記録: <b>${time.toFixed(2)}秒</b> (風 ${wind>=0?'+':''}${wind.toFixed(1)}m) / 疲労: <b>${Math.round(save.fatigue)}%</b>
       ${pbUpdated ? '<br><b style="color:#b45309;">🎉 自己ベスト更新！</b>' : ''}
-      ${nextRoundCb ? `<br><b style="color:#16a34a;">🔥 上位通過！次は「${nextRoundName}」へ進めます！</b>` : ''}
+      ${nextRoundCb ? `<br><b style="color:#16a34a;">🔥 通過(${myQualMark})！次は「${nextRoundName}」へ進めます！</b>` : ''}
     </div>
+    <div style="font-size:11px;color:#475569;text-align:left;margin-bottom:4px;">※ Q: 着順通過 / q: タイム通過 / DNS: 欠場</div>
     <div style="font-size:12px;font-weight:900;text-align:left;color:#0284c7;">【出場選手 記録一覧】</div>
     <table class="startlist">
-      <thead><tr><th>順位</th><th>選手</th><th>所属</th><th>記録</th></tr></thead>
-      <tbody>${standings.map((s, idx) => `
-        <tr style="background:${s.isMe?'#eff6ff':'transparent'};">
-          <td><b>${idx+1}位</b></td>
+      <thead><tr><th>順位</th><th>レーン</th><th>選手</th><th>所属</th><th>記録</th></tr></thead>
+      <tbody>${standings.map((s, idx) => {
+        if (s.dns) {
+          return `<tr style="color:#64748b;">
+            <td>-</td>
+            <td>${s.lane}</td>
+            <td>${s.name}</td>
+            <td>${s.team}</td>
+            <td><b>DNS</b></td>
+          </tr>`;
+        }
+        const tag = s.qualMark ? `<span class="qual-tag qual-${s.qualMark}">${s.qualMark}</span>` : '';
+        return `<tr style="background:${s.isMe?'#eff6ff':'transparent'};">
+          <td><b>${idx+1}位</b>${tag}</td>
+          <td>${s.lane}</td>
           <td>${s.isMe?'<b>'+s.name+'</b>':s.name}</td>
           <td>${s.team}</td>
           <td><b>${s.time.toFixed(2)}s</b></td>
-        </tr>
-      `).join('')}</tbody>
+        </tr>`;
+      }).join('')}</tbody>
     </table>
     <div style="font-size:12px;font-weight:900;text-align:left;color:#0284c7;margin-top:10px;">【自分の速さの推移 (m/s)】</div>
     <canvas id="speed-graph" width="460" height="150"></canvas>
@@ -2096,7 +2258,6 @@ function drawSpeedGraph(log) {
   const w = c.width, h = c.height;
   ctx.clearRect(0, 0, w, h);
 
-  // 移動平均でノイズを平滑化してから間引き
   const smoothPts = [];
   const win = 5;
   for (let i = 0; i < log.length; i += Math.max(1, Math.floor(log.length / 48))) {
