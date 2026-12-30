@@ -30,7 +30,7 @@
   }
   #app {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1120px;
     min-height: 100vh;
     background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%);
     display: flex;
@@ -144,12 +144,12 @@
 
   .bottom-nav {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 1100px; display: flex; background: #0f172a;
+    width: 100%; max-width: 1120px; display: flex; background: #0f172a;
     border-top: 3px solid var(--border); z-index: 40; overflow-x: auto;
   }
   .nav-btn {
-    flex: 1; min-width: 58px; background: none; border: none; color: #cbd5e1;
-    padding: 8px 2px; font-size: 11px; font-weight: 800; cursor: pointer;
+    flex: 1; min-width: 54px; background: none; border: none; color: #cbd5e1;
+    padding: 8px 2px; font-size: 10.5px; font-weight: 800; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
   .nav-btn.active { color: #0f172a; background: #facc15; }
@@ -212,7 +212,7 @@
   .stat-label { width: 84px; font-weight: 900; }
   .stat-bar-bg { flex: 1; height: 11px; background: #e2e8f0; border-radius: 99px; overflow: hidden; border: 2px solid var(--border); }
   .stat-bar-fill { height: 100%; background: linear-gradient(90deg,#0284c7,#22c55e,#facc15); }
-  .stat-val { width: 82px; text-align: right; font-weight: 900; }
+  .stat-val { width: 88px; text-align: right; font-weight: 900; }
 
   .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #cbd5e1; cursor: pointer; }
@@ -336,19 +336,26 @@
       <div class="home-actions">
         <button class="menu-btn primary" onclick="switchScreen('race-select')">
           🏁 PLAY / 大会・記録会エントリー
-          <span class="sub">標準記録・予選→準決勝→決勝・400m/リレー</span>
+          <span class="sub">9レーン・毎レースランダムレーン・予選→準決勝→決勝</span>
         </button>
-        <button class="menu-btn" onclick="switchScreen('train')">💪 練習・休養・治療<span class="sub">10種メニュー・1日1回</span></button>
+        <button class="menu-btn" onclick="switchScreen('train')">💪 練習・休養・治療<span class="sub">10種メニュー・成長＆筋トレ</span></button>
         <button class="menu-btn" onclick="switchScreen('team')">🏟️ 所属チーム選択<span class="sub">全33チーム・ステージ条件</span></button>
         <button class="menu-btn" onclick="switchScreen('mission')">🎯 ミッション<span class="sub">通貨GETのメイン</span></button>
-        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">スパイク・衣装・見た目</span></button>
+        <button class="menu-btn" onclick="switchScreen('notice')">📣 お知らせ<span class="sub" id="home-notice-sub">運営からの最新情報</span></button>
+        <button class="menu-btn" onclick="switchScreen('inventory')">🎒 持ち物・衣装<span class="sub">スパイク・衣装・成長記録</span></button>
         <button class="menu-btn" onclick="switchScreen('shop')">🛒 ショップ<span class="sub" id="home-shop-sub">現実日付で毎日0時更新</span></button>
         <button class="menu-btn" onclick="switchScreen('encyclopedia')">📖 スパイク図鑑<span class="sub" id="home-dex-sub">全スパイク性能・見た目一覧</span></button>
         <button class="menu-btn" onclick="openRaceHistoryModal()">📜 大会・記録会 成績一覧<span class="sub" id="home-history-sub">これまでの出走記録</span></button>
         <button class="menu-btn" onclick="switchScreen('gift')">🎁 プレゼント<span class="sub" id="gift-badge">受け取り確認</span></button>
-        <button class="menu-btn" onclick="switchScreen('settings')">⚙️ 設定<span class="sub">名前/ゼッケン・プレゼント・引退</span></button>
+        <button class="menu-btn" style="grid-column:span 2;" onclick="switchScreen('settings')">⚙️ 設定<span class="sub">名前/ゼッケン・フレンド・引退</span></button>
       </div>
     </div>
+  </div>
+
+  <!-- お知らせ画面 -->
+  <div id="screen-notice" class="screen">
+    <h2 class="section-title">📣 お知らせ <span style="font-size:12px;color:#0284c7;" id="notice-ver-lbl"></span></h2>
+    <div id="notice-list"></div>
   </div>
 
   <!-- 大会・記録会スケジュール -->
@@ -356,7 +363,7 @@
     <h2 class="section-title">大会・記録会スケジュール <span style="font-size:12px;color:#0284c7;" id="race-cur-date"></span></h2>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <div style="font-size:12px;font-weight:900;">出場種目を選択</div>
+        <div style="font-size:12px;font-weight:900;">出場種目を選択（9レーン・毎レースランダムレーン抽選）</div>
         <div style="font-size:12px;font-weight:900;" id="today-condition-banner"></div>
       </div>
       <div class="grid-2">
@@ -414,7 +421,7 @@
       <div class="tab" onclick="setInvTab('head', this)">頭衣装</div>
       <div class="tab" onclick="setInvTab('top', this)">上半身衣装</div>
       <div class="tab" onclick="setInvTab('bottom', this)">下半身衣装</div>
-      <div class="tab" onclick="setInvTab('body', this)">肌・髪・体型・身長体重</div>
+      <div class="tab" onclick="setInvTab('body', this)">肌・髪・体型・成長記録</div>
     </div>
     <div id="inv-content" class="card"></div>
   </div>
@@ -488,7 +495,7 @@
 
     <div class="card" style="border-color:var(--danger);">
       <div style="font-size:14px;font-weight:900;color:var(--danger);margin-bottom:6px;">引退（データのリセット）</div>
-      <div style="font-size:12px;color:#475569;margin-bottom:8px;">現役を引退し、セーブデータをすべて初期化して最初からやり直します。</div>
+      <div style="font-size:12px;color:#475569;margin-bottom:8px;">現役を引退し、小1スタートの初期状態から新しく始めます。</div>
       <button class="btn danger" style="width:100%;" onclick="openRetireModal()">引退する（データをリセット）</button>
     </div>
   </div>
@@ -499,6 +506,7 @@
     <button class="nav-btn" data-screen="train" onclick="switchScreen('train')">💪<span>練習</span></button>
     <button class="nav-btn" data-screen="team" onclick="switchScreen('team')">🏟️<span>チーム</span></button>
     <button class="nav-btn" data-screen="mission" onclick="switchScreen('mission')">🎯<span>ミッション</span></button>
+    <button class="nav-btn" data-screen="notice" onclick="switchScreen('notice')">📣<span>お知らせ</span></button>
     <button class="nav-btn" data-screen="inventory" onclick="switchScreen('inventory')">🎒<span>持ち物</span></button>
     <button class="nav-btn" data-screen="shop" onclick="switchScreen('shop')">🛒<span>店</span></button>
     <button class="nav-btn" data-screen="encyclopedia" onclick="switchScreen('encyclopedia')">📖<span>図鑑</span></button>
@@ -552,12 +560,27 @@
 </div>
 
 <script>
-const SAVE_KEY = 'riku_life_v12';
+const SAVE_KEY = 'riku_life_v13';
 const ADMIN_KEY = 'riku_admin_v1';
 const ADMIN_CHANNEL_NAME = 'riku_live_sync_v1';
 const liveChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(ADMIN_CHANNEL_NAME) : null;
 
-// ========== Web Audio 効果音 ==========
+const isAdminBypassSession = (() => {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('admin_bypass') === '1' || q.get('admin_bypass') === 'true') {
+      sessionStorage.setItem('riku_admin_bypass', '1');
+      return true;
+    }
+    if (sessionStorage.getItem('riku_admin_bypass') === '1') return true;
+    if (document.referrer && document.referrer.includes('admin.html')) {
+      sessionStorage.setItem('riku_admin_bypass', '1');
+      return true;
+    }
+  } catch {}
+  return false;
+})();
+
 let audioCtx = null;
 function ensureAudio() {
   if (!audioCtx) {
@@ -628,16 +651,19 @@ function getAdminState() {
       maintenance: false,
       maintenanceMsg: '現在メンテナンス中です。',
       announcement: '',
-      patchVersion: 'v12.0',
-      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'' },
+      patchVersion: 'v13.0',
+      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
+      customMeets: [],
+      customFlags: {},
+      notices: [],
       gifts: []
     }, JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}'));
   } catch {
     return {
       secretPin: 'RK-ADMIN-2026', bannedCodes: [], maintenance: false,
-      maintenanceMsg: '', announcement: '', patchVersion: 'v12.0',
-      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'' },
-      gifts: []
+      maintenanceMsg: '', announcement: '', patchVersion: 'v13.0',
+      eventConfig: { active:false, title:'', trainMult:1.0, raceMult:1.0, endDate:'', rainBoost:false, batonBoost:false },
+      customMeets: [], customFlags: {}, notices: [], gifts: []
     };
   }
 }
@@ -697,8 +723,6 @@ const RELAY_POOL = [
   { id:'rm4', name:'イトウ ソウマ', speedMult:0.96 }
 ];
 
-// 現実にあるスパイクモデル26種 × 4カラー ＝ 104種類（＋初期スパイク＝105種類）
-// shapeType: 'max_air' | 'carbon_claw' | 'flat_speed' | 'mid_allround' | 'distance_feather'
 const REAL_SPIKE_MODELS = [
   { baseId:'maxfly_2', jp:'ナイキ エアズーム マックスフライ 2', rarity:'SSR', price:175000, sole:'厚底', shape:'max_air', r:99, st:90, du:54, co:86, li:96 },
   { baseId:'maxfly_1', jp:'ナイキ エアズーム マックスフライ', rarity:'SSR', price:152000, sole:'厚底', shape:'max_air', r:97, st:88, du:52, co:83, li:93 },
@@ -765,7 +789,7 @@ REAL_SPIKE_MODELS.forEach((m, mIdx) => {
 const BASE_SPIKES = [
   { id:'starter', name:'初期スパイク', rarity:'R', price:0, sole:'薄底', shape:'mid_allround', upper:'#64748b', midsole:'#e2e8f0', accent:'#ffffff', pin:'#94a3b8', color:0x64748b, r:30, st:35, du:80, co:40, li:40 },
   ...GENERATED_104_SPIKES.map(s => ({
-    id:s.id, name:s.name, rarity:s.rarity, price:s.price, sole:s.sole, shape:s.shape,
+    id:s.id, name:s.name, rarity:s.rarity, price:s.price, sole:s.sole, shape:s.shape || 'mid_allround',
     upper:s.upper, midsole:s.midsole, accent:s.accent, pin:s.pinColor, color:s.color,
     r:s.stats.rebound, st:s.stats.stamina, du:s.stats.durability, co:s.stats.corner, li:s.stats.lightness
   }))
@@ -849,16 +873,16 @@ const MISSIONS = [
 const GRADE_NAMES = ['小学1年生','小学2年生','小学3年生','小学4年生','小学5年生','小学6年生','中学1年生','中学2年生','中学3年生','高校1年生','高校2年生','高校3年生','大学1年生','大学2年生','大学3年生','大学4年生','実業団1年目','実業団2年目','レジェンド期'];
 
 const TRAINING_DRILLS = [
-  { id:'d_jog', name:'ロングジョグ', tier:'low', label:'低強度', color:'#16a34a', fatigueAdd:7, baseGain:2, injBase:0.03, keys:['endurance','mental'], desc:'有酸素ベース＆持久力を安定強化' },
-  { id:'d_rhythm', name:'リズム＆ピッチ走', tier:'low', label:'低強度', color:'#0284c7', fatigueAdd:8, baseGain:2, injBase:0.04, keys:['pitch','endurance'], desc:'接地リズムと回転数を整える' },
-  { id:'d_core', name:'体幹＆可動域ドリル', tier:'low', label:'低強度', color:'#0d9488', fatigueAdd:6, baseGain:2, injBase:0.02, keys:['stride','mental'], desc:'フォーム安定と股関節可動域向上' },
-  { id:'d_mental', name:'集中力＆イメージ練', tier:'low', label:'低強度', color:'#4f46e5', fatigueAdd:5, baseGain:2, injBase:0.02, keys:['mental','pitch'], desc:'スタート集中力とレース冷静さUP' },
-  { id:'d_tempo', name:'テンポ走(200m×本数)', tier:'mid', label:'中強度', color:'#ea580c', fatigueAdd:17, baseGain:4, injBase:0.14, keys:['endurance','maxSpeed','stride'], desc:'スピード持久力とストライド伸長' },
-  { id:'d_start', name:'クラウチングスタート練', tier:'mid', label:'中強度', color:'#d97706', fatigueAdd:18, baseGain:4, injBase:0.15, keys:['explosive','accel'], desc:'1歩目〜30mの加速立ち上がり強化' },
-  { id:'d_bound', name:'バウンディング走', tier:'mid', label:'中強度', color:'#c2410c', fatigueAdd:19, baseGain:4, injBase:0.17, keys:['stride','explosive','accel'], desc:'大きな推進力と弾むバネを獲得' },
-  { id:'d_interval', name:'スピードインターバル', tier:'mid', label:'中強度', color:'#b45309', fatigueAdd:20, baseGain:4, injBase:0.18, keys:['maxSpeed','endurance','pitch'], desc:'高水準のスピード維持力を鍛える' },
-  { id:'d_sprint100', name:'100m全力スプリント', tier:'high', label:'高強度', color:'#dc2626', fatigueAdd:29, baseGain:7, injBase:0.30, keys:['maxSpeed','explosive','accel'], desc:'トップスピードと爆発力を大幅強化' },
-  { id:'d_hill', name:'坂道ダッシュ＆加速走', tier:'high', label:'高強度', color:'#b91c1c', fatigueAdd:31, baseGain:7, injBase:0.34, keys:['explosive','accel','pitch','maxSpeed'], desc:'強い地面反発と加速力・ピッチを極限強化' }
+  { id:'d_jog', name:'ロングジョグ', tier:'low', label:'低強度', color:'#16a34a', fatigueAdd:7, baseGain:2, injBase:0.03, weightDelta:0.02, keys:['endurance','mental'], desc:'有酸素ベース＆持久力を安定強化' },
+  { id:'d_rhythm', name:'リズム＆ピッチ走', tier:'low', label:'低強度', color:'#0284c7', fatigueAdd:8, baseGain:2, injBase:0.04, weightDelta:0.02, keys:['pitch','endurance'], desc:'接地リズムと回転数を整える' },
+  { id:'d_core', name:'体幹＆可動域ドリル', tier:'low', label:'低強度', color:'#0d9488', fatigueAdd:6, baseGain:2, injBase:0.02, weightDelta:0.04, keys:['stride','mental'], desc:'フォーム安定と股関節可動域向上' },
+  { id:'d_mental', name:'集中力＆イメージ練', tier:'low', label:'低強度', color:'#4f46e5', fatigueAdd:5, baseGain:2, injBase:0.02, weightDelta:0.01, keys:['mental','pitch'], desc:'スタート集中力とレース冷静さUP' },
+  { id:'d_tempo', name:'テンポ走(200m×本数)', tier:'mid', label:'中強度', color:'#ea580c', fatigueAdd:17, baseGain:4, injBase:0.14, weightDelta:0.05, keys:['endurance','maxSpeed','stride'], desc:'スピード持久力とストライド伸長' },
+  { id:'d_start', name:'クラウチングスタート練', tier:'mid', label:'中強度', color:'#d97706', fatigueAdd:18, baseGain:4, injBase:0.15, weightDelta:0.08, keys:['explosive','accel'], desc:'1歩目〜30mの加速立ち上がり強化' },
+  { id:'d_bound', name:'バウンディング走', tier:'mid', label:'中強度', color:'#c2410c', fatigueAdd:19, baseGain:4, injBase:0.17, weightDelta:0.09, keys:['stride','explosive','accel'], desc:'大きな推進力と弾むバネを獲得' },
+  { id:'d_interval', name:'スピードインターバル', tier:'mid', label:'中強度', color:'#b45309', fatigueAdd:20, baseGain:4, injBase:0.18, weightDelta:0.06, keys:['maxSpeed','endurance','pitch'], desc:'高水準のスピード維持力を鍛える' },
+  { id:'d_sprint100', name:'100m全力スプリント', tier:'high', label:'高強度', color:'#dc2626', fatigueAdd:29, baseGain:7, injBase:0.30, weightDelta:0.12, keys:['maxSpeed','explosive','accel'], desc:'トップスピードと爆発力を大幅強化' },
+  { id:'d_hill', name:'坂道ダッシュ＆加速走', tier:'high', label:'高強度', color:'#b91c1c', fatigueAdd:31, baseGain:7, injBase:0.34, weightDelta:0.14, keys:['explosive','accel','pitch','maxSpeed'], desc:'強い地面反発と加速力・ピッチを極限強化' }
 ];
 
 const MEET_TEMPLATES = [
@@ -907,12 +931,29 @@ function getScheduleEvents() {
   const base = parseGameDate(save.gameDate);
   const startYear = base.getFullYear();
   const anchor = toISO(new Date(startYear, base.getMonth(), 1));
-  return MEET_TEMPLATES.map(t => {
+  const baseEvs = MEET_TEMPLATES.map(t => {
     const eventDate = addDaysISO(anchor, t.offset);
     const entryStart = addDaysISO(eventDate, -5);
     const daysLeft = diffDaysISO(save.gameDate, eventDate);
     return { ...t, eventDate, entryStart, daysLeft };
   });
+  const adm = getAdminState();
+  const extraEvs = (adm.customMeets || []).map((cm, idx) => {
+    const eventDate = cm.eventDate || addDaysISO(save.gameDate, 1 + idx);
+    const entryStart = addDaysISO(eventDate, -5);
+    const daysLeft = diffDaysISO(save.gameDate, eventDate);
+    return {
+      id: cm.id || ('custom_meet_' + idx),
+      name: cm.name || '運営特設大会',
+      offset: idx,
+      rivalDiff: Number(cm.rivalDiff) || 0.95,
+      desc: cm.desc || '運営主催の特別イベント大会',
+      format: cm.format || '予選 → 決勝',
+      std: cm.std || { '100':null, '200':null, '400':null, '400r':null },
+      eventDate, entryStart, daysLeft, isCustom:true
+    };
+  });
+  return [...extraEvs, ...baseEvs];
 }
 
 function getActiveAdminEvent() {
@@ -923,7 +964,34 @@ function getActiveAdminEvent() {
   return ev;
 }
 
+function createInitialPhysique() {
+  // 小1平均（約117cm / 21kg）前後にランダム設定し、個人ごとの成長上限(162〜192cm)を設定
+  const startHeight = parseFloat((112 + Math.random() * 10).toFixed(1));
+  const maxHeight = parseFloat((163 + Math.random() * 29).toFixed(1));
+  const startWeight = parseFloat((18.5 + Math.random() * 4.5 + (startHeight - 117) * 0.22).toFixed(1));
+  return { heightCm: startHeight, maxHeightCm: maxHeight, weightKg: startWeight, gymWeightBonus: 0 };
+}
+
+function applyGrowthByDays(days) {
+  if (!days || days <= 0) return;
+  const app = save.appearance;
+  const curH = Number(app.heightCm) || 117;
+  const maxH = Number(app.maxHeightCm) || 175;
+  // 1日あたり約0.015cm〜0.032cm成長（約1年で6〜11cm伸び、個体差上限で緩やかに頭打ち）
+  const remainRatio = Math.max(0.08, (maxH - curH) / 60);
+  const growthPerDay = (0.018 + (Math.random() * 0.012)) * remainRatio * (save.stageIdx <= 2 ? 1.25 : 0.65);
+  const nextH = Math.min(maxH, parseFloat((curH + growthPerDay * days).toFixed(2)));
+  const deltaH = Math.max(0, nextH - curH);
+  app.heightCm = nextH;
+
+  const baseExpectedW = 19.5 + Math.max(0, nextH - 115) * 0.56 + (Number(app.gymWeightBonus) || 0);
+  const curW = Number(app.weightKg) || baseExpectedW;
+  const nextW = Math.max(17.0, Math.min(115.0, parseFloat((curW + deltaH * 0.52 + (baseExpectedW - curW) * Math.min(0.35, days * 0.02)).toFixed(2))));
+  app.weightKg = nextW;
+}
+
 function defaultData() {
+  const phys = createInitialPhysique();
   return {
     myCode: 'RK-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
     playerName: 'スプリンター太郎',
@@ -938,7 +1006,7 @@ function defaultData() {
     teamId: 't_local',
     relayTeam: ['me', 'rm1', 'rm2', 'rm3'],
     stats: { explosive:15, accel:15, maxSpeed:15, endurance:15, pitch:15, stride:15, mental:15 },
-    appearance: { skin:1, hairColor:0, hairStyle:'short', body:'normal', heightCm:145, weightKg:38 },
+    appearance: { skin:1, hairColor:0, hairStyle:'short', body:'normal', heightCm:phys.heightCm, maxHeightCm:phys.maxHeightCm, weightKg:phys.weightKg, gymWeightBonus:0 },
     equipped: { spike:'starter', head:'none', top:'t_white', bottom:'s_navy' },
     ownedSpikes: ['starter'], ownedHead: ['none'], ownedTop: ['t_white'], ownedBottom: ['s_navy'],
     pb: { '100':null, '200':null, '400':null, '400r':null },
@@ -946,6 +1014,7 @@ function defaultData() {
     counters: { trains:0, races:0 },
     claimedMissions: [],
     claimedGifts: [],
+    revokedGiftIds: [],
     entries: [],
     withdrawn: [],
     completedRaces: [],
@@ -960,23 +1029,42 @@ let save = (() => {
     if (!d.relayTeam) d.relayTeam = ['me', 'rm1', 'rm2', 'rm3'];
     if (!d.completedRaces) d.completedRaces = [];
     if (!d.raceHistory) d.raceHistory = [];
+    if (!d.revokedGiftIds) d.revokedGiftIds = [];
     if (!d.playerName) d.playerName = 'スプリンター太郎';
     if (!d.bibNumber) d.bibNumber = '101';
-    d.appearance = Object.assign({ skin:1, hairColor:0, hairStyle:'short', body:'normal', heightCm:145, weightKg:38 }, d.appearance || {});
+    d.appearance = Object.assign({ skin:1, hairColor:0, hairStyle:'short', body:'normal', heightCm:117, maxHeightCm:176, weightKg:21, gymWeightBonus:0 }, d.appearance || {});
     return d;
   } catch { return defaultData(); }
 })();
 function persist() { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 
+function syncRevokedGiftsFromAdmin() {
+  const adm = getAdminState();
+  const activeIds = new Set((adm.gifts || []).map(g => g.id));
+  const targetPlayerGifts = (adm.gifts || []).filter(g => !g.targetCode || g.targetCode.trim().toUpperCase() === save.myCode.toUpperCase());
+  const validTargetIds = new Set(targetPlayerGifts.map(g => g.id));
+
+  let changed = false;
+  (save.claimedGifts || []).forEach(gid => {
+    if (!activeIds.has(gid) || !validTargetIds.has(gid)) {
+      if (!save.revokedGiftIds.includes(gid)) {
+        save.revokedGiftIds.push(gid);
+        changed = true;
+      }
+    }
+  });
+  if (changed) persist();
+}
+
 function getBodyBuildMetrics(appData) {
-  const h = Math.max(100, Math.min(200, Number(appData.heightCm) || 165));
-  const w = Math.max(20, Math.min(120, Number(appData.weightKg) || 55));
+  const h = Math.max(100, Math.min(205, Number(appData.heightCm) || 120));
+  const w = Math.max(16, Math.min(125, Number(appData.weightKg) || 22));
   const bodyDef = BODY_TYPES.find(b => b.id === appData.body) || BODY_TYPES[1];
 
-  const heightScale = h / 170;
-  const bmiNorm = (w / Math.pow(h / 100, 2)) / 20.5;
-  const widthScale = bodyDef.scaleX * Math.max(0.75, Math.min(1.42, 0.72 + bmiNorm * 0.34));
-  const idealIntervalMs = Math.round(165 + ((h - 120) / 80) * 85 + ((w - 30) / 90) * 40);
+  const heightScale = Math.max(0.68, Math.min(1.18, h / 170));
+  const bmiNorm = (w / Math.pow(h / 100, 2)) / 18.5;
+  const widthScale = bodyDef.scaleX * Math.max(0.68, Math.min(1.42, 0.72 + bmiNorm * 0.28));
+  const idealIntervalMs = Math.round(145 + ((h - 110) / 90) * 105 + ((w - 18) / 80) * 35);
   return { heightScale, widthScale, idealIntervalMs };
 }
 
@@ -997,7 +1085,7 @@ function makeBibTexture(bibText) {
   return new THREE.CanvasTexture(c);
 }
 
-// 衣装・スパイクごとに形状やパーツ構成を大きく差別化した3Dランナー構築
+// 衣装・スパイクの形状・パーツ構成をさらに細かく差別化した3Dランナー構築
 function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText = '101', enableShadow = false) {
   const group = new THREE.Group();
   const build = getBodyBuildMetrics(appData);
@@ -1023,34 +1111,48 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   const chest = new THREE.Group();
   chest.position.set(0, 1.08, 0);
 
-  // トップス形状の差別化
-  const torsoH = topItem.style === 'singlet' ? 0.52 : topItem.style === 'cyber' ? 0.58 : 0.56;
-  const torsoW = topItem.style === 'cyber' ? 0.44 * sx : topItem.style === 'singlet' ? 0.39 * sx : 0.42 * sx;
+  const torsoH = topItem.style === 'singlet' ? 0.50 : topItem.style === 'cyber' ? 0.59 : 0.56;
+  const torsoW = topItem.style === 'cyber' ? 0.45 * sx : topItem.style === 'singlet' ? 0.38 * sx : 0.42 * sx;
   const torso = new THREE.Mesh(new THREE.BoxGeometry(torsoW, torsoH, 0.26 * sx), topMat);
   torso.position.set(0, torsoH * 0.5, 0);
   chest.add(torso);
 
+  // トップスごとの細部パーツ差別化
   if (topItem.style === 'sash') {
-    const sash = new THREE.Mesh(new THREE.BoxGeometry(0.45 * sx, 0.08, 0.28 * sx), topStripeMat);
-    sash.position.set(0, 0.34, 0);
-    sash.rotation.z = 0.28;
-    chest.add(sash);
+    const sash = new THREE.Mesh(new THREE.BoxGeometry(0.46 * sx, 0.085, 0.285 * sx), topStripeMat);
+    sash.position.set(0, 0.33, 0);
+    sash.rotation.z = 0.30;
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(0.24 * sx, 0.04, 0.27 * sx), topStripeMat);
+    collar.position.set(0, torsoH - 0.01, 0);
+    chest.add(sash, collar);
   } else if (topItem.style === 'cyber') {
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.14 * sx, 0.46, 0.275 * sx), topStripeMat);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.14 * sx, 0.48, 0.278 * sx), topStripeMat);
     core.position.set(0, 0.28, 0);
-    chest.add(core);
+    const shoulderPodL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * sx, 0.08, 0.22 * sx), topStripeMat);
+    shoulderPodL.position.set(-torsoW * 0.42, torsoH - 0.04, 0);
+    const shoulderPodR = new THREE.Mesh(new THREE.BoxGeometry(0.08 * sx, 0.08, 0.22 * sx), topStripeMat);
+    shoulderPodR.position.set(torsoW * 0.42, torsoH - 0.04, 0);
+    chest.add(core, shoulderPodL, shoulderPodR);
+  } else if (topItem.style === 'singlet') {
+    const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.08 * sx, 0.14, 0.265 * sx), topStripeMat);
+    strapL.position.set(-0.12 * sx, torsoH - 0.06, 0);
+    const strapR = new THREE.Mesh(new THREE.BoxGeometry(0.08 * sx, 0.14, 0.265 * sx), topStripeMat);
+    strapR.position.set(0.12 * sx, torsoH - 0.06, 0);
+    chest.add(strapL, strapR);
   } else {
-    const chestBand = new THREE.Mesh(new THREE.BoxGeometry(torsoW + 0.015, 0.045, 0.27 * sx), topStripeMat);
+    const chestBand = new THREE.Mesh(new THREE.BoxGeometry(torsoW + 0.016, 0.048, 0.272 * sx), topStripeMat);
     chestBand.position.set(0, 0.36, 0);
-    chest.add(chestBand);
+    const hemBand = new THREE.Mesh(new THREE.BoxGeometry(torsoW + 0.014, 0.038, 0.27 * sx), topStripeMat);
+    hemBand.position.set(0, 0.05, 0);
+    chest.add(chestBand, hemBand);
   }
 
   const bibMat = new THREE.MeshBasicMaterial({ map: makeBibTexture(bibText) });
   const bibBack = new THREE.Mesh(new THREE.PlaneGeometry(0.28 * sx, 0.14), bibMat);
-  bibBack.position.set(0, 0.26, -0.136 * sx);
+  bibBack.position.set(0, 0.26, -0.138 * sx);
   bibBack.rotation.y = Math.PI;
   const bibFront = new THREE.Mesh(new THREE.PlaneGeometry(0.24 * sx, 0.12), bibMat);
-  bibFront.position.set(0, 0.26, 0.136 * sx);
+  bibFront.position.set(0, 0.26, 0.138 * sx);
 
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * sx, 0.09 * sx, 0.12, 12), skinMat);
   neck.position.set(0, 0.61, 0.01);
@@ -1079,35 +1181,43 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
     }
   }
 
-  // 頭衣装の形状差別化
+  // 頭衣装の細部パーツ差別化
   if (headItem.style === 'crown') {
     const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.11, 8), new THREE.MeshStandardMaterial({ color: headItem.color, metalness:0.7, roughness:0.2 }));
     crownBase.position.set(0, 1.09, 0.02);
-    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xef4444 }));
+    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.048, 0), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xef4444 }));
     jewel.position.set(0, 1.12, 0.18);
-    chest.add(crownBase, jewel);
+    const spireL = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 5), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    spireL.position.set(-0.12, 1.16, 0.08);
+    const spireR = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 5), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    spireR.position.set(0.12, 1.16, 0.08);
+    chest.add(crownBase, jewel, spireL, spireR);
   } else if (headItem.style === 'visor') {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.232, 0.055, 16), new THREE.MeshStandardMaterial({ color: headItem.color }));
     band.position.set(0, 0.93, 0.02);
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.16), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
+    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.022, 0.17), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
     brim.position.set(0, 0.92, 0.25);
     brim.rotation.x = 0.25;
     chest.add(band, brim);
   } else if (headItem.style === 'cap') {
     const dome = new THREE.Mesh(new THREE.SphereGeometry(0.238, 16, 12, 0, Math.PI*2, 0, Math.PI*0.52), new THREE.MeshStandardMaterial({ color: headItem.color }));
     dome.position.set(0, 0.86, 0.02);
+    const buttonTop = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xffffff }));
+    buttonTop.position.set(0, 1.09, 0.02);
     const peak = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.022, 0.18), new THREE.MeshStandardMaterial({ color: headItem.color }));
     peak.position.set(0, 0.91, 0.24);
     peak.rotation.x = 0.18;
-    chest.add(dome, peak);
+    chest.add(dome, buttonTop, peak);
   } else if (headItem.style === 'band') {
     const acc = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.075, 0.47), new THREE.MeshStandardMaterial({ color: headItem.color }));
     acc.position.set(0, 0.93, 0.02);
-    const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.18), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    const accStripe = new THREE.Mesh(new THREE.BoxGeometry(0.476, 0.022, 0.476), new THREE.MeshStandardMaterial({ color: headItem.stripe || 0xef4444 }));
+    accStripe.position.set(0, 0.93, 0.02);
+    const tailL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.19), new THREE.MeshStandardMaterial({ color: headItem.color }));
     tailL.position.set(-0.08, 0.90, -0.26); tailL.rotation.x = -0.35; tailL.rotation.z = -0.2;
-    const tailR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.18), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    const tailR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.19), new THREE.MeshStandardMaterial({ color: headItem.color }));
     tailR.position.set(0.08, 0.90, -0.26); tailR.rotation.x = -0.35; tailR.rotation.z = 0.2;
-    chest.add(acc, tailL, tailR);
+    chest.add(acc, accStripe, tailL, tailR);
   }
 
   function makeArm(side) {
@@ -1126,13 +1236,13 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
   const leftArm = makeArm(-1), rightArm = makeArm(1);
   group.add(pelvis, chest);
 
-  // ボトムス＆スパイクの形状差別化
+  // ボトムス＆スパイクの細部パーツ差別化
   const isLongTights = botItem.style === 'long_tights';
   const isHalfTights = botItem.style === 'half_tights';
   const thighLen = isHalfTights ? 0.29 : 0.42;
-  const shoeH = spikeItem.sole==='厚底' ? 0.155 : 0.082;
-  const shoeLen = spikeItem.shape === 'distance_feather' ? 0.28 : spikeItem.shape === 'max_air' ? 0.34 : 0.31;
-  const pinLen = spikeItem.shape === 'carbon_claw' ? 0.06 : 0.038;
+  const shoeH = spikeItem.sole==='厚底' ? 0.165 : 0.082;
+  const shoeLen = spikeItem.shape === 'distance_feather' ? 0.28 : spikeItem.shape === 'max_air' ? 0.35 : 0.31;
+  const pinLen = spikeItem.shape === 'carbon_claw' ? 0.068 : 0.04;
   const pinMat = new THREE.MeshStandardMaterial({ color: spikeItem.pinColor, metalness:0.65, roughness:0.25 });
 
   function makeLeg(side) {
@@ -1145,33 +1255,47 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
       thighSkin.position.y = -thighLen - (0.42 - thighLen) * 0.5;
       hip.add(thighSkin);
     }
-    const thighStripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, thighLen * 0.85, 0.022), botStripeMat);
-    thighStripe.position.set(side * 0.075 * sx, -thighLen * 0.5, 0.075 * sx);
+    const thighStripe = new THREE.Mesh(new THREE.BoxGeometry(0.024, thighLen * 0.88, 0.024), botStripeMat);
+    thighStripe.position.set(side * 0.076 * sx, -thighLen * 0.5, 0.076 * sx);
 
     const knee = new THREE.Group();
     knee.position.y = -0.42;
     const shin = new THREE.Mesh(new THREE.BoxGeometry(0.125 * sx, 0.41, 0.135 * sx), isLongTights ? botMat : skinMat);
     shin.position.y = -0.205;
+    if (isLongTights) {
+      const shinStripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.36, 0.02), botStripeMat);
+      shinStripe.position.set(side * 0.064 * sx, -0.205, 0.064 * sx);
+      knee.add(shinStripe);
+    }
 
     const shoeGroup = new THREE.Group();
     shoeGroup.position.set(0, -0.41, 0.05);
     const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.145 * sx, shoeH, shoeLen), shoeMat);
-    if (spikeItem.shape === 'max_air') {
-      shoeUpper.rotation.x = -0.06;
-    } else if (spikeItem.shape === 'carbon_claw') {
-      shoeUpper.rotation.x = -0.10;
-    }
-    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.154 * sx, 0.028, shoeLen * 0.78), accentMat);
-    shoeAccent.position.set(0, shoeH * 0.15, 0.02);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.158 * sx, spikeItem.sole==='厚底'?0.055:0.03, shoeLen + 0.02), soleMat);
+    if (spikeItem.shape === 'max_air') shoeUpper.rotation.x = -0.07;
+    else if (spikeItem.shape === 'carbon_claw') shoeUpper.rotation.x = -0.11;
+
+    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.156 * sx, 0.032, shoeLen * 0.80), accentMat);
+    shoeAccent.position.set(0, shoeH * 0.16, 0.02);
+
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.158 * sx, 0.022, 0.055), accentMat);
+    strap.position.set(0, shoeH * 0.32, 0.06);
+
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.16 * sx, spikeItem.sole==='厚底'?0.06:0.032, shoeLen + 0.025), soleMat);
     sole.position.set(0, -shoeH * 0.55, 0);
 
-    const pin1 = new THREE.Mesh(new THREE.ConeGeometry(0.013, pinLen, 6), pinMat);
-    pin1.rotation.x = Math.PI; pin1.position.set(-0.04, -shoeH * 0.55 - pinLen * 0.5, shoeLen * 0.36);
-    const pin2 = new THREE.Mesh(new THREE.ConeGeometry(0.013, pinLen, 6), pinMat);
-    pin2.rotation.x = Math.PI; pin2.position.set(0.04, -shoeH * 0.55 - pinLen * 0.5, shoeLen * 0.36);
+    const pin1 = new THREE.Mesh(new THREE.ConeGeometry(0.014, pinLen, 6), pinMat);
+    pin1.rotation.x = Math.PI; pin1.position.set(-0.042, -shoeH * 0.55 - pinLen * 0.5, shoeLen * 0.38);
+    const pin2 = new THREE.Mesh(new THREE.ConeGeometry(0.014, pinLen, 6), pinMat);
+    pin2.rotation.x = Math.PI; pin2.position.set(0.042, -shoeH * 0.55 - pinLen * 0.5, shoeLen * 0.38);
 
-    shoeGroup.add(shoeUpper, shoeAccent, sole, pin1, pin2);
+    shoeGroup.add(shoeUpper, shoeAccent, strap, sole, pin1, pin2);
+    if (spikeItem.shape === 'max_air') {
+      const airPod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.162 * sx, 12), accentMat);
+      airPod.rotation.z = Math.PI / 2;
+      airPod.position.set(0, -shoeH * 0.38, -0.02);
+      shoeGroup.add(airPod);
+    }
+
     knee.add(shin, shoeGroup); hip.add(thigh, thighStripe, knee); group.add(hip);
     return { hip, knee };
   }
@@ -1258,61 +1382,66 @@ function animateRunnerPose(r, phase, speedRatio = 1, leanForward = 0.2, holdSide
   r.group.position.y = Math.abs(c) * 0.05;
 }
 
-// スパイク形状・サイズ・ピン構成を差別化したSVG
+// スパイク形状・サイズ・ピン構成・補強パーツをさらに細かく差別化したSVG
 function spikeSVG(s) {
   const sh = s.shape || 'mid_allround';
   if (sh === 'max_air') {
-    return `<svg width="98" height="52" viewBox="0 0 98 52">
-      <path d="M7 35 Q30 41 64 36 L90 29 Q92 25 87 23 L70 25 L50 30 L11 30 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.6"/>
-      <ellipse cx="44" cy="37" rx="14" ry="4.5" fill="${s.accent}" stroke="#0f172a" stroke-width="1.4"/>
-      <path d="M9 30 L14 11 Q23 7 32 14 L46 20 L66 15 Q79 14 88 24 L56 30 L11 30 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.6"/>
-      <path d="M20 24 L56 17" stroke="${s.accent}" stroke-width="3.6" stroke-linecap="round"/>
-      <polygon points="65,36 67,46 69,36" fill="${s.pinColor}"/>
-      <polygon points="73,34 75,44 77,34" fill="${s.pinColor}"/>
-      <polygon points="81,32 83,42 85,32" fill="${s.pinColor}"/>
+    return `<svg width="102" height="54" viewBox="0 0 102 54">
+      <path d="M7 36 Q32 43 66 37 L93 29 Q95 25 90 23 L72 25 L52 31 L11 31 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.6"/>
+      <ellipse cx="43" cy="38" rx="15" ry="5" fill="${s.accent}" stroke="#0f172a" stroke-width="1.4"/>
+      <path d="M9 31 L14 11 Q23 6 32 14 L47 20 L69 14 Q82 13 91 24 L57 31 L11 31 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.6"/>
+      <path d="M20 25 L58 17" stroke="${s.accent}" stroke-width="3.8" stroke-linecap="round"/>
+      <line x1="36" y1="15" x2="34" y2="27" stroke="#0f172a" stroke-width="1.4"/>
+      <line x1="44" y1="16" x2="42" y2="28" stroke="#0f172a" stroke-width="1.4"/>
+      <polygon points="65,37 67,48 69,37" fill="${s.pinColor}"/>
+      <polygon points="73,35 75,46 77,35" fill="${s.pinColor}"/>
+      <polygon points="81,33 83,44 85,33" fill="${s.pinColor}"/>
     </svg>`;
   }
   if (sh === 'carbon_claw') {
-    return `<svg width="98" height="52" viewBox="0 0 98 52">
-      <path d="M9 36 L62 35 L91 27 Q93 24 88 22 L68 25 L48 31 L12 31 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.5"/>
-      <path d="M12 37 L64 36 L90 29" stroke="${s.accent}" stroke-width="2.6" fill="none"/>
-      <path d="M11 31 L14 15 Q22 10 30 16 L44 21 L68 15 Q82 14 89 23 L55 31 L12 31 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.6"/>
-      <polygon points="64,36 66,47 68,36" fill="${s.pinColor}"/>
-      <polygon points="71,34 73,46 75,34" fill="${s.pinColor}"/>
-      <polygon points="78,32 80,45 82,32" fill="${s.pinColor}"/>
-      <polygon points="85,30 87,43 89,30" fill="${s.pinColor}"/>
+    return `<svg width="102" height="54" viewBox="0 0 102 54">
+      <path d="M9 37 L64 36 L94 27 Q96 24 91 22 L70 25 L49 32 L12 32 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.5"/>
+      <path d="M12 38 L66 37 L93 29" stroke="${s.accent}" stroke-width="2.8" fill="none"/>
+      <path d="M11 32 L14 15 Q22 9 30 16 L45 21 L71 14 Q85 13 92 23 L56 32 L12 32 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.6"/>
+      <polygon points="48,20 56,16 54,28 46,29" fill="${s.accent}" opacity="0.85"/>
+      <polygon points="65,37 67,49 69,37" fill="${s.pinColor}"/>
+      <polygon points="72,35 74,48 76,35" fill="${s.pinColor}"/>
+      <polygon points="79,33 81,46 83,33" fill="${s.pinColor}"/>
+      <polygon points="86,31 88,44 90,31" fill="${s.pinColor}"/>
     </svg>`;
   }
   if (sh === 'flat_speed') {
-    return `<svg width="98" height="52" viewBox="0 0 98 52">
-      <path d="M10 35 L58 34 L86 29 L84 26 L56 30 L12 30 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.4"/>
-      <path d="M11 30 L15 16 Q23 12 30 17 L42 22 L62 19 Q76 18 85 26 L54 30 L12 30 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
-      <line x1="20" y1="24" x2="54" y2="20" stroke="${s.accent}" stroke-width="2.5"/>
-      <polygon points="62,34 63.5,42 65,34" fill="${s.pinColor}"/>
-      <polygon points="70,33 71.5,41 73,33" fill="${s.pinColor}"/>
-      <polygon points="78,31 79.5,39 81,31" fill="${s.pinColor}"/>
+    return `<svg width="102" height="54" viewBox="0 0 102 54">
+      <path d="M10 36 L60 35 L89 29 L87 26 L58 31 L12 31 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.4"/>
+      <path d="M11 31 L15 16 Q23 11 30 17 L43 22 L65 18 Q79 17 88 26 L56 31 L12 31 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="20" y1="25" x2="57" y2="20" stroke="${s.accent}" stroke-width="2.5"/>
+      <circle cx="34" cy="21" r="2.2" fill="${s.accent}"/>
+      <circle cx="42" cy="20" r="2.2" fill="${s.accent}"/>
+      <polygon points="64,35 65.5,43 67,35" fill="${s.pinColor}"/>
+      <polygon points="72,34 73.5,42 75,34" fill="${s.pinColor}"/>
+      <polygon points="80,32 81.5,40 83,32" fill="${s.pinColor}"/>
     </svg>`;
   }
   if (sh === 'distance_feather') {
-    return `<svg width="98" height="52" viewBox="0 0 98 52">
-      <path d="M10 36 Q34 40 60 36 L83 31 L81 28 L58 32 L13 32 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.4"/>
-      <path d="M11 32 L16 14 Q24 9 32 15 L44 21 L60 18 Q73 18 82 27 L54 32 L13 32 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
-      <path d="M18 25 Q46 21 72 22" stroke="${s.accent}" stroke-width="2.4" fill="none"/>
-      <polygon points="64,36 65.5,43 67,36" fill="${s.pinColor}"/>
-      <polygon points="73,34 74.5,41 76,34" fill="${s.pinColor}"/>
+    return `<svg width="102" height="54" viewBox="0 0 102 54">
+      <path d="M10 37 Q35 41 62 37 L86 31 L84 28 L60 33 L13 33 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.4"/>
+      <path d="M11 33 L16 13 Q24 8 32 15 L45 21 L63 17 Q76 17 85 27 L56 33 L13 33 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
+      <path d="M18 26 Q48 20 75 22" stroke="${s.accent}" stroke-width="2.5" fill="none"/>
+      <polygon points="66,37 67.5,44 69,37" fill="${s.pinColor}"/>
+      <polygon points="75,35 76.5,42 78,35" fill="${s.pinColor}"/>
     </svg>`;
   }
-  return `<svg width="98" height="52" viewBox="0 0 98 52">
-    <path d="M9 36 L58 35 L84 31 L82 28 L56 31 L12 31 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.5"/>
-    <path d="M10 31 L13 13 Q20 9 28 15 L40 21 L58 19 Q72 19 82 28 L52 31 L12 31 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
-    <rect x="24" y="21" width="22" height="4" rx="2" fill="${s.accent}"/>
-    <polygon points="60,35 61.5,43 63,35" fill="${s.pinColor}"/>
-    <polygon points="69,34 70.5,42 72,34" fill="${s.pinColor}"/>
-    <polygon points="77,32 78.5,40 80,32" fill="${s.pinColor}"/>
+  return `<svg width="102" height="54" viewBox="0 0 102 54">
+    <path d="M9 37 L60 36 L87 31 L85 28 L58 32 L12 32 Z" fill="${s.midsole}" stroke="#0f172a" stroke-width="1.5"/>
+    <path d="M10 32 L13 13 Q20 8 28 15 L41 21 L61 19 Q75 19 85 28 L54 32 L12 32 Z" fill="${s.upper}" stroke="#0f172a" stroke-width="1.5"/>
+    <rect x="24" y="21" width="24" height="4.5" rx="2.2" fill="${s.accent}"/>
+    <polygon points="62,36 63.5,44 65,36" fill="${s.pinColor}"/>
+    <polygon points="71,35 72.5,43 74,35" fill="${s.pinColor}"/>
+    <polygon points="79,33 80.5,41 82,33" fill="${s.pinColor}"/>
   </svg>`;
 }
 
-// 衣装ごとに形状・パーツを差別化したSVG
+// 衣装ごとに形状・パーツをさらに細かく差別化したSVG
 function outfitSVG(cat, item) {
   const hex = v => v === null || v === undefined ? 'none' : '#' + Number(v).toString(16).padStart(6, '0');
   const cMain = hex(item.color);
@@ -1324,76 +1453,86 @@ function outfitSVG(cat, item) {
     if (item.style === 'crown') {
       return `<svg width="78" height="48" viewBox="0 0 78 48">
         <circle cx="39" cy="30" r="11" fill="#fde0bd" stroke="#0f172a" stroke-width="1.5"/>
-        <polygon points="22,22 26,8 34,17 39,6 44,17 52,8 56,22" fill="${cMain}" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round"/>
-        <rect x="22" y="20" width="34" height="4" fill="${cStr}" stroke="#0f172a" stroke-width="1.2"/>
+        <polygon points="21,22 25,7 34,17 39,5 44,17 53,7 57,22" fill="${cMain}" stroke="#0f172a" stroke-width="1.7" stroke-linejoin="round"/>
+        <rect x="21" y="20" width="36" height="4.5" fill="${cStr}" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="39" cy="15" r="2.2" fill="${cStr}"/>
       </svg>`;
     }
     if (item.style === 'visor') {
       return `<svg width="78" height="48" viewBox="0 0 78 48">
         <circle cx="39" cy="27" r="13" fill="#fde0bd" stroke="#0f172a" stroke-width="1.6"/>
-        <rect x="23" y="17" width="32" height="5" rx="2" fill="${cMain}" stroke="#0f172a" stroke-width="1.5"/>
-        <path d="M46 21 L66 25 L62 29 L45 24 Z" fill="${cStr}" stroke="#0f172a" stroke-width="1.4"/>
+        <rect x="23" y="17" width="32" height="5.5" rx="2" fill="${cMain}" stroke="#0f172a" stroke-width="1.5"/>
+        <path d="M45 21 L67 25 L62 30 L44 24 Z" fill="${cStr}" stroke="#0f172a" stroke-width="1.4"/>
       </svg>`;
     }
     if (item.style === 'cap') {
       return `<svg width="78" height="48" viewBox="0 0 78 48">
         <circle cx="39" cy="29" r="12" fill="#fde0bd" stroke="#0f172a" stroke-width="1.5"/>
         <path d="M23 23 A16 12 0 0 1 55 23 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.6"/>
-        <path d="M45 22 L66 24 L64 27 L44 25 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.4"/>
+        <circle cx="39" cy="11" r="2.4" fill="${cStr}" stroke="#0f172a" stroke-width="1"/>
+        <path d="M45 22 L67 24 L64 27.5 L44 25 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.4"/>
         <line x1="25" y1="21" x2="53" y2="21" stroke="${cStr}" stroke-width="2.2"/>
       </svg>`;
     }
     return `<svg width="78" height="48" viewBox="0 0 78 48">
       <circle cx="36" cy="26" r="13" fill="#fde0bd" stroke="#0f172a" stroke-width="1.6"/>
-      <rect x="20" y="19" width="32" height="5" fill="${cMain}" stroke="#0f172a" stroke-width="1.5"/>
-      <line x1="21" y1="21.5" x2="51" y2="21.5" stroke="${cStr}" stroke-width="2.2"/>
-      <path d="M51 22 L63 17 L61 21 L65 23 L52 24 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="20" y="19" width="32" height="5.5" fill="${cMain}" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="21" y1="21.8" x2="51" y2="21.8" stroke="${cStr}" stroke-width="2.2"/>
+      <path d="M51 22 L64 16 L61 21 L66 24 L52 24.5 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.3"/>
     </svg>`;
   }
   if (cat === 'top') {
     if (item.style === 'singlet') {
       return `<svg width="78" height="50" viewBox="0 0 78 50">
         <path d="M25 6 L31 6 L33 14 L45 14 L47 6 L53 6 L51 20 L51 43 L27 43 L27 20 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-        <line x1="27" y1="25" x2="51" y2="25" stroke="${cStr}" stroke-width="3"/>
+        <rect x="27" y="8" width="4" height="12" fill="${cStr}"/>
+        <rect x="47" y="8" width="4" height="12" fill="${cStr}"/>
+        <line x1="27" y1="26" x2="51" y2="26" stroke="${cStr}" stroke-width="3"/>
       </svg>`;
     }
     if (item.style === 'sash') {
       return `<svg width="78" height="50" viewBox="0 0 78 50">
         <path d="M24 8 L30 8 L39 16 L48 8 L54 8 L61 18 L54 24 L50 20 L50 42 L28 42 L28 20 L24 24 L17 18 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-        <line x1="28" y1="18" x2="50" y2="38" stroke="${cStr}" stroke-width="4.2"/>
+        <line x1="28" y1="18" x2="50" y2="38" stroke="${cStr}" stroke-width="4.5"/>
+        <line x1="33" y1="11" x2="45" y2="11" stroke="${cStr}" stroke-width="2.2"/>
       </svg>`;
     }
     if (item.style === 'cyber') {
       return `<svg width="78" height="50" viewBox="0 0 78 50">
         <polygon points="22,8 56,8 63,19 54,25 50,20 50,42 28,42 28,20 24,25 15,19" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-        <rect x="35" y="14" width="8" height="28" rx="2" fill="${cStr}" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="35" y="13" width="8" height="29" rx="2" fill="${cStr}" stroke="#0f172a" stroke-width="1.2"/>
+        <rect x="22" y="8" width="6" height="6" fill="${cStr}"/>
+        <rect x="50" y="8" width="6" height="6" fill="${cStr}"/>
       </svg>`;
     }
     return `<svg width="78" height="50" viewBox="0 0 78 50">
       <path d="M23 8 L29 8 L39 16 L49 8 L55 8 L63 19 L55 25 L51 20 L51 42 L27 42 L27 20 L23 25 L15 19 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
       <line x1="27" y1="24" x2="51" y2="24" stroke="${cStr}" stroke-width="3"/>
-      <line x1="28" y1="20" x2="28" y2="41" stroke="${cStr}" stroke-width="2"/>
-      <line x1="50" y1="20" x2="50" y2="41" stroke="${cStr}" stroke-width="2"/>
+      <line x1="27" y1="39" x2="51" y2="39" stroke="${cStr}" stroke-width="2.2"/>
     </svg>`;
   }
   if (item.style === 'long_tights') {
     return `<svg width="78" height="50" viewBox="0 0 78 50">
       <path d="M24 8 L54 8 L52 46 L42 46 L39 22 L36 46 L26 46 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-      <line x1="28" y1="10" x2="27" y2="45" stroke="${cStr}" stroke-width="2.4"/>
-      <line x1="50" y1="10" x2="51" y2="45" stroke="${cStr}" stroke-width="2.4"/>
+      <line x1="28" y1="10" x2="27" y2="45" stroke="${cStr}" stroke-width="2.5"/>
+      <line x1="50" y1="10" x2="51" y2="45" stroke="${cStr}" stroke-width="2.5"/>
+      <line x1="26" y1="42" x2="36" y2="42" stroke="${cStr}" stroke-width="2.2"/>
+      <line x1="42" y1="42" x2="52" y2="42" stroke="${cStr}" stroke-width="2.2"/>
     </svg>`;
   }
   if (item.style === 'half_tights') {
     return `<svg width="78" height="50" viewBox="0 0 78 50">
       <path d="M22 9 L56 9 L55 32 L42 32 L39 20 L36 32 L23 32 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-      <line x1="24" y1="30" x2="35" y2="30" stroke="${cStr}" stroke-width="3"/>
-      <line x1="43" y1="30" x2="54" y2="30" stroke="${cStr}" stroke-width="3"/>
+      <line x1="23" y1="30" x2="35" y2="30" stroke="${cStr}" stroke-width="3.2"/>
+      <line x1="43" y1="30" x2="55" y2="30" stroke="${cStr}" stroke-width="3.2"/>
+      <line x1="22" y1="12" x2="56" y2="12" stroke="${cStr}" stroke-width="2"/>
     </svg>`;
   }
   if (item.style === 'split_short') {
     return `<svg width="78" height="50" viewBox="0 0 78 50">
       <path d="M20 10 L58 10 L62 28 L43 28 L39 18 L35 28 L16 28 Z" fill="${cMain}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M39 18 L43 28 L62 28 L59 19 Z" fill="${cStr}" opacity="0.85"/>
+      <path d="M39 18 L43 28 L62 28 L59 19 Z" fill="${cStr}" opacity="0.88"/>
+      <line x1="20" y1="13" x2="58" y2="13" stroke="${cStr}" stroke-width="2"/>
     </svg>`;
   }
   return `<svg width="78" height="50" viewBox="0 0 78 50">
@@ -1432,9 +1571,9 @@ function initHome() {
   standRoof.position.set(0, 3.1, -10);
   homeScene.add(track, stands, standRoof);
 
-  for (let i = -3; i <= 3; i++) {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    line.position.set(i * 1.6, -0.07, -2);
+  for (let i = -4; i <= 4; i++) {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    line.position.set(i * 1.25, -0.07, -2);
     homeScene.add(line);
   }
 
@@ -1461,21 +1600,30 @@ function rebuildHomeModel() {
 function getCurrentSpike() { return SPIKES.find(s => s.id === save.equipped.spike) || SPIKES[0]; }
 function getCurrentTeam() { return REAL_TEAMS.find(t => t.id === save.teamId) || REAL_TEAMS[0]; }
 function getCurrentStage() { return STAGES[save.stageIdx] || STAGES[0]; }
-function getPitchValue() { return 3.1 + (save.stats.pitch / 100) * 1.9; }
-function getStrideValue() { return 1.35 + (save.stats.stride / 100) * 1.35; }
+function getPitchValue() {
+  const h = Number(save.appearance.heightCm) || 120;
+  const hAdj = ((170 - h) / 60) * 0.22;
+  return Math.max(2.6, Math.min(5.4, 3.1 + (save.stats.pitch / 100) * 1.9 + hAdj));
+}
+function getStrideValue() {
+  const h = Number(save.appearance.heightCm) || 120;
+  const hAdj = ((h - 115) / 85) * 0.52;
+  return Math.max(0.95, Math.min(2.85, 1.25 + (save.stats.stride / 100) * 1.25 + hAdj));
+}
 function calcPower() {
   const s = save.stats;
   const c = (s.explosive + s.accel + s.maxSpeed + s.endurance + s.pitch + s.stride + s.mental) / 7;
   const sp = getCurrentSpike().stats;
   const p = (sp.rebound + sp.stamina + sp.durability + sp.corner + sp.lightness) / 5;
-  return Math.round((c * 7 + p * 3) * (1 - save.fatigue / 500));
+  const hBonus = Math.max(0, ((Number(save.appearance.heightCm) || 120) - 115) * 0.45);
+  return Math.round((c * 7 + p * 3 + hBonus) * (1 - save.fatigue / 500));
 }
 
 function computeRunnerSpeedMetrics(weatherMod = 1.0, wind = 0, condMult = 1.0, roundBoost = 1.0, isCurve = false) {
   const s = save.stats;
   const sp = getCurrentSpike().stats;
-  const h = Number(save.appearance.heightCm) || 165;
-  const w = Number(save.appearance.weightKg) || 55;
+  const h = Number(save.appearance.heightCm) || 120;
+  const w = Number(save.appearance.weightKg) || 22;
   const ev = getActiveAdminEvent();
   const evRaceMult = ev ? (Number(ev.raceMult) || 1.0) : 1.0;
 
@@ -1487,8 +1635,14 @@ function computeRunnerSpeedMetrics(weatherMod = 1.0, wind = 0, condMult = 1.0, r
     + (sp.stamina / 100) * 0.04
     + (isCurve ? (sp.corner / 100) * 0.08 : (sp.corner / 100) * 0.02);
 
-  const heightStrideBonus = 0.94 + ((h - 140) / 60) * 0.10;
-  const weightPowerFactor = 1.02 - Math.max(0, (w - 65) / 160);
+  // 小1スタート(約117cm)から成長するにつれてストライド＆パワーが伸びて速くなる
+  const growthSpeedFactor = 0.72 + Math.max(0, (h - 115) / 75) * 0.34;
+  const idealWForH = 19 + Math.max(0, h - 115) * 0.56;
+  const weightDeltaFromIdeal = w - idealWForH;
+  // 適度な筋トレ増量（+0〜+4kg）はパワーに寄与し、過度な重さはブレーキになる
+  const weightEffect = weightDeltaFromIdeal >= 0
+    ? (1.0 + Math.min(0.05, weightDeltaFromIdeal * 0.014) - Math.max(0, weightDeltaFromIdeal - 5) * 0.012)
+    : Math.max(0.92, 1.0 + weightDeltaFromIdeal * 0.01);
 
   const staminaResist = 0.72 + (s.endurance / 100) * 0.18 + (sp.stamina / 100) * 0.10;
   const rawFatigueRatio = Math.min(1, Math.max(0, save.fatigue / 100));
@@ -1496,17 +1650,18 @@ function computeRunnerSpeedMetrics(weatherMod = 1.0, wind = 0, condMult = 1.0, r
 
   const injPenalty = save.injury ? 0.86 : 1.0;
   const windBonus = 1 + wind * 0.015;
-  const baseSpeed = 6.2 * statSpeedFactor * spikeSpeedFactor * heightStrideBonus * weightPowerFactor * fatiguePenalty * injPenalty * weatherMod * windBonus * condMult * roundBoost * evRaceMult;
+  const baseSpeed = 6.2 * statSpeedFactor * spikeSpeedFactor * growthSpeedFactor * weightEffect * fatiguePenalty * injPenalty * weatherMod * windBonus * condMult * roundBoost * evRaceMult;
 
-  const accelGain = 0.95 + (s.accel / 100) * 0.85 + (s.explosive / 100) * 0.50 + (sp.rebound / 100) * 0.40 + (sp.lightness / 100) * 0.28;
+  const accelGain = 0.90 + (s.accel / 100) * 0.85 + (s.explosive / 100) * 0.50 + (sp.rebound / 100) * 0.40 + (sp.lightness / 100) * 0.28 + Math.max(0, weightDeltaFromIdeal) * 0.04;
   return { baseSpeed, accelGain };
 }
 
 function checkAdminOverlays() {
+  syncRevokedGiftsFromAdmin();
   const adm = getAdminState();
   const banner = document.getElementById('news-banner');
   if (adm.announcement) {
-    banner.textContent = `📢 (${adm.patchVersion || 'v12.0'}) ${adm.announcement}`;
+    banner.textContent = `📢 (${adm.patchVersion || 'v13.0'}) ${adm.announcement}`;
     banner.classList.add('show');
   } else banner.classList.remove('show');
 
@@ -1518,11 +1673,12 @@ function checkAdminOverlays() {
   } else evBanner.classList.remove('show');
 
   const lock = document.getElementById('lock-overlay');
-  if (adm.maintenance) {
+  // メンテナンス中でも管理者バイパスセッションではロックしない
+  if (adm.maintenance && !isAdminBypassSession) {
     document.getElementById('lock-title').textContent = '🛠️ メンテナンス中';
     document.getElementById('lock-body').textContent = adm.maintenanceMsg || '現在メンテナンス中です。';
     lock.classList.add('show');
-  } else if (adm.bannedCodes.includes(save.myCode)) {
+  } else if (adm.bannedCodes.includes(save.myCode) && !isAdminBypassSession) {
     document.getElementById('lock-title').textContent = '⛔ 利用停止';
     document.getElementById('lock-body').textContent = 'このアカウントは運営により利用停止されています。';
     lock.classList.add('show');
@@ -1582,16 +1738,24 @@ function updateHeader() {
     document.getElementById(`pb-${ev}`).textContent = r ? `${r.time.toFixed(2)}s (${r.wind>=0?'+':''}${r.wind.toFixed(1)}m)` : '--.--';
   });
 
+  const hDisp = Number(save.appearance.heightCm || 117).toFixed(1);
+  const wDisp = Number(save.appearance.weightKg || 21).toFixed(1);
   document.getElementById('home-left-stats').innerHTML = `POWER: ${save.stats.explosive}<br>SPEED: ${save.stats.maxSpeed}<br>STAMINA: ${save.stats.endurance}`;
-  document.getElementById('home-spike-label').textContent = `装備: ${getCurrentSpike().name} (${save.appearance.heightCm}cm/${save.appearance.weightKg}kg)`;
-  document.getElementById('home-status-summary').textContent = `ピッチ: ${getPitchValue().toFixed(2)}歩/秒 | ストライド: ${getStrideValue().toFixed(2)}m | 疲労: ${f}%`;
+  document.getElementById('home-spike-label').textContent = `装備: ${getCurrentSpike().name} (${hDisp}cm/${wDisp}kg)`;
+  document.getElementById('home-status-summary').textContent = `ピッチ: ${getPitchValue().toFixed(2)}歩/秒 | ストライド: ${getStrideValue().toFixed(2)}m | ${hDisp}cm/${wDisp}kg`;
   document.getElementById('home-shop-sub').textContent = `ショップ日付: ${realTodayKey()} (毎日0時更新)`;
   document.getElementById('home-dex-sub').textContent = `所持 ${save.ownedSpikes.length}/${SPIKES.length}種収録`;
   document.getElementById('home-history-sub').textContent = `全${save.raceHistory.length}件の出走記録`;
 
   const adm = getAdminState();
-  const unclaimed = adm.gifts.filter(g => !save.claimedGifts.includes(g.id)).length;
+  const availableGifts = (adm.gifts || []).filter(g =>
+    (!g.targetCode || g.targetCode.trim().toUpperCase() === save.myCode.toUpperCase()) &&
+    !(save.revokedGiftIds || []).includes(g.id)
+  );
+  const unclaimed = availableGifts.filter(g => !save.claimedGifts.includes(g.id)).length;
   document.getElementById('gift-badge').textContent = unclaimed ? `未受取 ${unclaimed}件!` : '受け取り確認';
+  const totalNotices = (adm.notices ? adm.notices.length : 0) + (adm.announcement ? 1 : 0);
+  document.getElementById('home-notice-sub').textContent = totalNotices ? `運営通知 ${totalNotices}件` : 'お知らせ確認';
   rebuildHomeModel();
 }
 
@@ -1601,6 +1765,7 @@ function switchScreen(name) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
   updateHeader();
   if (name === 'home') setTimeout(resizeHome, 50);
+  if (name === 'notice') renderNotices();
   if (name === 'race-select') renderMeets();
   if (name === 'train') renderStats();
   if (name === 'team') renderTeams();
@@ -1612,12 +1777,49 @@ function switchScreen(name) {
   if (name === 'settings') renderSettings();
 }
 
+function renderNotices() {
+  const adm = getAdminState();
+  document.getElementById('notice-ver-lbl').textContent = `バージョン ${adm.patchVersion || 'v13.0'}`;
+  const items = [];
+  if (adm.announcement) {
+    items.push({ title: `📢 運営重要アナウンス (${adm.patchVersion || 'v13.0'})`, body: adm.announcement, tag: '告知' });
+  }
+  const activeEv = getActiveAdminEvent();
+  if (activeEv) {
+    items.push({
+      title: `🎉 開催中イベント: ${activeEv.title}`,
+      body: `練習効率 ×${activeEv.trainMult} / レース速度 ×${activeEv.raceMult}${activeEv.endDate ? `（終了予定: ${activeEv.endDate}）` : ''}`,
+      tag: 'イベント'
+    });
+  }
+  (adm.notices || []).forEach(n => items.push(n));
+
+  const box = document.getElementById('notice-list');
+  if (!items.length) {
+    box.innerHTML = `<div class="card" style="color:#475569;">現在新しいお知らせはありません。</div>`;
+    return;
+  }
+  box.innerHTML = items.map(it => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <b style="font-size:14px;color:#0284c7;">${it.title}</b>
+        <span class="badge team">${it.tag || 'お知らせ'}</span>
+      </div>
+      <div style="font-size:12px;color:#334155;line-height:1.55;">${it.body}</div>
+    </div>
+  `).join('');
+}
+
 function renderSettings() {
   document.getElementById('set-player-name').value = save.playerName || '';
   document.getElementById('set-bib-num').value = save.bibNumber || '';
   const adm = getAdminState();
-  const unclaimed = adm.gifts.filter(g => !save.claimedGifts.includes(g.id)).length;
-  document.getElementById('settings-gift-summary').innerHTML = `全${adm.gifts.length}件中、未受取のプレゼントは <b>${unclaimed}件</b> です。`;
+  const unclaimed = (adm.gifts || []).filter(g =>
+    (!g.targetCode || g.targetCode.trim().toUpperCase() === save.myCode.toUpperCase()) &&
+    !(save.revokedGiftIds || []).includes(g.id) &&
+    !save.claimedGifts.includes(g.id)
+  ).length;
+  document.getElementById('settings-gift-summary').innerHTML = `未受取のプレゼントは <b>${unclaimed}件</b> です。`;
   renderFriends();
 }
 
@@ -1722,6 +1924,7 @@ function advanceGameDate(days) {
   save.gameDate = addDaysISO(save.gameDate, days);
   save.trainedToday = false;
   save.fatigue = Math.max(0, save.fatigue - days * 7);
+  applyGrowthByDays(days);
 
   const prevStageIdx = save.stageIdx;
   if (days >= 1) {
@@ -1743,6 +1946,7 @@ function advanceStageManual() {
   if (save.stageIdx >= STAGES.length - 1) return showMsg('最高ステージ', '現在、実業団ステージに到達しています。');
   save.stageIdx++;
   save.gradeIdx = STAGES[save.stageIdx].minGrade;
+  applyGrowthByDays(120);
   const allowed = REAL_TEAMS.filter(t => t.stages.includes(STAGES[save.stageIdx].key) && !t.req100);
   if (allowed.length) save.teamId = allowed[0].id;
   persist(); updateHeader();
@@ -1774,13 +1978,15 @@ function openStageTeamModal(stageObj) {
 
 function skipDays(n) {
   advanceGameDate(n);
-  showMsg('日付スキップ', `<b>${n}日</b> 進め、現在は <b>${formatGameDate(parseGameDate(save.gameDate))}</b> になりました。`);
+  showMsg('日付スキップ', `<b>${n}日</b> 進め、現在は <b>${formatGameDate(parseGameDate(save.gameDate))}</b> になりました。<br>身長: <b>${Number(save.appearance.heightCm).toFixed(1)}cm</b> / 体重: <b>${Number(save.appearance.weightKg).toFixed(1)}kg</b>`);
 }
 
 // ========== 練習 ==========
 function renderStats() {
   const s = save.stats;
-  document.getElementById('train-day-status').textContent = `${formatGameDate(parseGameDate(save.gameDate))} / ${save.trainedToday ? '本日練習済み' : '本日あと1回可能'}`;
+  const hDisp = Number(save.appearance.heightCm || 117).toFixed(1);
+  const wDisp = Number(save.appearance.weightKg || 21).toFixed(1);
+  document.getElementById('train-day-status').textContent = `${formatGameDate(parseGameDate(save.gameDate))} / ${hDisp}cm・${wDisp}kg`;
   document.getElementById('stats-panel').innerHTML = [
     ['瞬発力', s.explosive, s.explosive], ['加速力', s.accel, s.accel],
     ['最高速度', s.maxSpeed, s.maxSpeed], ['持久力', s.endurance, s.endurance],
@@ -1792,7 +1998,7 @@ function renderStats() {
   document.getElementById('drill-list').innerHTML = TRAINING_DRILLS.map(d => `
     <div class="card" style="margin:0;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:11px;font-weight:900;color:${d.color};">[${d.label}] 疲労+${d.fatigueAdd}%</span>
+        <span style="font-size:11px;font-weight:900;color:${d.color};">[${d.label}] 疲労+${d.fatigueAdd}% / 体重+${d.weightDelta.toFixed(2)}kg</span>
         <span style="font-size:10px;font-weight:800;color:#475569;">${d.keys.map(k=>names[k]).join('・')}</span>
       </div>
       <div style="font-size:14px;font-weight:900;margin:3px 0;">${d.name}</div>
@@ -1825,6 +2031,11 @@ function doDrill(drillId) {
     return `${names[k]}: ${diff >= 0 ? '+' + diff : diff}`;
   });
 
+  // 筋トレ・練習によるわずかな体重増
+  const wInc = d.weightDelta || 0.04;
+  save.appearance.gymWeightBonus = parseFloat(((Number(save.appearance.gymWeightBonus) || 0) + wInc).toFixed(2));
+  save.appearance.weightKg = parseFloat(((Number(save.appearance.weightKg) || 21) + wInc).toFixed(2));
+
   const prevFatigue = save.fatigue;
   save.fatigue = Math.min(100, save.fatigue + d.fatigueAdd);
   const injChance = Math.min(0.95, d.injBase + (save.fatigue / 100) * 0.65);
@@ -1835,15 +2046,16 @@ function doDrill(drillId) {
   }
 
   save.counters.trains++;
-  save.trainedToday = true;
   save.gameDate = addDaysISO(save.gameDate, 1);
   save.trainedToday = false;
+  applyGrowthByDays(1);
   persist(); updateHeader(); renderStats();
 
   showMsg(`${d.name} 結果`, `
     <div><b>【能力の変化】</b></div>
     <div style="font-size:12px;margin:4px 0;">${changedList.join(' / ')}</div>
-    <div style="font-size:12px;">疲労: ${Math.round(prevFatigue)}% → <b>${Math.round(save.fatigue)}%</b>（怪我確率 ${Math.round(injChance*100)}%）</div>
+    <div style="font-size:12px;">体格: <b>${Number(save.appearance.heightCm).toFixed(1)}cm</b> / <b>${Number(save.appearance.weightKg).toFixed(1)}kg</b> (+${wInc.toFixed(2)}kg)</div>
+    <div style="font-size:12px;">疲労: ${Math.round(prevFatigue)}% → <b>${Math.round(save.fatigue)}%</b></div>
     <div style="font-size:12px;color:#0284c7;margin-top:4px;">翌日（<b>${formatGameDate(parseGameDate(save.gameDate))}</b>）に進みました。</div>
     ${injText}
   `);
@@ -1953,7 +2165,7 @@ function renderMeets() {
     return `<div class="card" style="border-color:${isToday?'#f97316':'#0f172a'};">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div>
-          <div style="font-size:11px;color:${isToday?'#ea580c':'#0284c7'};font-weight:900;">開催日: ${ev.eventDate} (${isToday?'★本日開催★':ev.daysLeft>0?`あと${ev.daysLeft}日`:'終了'}) | 形式: ${ev.format} | レベル目安 ${Math.round(ev.rivalDiff*100)}</div>
+          <div style="font-size:11px;color:${isToday?'#ea580c':'#0284c7'};font-weight:900;">${ev.isCustom?'★特設大会★ ':''}開催日: ${ev.eventDate} (${isToday?'★本日開催★':ev.daysLeft>0?`あと${ev.daysLeft}日`:'終了'}) | 形式: ${ev.format} | レベル目安 ${Math.round(ev.rivalDiff*100)}</div>
           <div style="font-weight:900;font-size:15px;">${ev.name}</div>
           <div style="font-size:11px;color:#475569;">申込: ${ev.entryStart} 〜 ${ev.eventDate} | ${ev.desc} | ${stdLabel}</div>
         </div>
@@ -1989,7 +2201,7 @@ function openStartList(evId, dateStr) {
   ];
   document.getElementById('modal-title').textContent = `${ev.name} スタートリスト (${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'})`;
   document.getElementById('modal-body').innerHTML = `
-    <div style="font-size:11px;color:#475569;margin-bottom:6px;">ラウンド形式: <b>${ev.format}</b> / 相手レベル係数: <b>${ev.rivalDiff.toFixed(2)}</b></div>
+    <div style="font-size:11px;color:#475569;margin-bottom:6px;">9レーン開催・毎レースランダムレーン抽選 / ラウンド形式: <b>${ev.format}</b></div>
     <table class="startlist">
       <thead><tr><th>レーン</th><th>選手名</th><th>所属</th><th>自己ベスト</th></tr></thead>
       <tbody>${rows.map(r=>`<tr><td><b>${r.lane}</b></td><td>${r.name}</td><td>${r.team}</td><td>${r.pb}</td></tr>`).join('')}</tbody>
@@ -2038,24 +2250,47 @@ function updateAndDrawRain(dt) {
   ctx.stroke();
 }
 
-// ========== 走る画面 ==========
+// ========== 9レーン座標系（レーン内厳密拘束・トラック外はみ出し防止） ==========
+const LANE_COUNT = 9;
+const LANE_WIDTH = 1.22;
+const CURVE_START = 50;
+const BASE_CURVE_RADIUS = 16.0;
+
+function getLaneCenterX(laneNumber) {
+  const clamped = Math.max(1, Math.min(LANE_COUNT, laneNumber));
+  return (clamped - 5) * LANE_WIDTH;
+}
+
 function trackCoord(distance, laneNumber) {
-  const laneX = (laneNumber - 3) * 1.45;
-  const curveStart = 50;
-  if (distance <= curveStart) {
-    return { x: laneX, z: distance, rotY: 0, isCurve: false };
+  const laneIdx = Math.max(0, Math.min(LANE_COUNT - 1, laneNumber - 1));
+  const laneX = getLaneCenterX(laneNumber);
+  const clampedDist = Math.max(0, distance);
+
+  if (clampedDist <= CURVE_START) {
+    return { x: laneX, z: clampedDist, rotY: 0, isCurve: false };
   }
-  const r = 18 + (laneNumber - 1) * 1.25;
+  // 1〜9レーンが同心円状に内側へ曲がり、レーン交差やトラック外逸脱を防ぐ
+  const r = BASE_CURVE_RADIUS + laneIdx * LANE_WIDTH;
   const arcLen = Math.PI * r;
-  const dArc = Math.min(arcLen, distance - curveStart);
+  const dArc = Math.min(arcLen, clampedDist - CURVE_START);
   const theta = dArc / r;
   const cx = laneX - r;
-  const cz = curveStart;
-  if (distance <= curveStart + arcLen) {
-    return { x: cx + Math.cos(theta) * r, z: cz + Math.sin(theta) * r, rotY: theta, isCurve: true };
+  const cz = CURVE_START;
+  if (clampedDist <= CURVE_START + arcLen) {
+    return {
+      x: cx + Math.cos(theta) * r,
+      z: cz + Math.sin(theta) * r,
+      rotY: theta,
+      isCurve: true
+    };
   }
-  const dBack = distance - (curveStart + arcLen);
-  return { x: cx - r, z: cz - dBack, rotY: Math.PI, isCurve: false };
+  const dBack = clampedDist - (CURVE_START + arcLen);
+  return {
+    x: cx - r,
+    z: cz - dBack,
+    rotY: Math.PI,
+    isCurve: false
+  };
 }
 
 function buildStartingBlockMesh() {
@@ -2096,29 +2331,38 @@ function startRace(meet, roundIndex = 0) {
   const roundLabel = rounds[Math.min(roundIndex, rounds.length - 1)];
 
   const dist = selectedEvent==='100'?100 : selectedEvent==='200'?200 : 400;
+  const activeEv = getActiveAdminEvent();
   const weathers = [
     { id:'sunny', label:'☀️ 晴れ', sky:0x38bdf8, fog:0xbae6fd, mod:1.0 },
     { id:'cloudy', label:'☁️ 曇り', sky:0x94a3b8, fog:0xcbd5e1, mod:0.99 },
     { id:'rainy', label:'🌧️ 雨', sky:0x334155, fog:0x475569, mod:0.95 }
   ];
-  const weather = weathers[Math.floor(Math.random()*weathers.length)];
+  const weather = (activeEv && activeEv.rainBoost) ? weathers[2] : weathers[Math.floor(Math.random()*weathers.length)];
   const wind = parseFloat(((Math.random()*4)-1.5).toFixed(1));
   const cond = getDailyCondition(save.gameDate);
   const roundBoost = 1 + roundIndex * 0.025;
   const metrics = computeRunnerSpeedMetrics(weather.mod, wind, cond.mult, roundBoost, false);
   const buildMetrics = getBodyBuildMetrics(save.appearance);
 
+  // 毎レース1〜9レーンからランダム抽選
+  const allLanes = [1,2,3,4,5,6,7,8,9];
+  for (let i = allLanes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allLanes[i], allLanes[j]] = [allLanes[j], allLanes[i]];
+  }
+  const playerLane = allLanes[0];
+
   document.getElementById('race-overlay').classList.add('active');
-  document.getElementById('race-event-name').textContent = `${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'} ${meet.name} [${roundLabel}]`;
+  document.getElementById('race-event-name').textContent = `${selectedEvent==='400r'?'4×100mR':selectedEvent+'m'} ${meet.name} [${roundLabel}] (${playerLane}レーン)`;
   document.getElementById('race-weather').textContent = weather.label;
   document.getElementById('race-wind').textContent = `${wind>=0?'+':''}${wind.toFixed(1)}m`;
   document.getElementById('race-cond').textContent = cond.label;
-  document.getElementById('race-leg-info').textContent = selectedEvent==='400r' ? '1走' : '個人';
+  document.getElementById('race-leg-info').textContent = selectedEvent==='400r' ? `1走(${playerLane}L)` : `${playerLane}レーン`;
   document.getElementById('race-time').textContent = '0.00';
   document.getElementById('race-speed').textContent = '0.0 m/s';
   document.getElementById('race-cadence').textContent = '0.0';
   document.getElementById('race-energy').textContent = `${Math.max(10, 100 - Math.round(save.fatigue))}/疲${Math.round(save.fatigue)}%`;
-  document.getElementById('race-msg').textContent = '🏟️ 競技場ロード中...';
+  document.getElementById('race-msg').textContent = `🏟️ ${playerLane}レーン配置中...`;
   document.getElementById('race-sub-guide').textContent = `未押下＝直立 / タップで脚腕動作 / 両側長押し＝トルソー`;
   document.getElementById('baton-btn').classList.remove('active');
 
@@ -2130,7 +2374,7 @@ function startRace(meet, roundIndex = 0) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(weather.sky);
-  scene.fog = new THREE.FogExp2(weather.fog, 0.0022);
+  scene.fog = new THREE.FogExp2(weather.fog, 0.0020);
   const cam = new THREE.PerspectiveCamera(56, w/h, 0.1, 450);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(w, h, false);
@@ -2147,32 +2391,35 @@ function startRace(meet, roundIndex = 0) {
   sun.shadow.mapSize.height = 1024;
   sun.shadow.camera.near = 2;
   sun.shadow.camera.far = 140;
-  const dCam = 45;
+  const dCam = 50;
   sun.shadow.camera.left = -dCam;
   sun.shadow.camera.right = dCam;
   sun.shadow.camera.top = dCam;
   sun.shadow.camera.bottom = -dCam;
   scene.add(sun);
 
+  const trackWidth = LANE_COUNT * LANE_WIDTH + 2.4;
   const track = new THREE.Mesh(
-    new THREE.BoxGeometry(16, 0.15, dist + 60),
+    new THREE.BoxGeometry(trackWidth, 0.15, dist + 90),
     new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0x9a3412:0xb91c1c, roughness:0.75 })
   );
-  track.position.set(-4, -0.075, (dist + 20) / 2);
+  track.position.set(-2, -0.075, (dist + 30) / 2);
   track.receiveShadow = true;
 
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(140, dist + 140),
+    new THREE.PlaneGeometry(180, dist + 180),
     new THREE.MeshStandardMaterial({ color: 0x15803d, roughness:0.9 })
   );
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(-10, -0.2, (dist + 20) / 2);
+  ground.position.set(-10, -0.2, (dist + 30) / 2);
   ground.receiveShadow = true;
   scene.add(track, ground);
 
-  for (let i = 0; i <= 5; i++) {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.17, dist + 60), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    line.position.set((i - 2.5) * 1.45, -0.065, (dist + 20) / 2);
+  // 9レーン境界線（10本の白線）
+  for (let i = 0; i <= LANE_COUNT; i++) {
+    const lx = (i - LANE_COUNT / 2) * LANE_WIDTH;
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.17, dist + 90), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    line.position.set(lx, -0.065, (dist + 30) / 2);
     scene.add(line);
   }
 
@@ -2183,15 +2430,15 @@ function startRace(meet, roundIndex = 0) {
 
   for (let zPos = -10; zPos <= dist + 20; zPos += 10) {
     const t1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.8, 9.6), standTierMat);
-    t1.position.set(11.5, 0.85, zPos);
+    t1.position.set(13.5, 0.85, zPos);
     t1.castShadow = true; t1.receiveShadow = true;
 
     const t2 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 3.6, 9.6), standUpperMat);
-    t2.position.set(14.5, 1.75, zPos);
+    t2.position.set(16.5, 1.75, zPos);
     t2.castShadow = true; t2.receiveShadow = true;
 
     const roof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.35, 10.2), roofMat);
-    roof.position.set(13.0, 4.3, zPos);
+    roof.position.set(15.0, 4.3, zPos);
     roof.castShadow = true;
 
     scene.add(t1, t2, roof);
@@ -2202,18 +2449,17 @@ function startRace(meet, roundIndex = 0) {
       const headMat = new THREE.MeshStandardMaterial({ color: 0xf5cba7, roughness:0.6 });
 
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.38), clothMat);
-      torso.position.set(14.5, 3.82, zPos + k);
+      torso.position.set(16.5, 3.82, zPos + k);
       torso.castShadow = true;
 
       const sHead = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 12), headMat);
-      sHead.position.set(14.5, 4.25, zPos + k);
+      sHead.position.set(16.5, 4.25, zPos + k);
       sHead.castShadow = true;
 
       scene.add(torso, sHead);
     }
   }
 
-  const playerLane = 3;
   const playerBlock = buildStartingBlockMesh();
   playerBlock.position.set(trackCoord(0, playerLane).x, 0, 0);
   scene.add(playerBlock);
@@ -2223,27 +2469,33 @@ function startRace(meet, roundIndex = 0) {
   playerMesh.group.position.set(trackCoord(0, playerLane).x, playerMesh.group.position.y, 0);
   scene.add(playerMesh.group);
 
-  const stageScale = 0.90 + save.stageIdx * 0.05;
-  const rivalConfigs = [
-    { lane: 4, name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
-    { lane: 2, name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
-    { lane: 1, name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' },
-    { lane: 5, name:'イトウ ソウマ', team:'西日本AC', mult:0.92, color:0x8b5cf6, bib:'519' }
+  const stageScale = 0.86 + save.stageIdx * 0.05;
+  const otherLanes = allLanes.slice(1);
+  const rivalProfiles = [
+    { name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
+    { name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
+    { name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' },
+    { name:'イトウ ソウマ', team:'西日本AC', mult:0.92, color:0x8b5cf6, bib:'519' },
+    { name:'ヤマモト カイト', team:'東都RC', mult:1.01, color:0x0ea5e9, bib:'611' },
+    { name:'コバヤシ ミオ', team:'関西スプリント', mult:0.93, color:0xe11d48, bib:'705' },
+    { name:'ナカムラ リク', team:'北陸AC', mult:0.89, color:0x0d9488, bib:'812' },
+    { name:'カトウ ハルキ', team:'東海陸上クラブ', mult:0.98, color:0xd97706, bib:'903' }
   ];
-  const rivalBase = (7.2 + save.stageIdx * 0.55) * meet.rivalDiff * stageScale * weather.mod;
+  const rivalBase = (6.9 + save.stageIdx * 0.55) * meet.rivalDiff * stageScale * weather.mod;
 
-  const rivals = rivalConfigs.map((rc, i) => {
-    const isDns = Math.random() < 0.14;
+  const rivals = rivalProfiles.map((rp, i) => {
+    const lane = otherLanes[i % otherLanes.length];
+    const isDns = Math.random() < 0.12;
     if (!isDns) {
       const rBlock = buildStartingBlockMesh();
-      rBlock.position.set(trackCoord(0, rc.lane).x, 0, 0);
+      rBlock.position.set(trackCoord(0, lane).x, 0, 0);
       scene.add(rBlock);
     }
     const rm = buildRealisticRunner(
-      { skin:(i+1)%6, hairColor:i%7, hairStyle:'short', body:'normal', heightCm:168, weightKg:58 },
+      { skin:(i+1)%6, hairColor:i%7, hairStyle:'short', body:'normal', heightCm:165, weightKg:56 },
       { spike:'starter', head:'none', top:'t_white', bottom:'s_navy' },
-      rc.color,
-      rc.bib,
+      rp.color,
+      rp.bib,
       true
     );
     if (isDns) {
@@ -2252,14 +2504,15 @@ function startRace(meet, roundIndex = 0) {
     } else {
       applyStartBlockPose(rm, 'oym');
     }
-    rm.group.position.set(trackCoord(0, rc.lane).x, rm.group.position.y, 0);
+    rm.group.position.set(trackCoord(0, lane).x, rm.group.position.y, 0);
     scene.add(rm.group);
     return {
-      ...rc,
+      ...rp,
+      lane,
       mesh: rm,
       dns: isDns,
       distRun: 0,
-      v: rivalBase * rc.mult,
+      v: rivalBase * rp.mult,
       finishTime: null
     };
   });
@@ -2313,7 +2566,7 @@ function handleZoneDown(side, ev) {
     raceCtx.bonusSpeed = Math.min(raceCtx.bonusSpeed + rhythmMult * raceCtx.accelGain * 0.95, 5.0);
     raceCtx.animPhase += 0.55;
     document.getElementById('race-sub-guide').textContent = diffFromIdeal <= 70
-      ? '⚡ 身長・体重に合った完璧な交互リズム！'
+      ? '⚡ 現在の体格に合った完璧な交互リズム！'
       : '左右交互ステップOK（長押しで前傾キープ）';
   } else {
     raceCtx.bonusSpeed = Math.max(0.25, raceCtx.bonusSpeed * 0.88 + 0.2);
@@ -2330,9 +2583,11 @@ function handleZoneUp(side) {
 
 function handleBatonPass() {
   if (!raceCtx || raceCtx.ev !== '400r' || raceCtx.startPhase !== 'go') return;
-  raceCtx.bonusSpeed += 1.5;
+  const activeEv = getActiveAdminEvent();
+  const batonBonus = (activeEv && activeEv.batonBoost) ? 2.4 : 1.5;
+  raceCtx.bonusSpeed += batonBonus;
   raceCtx.currentLeg = Math.min(4, raceCtx.currentLeg + 1);
-  document.getElementById('race-leg-info').textContent = `${raceCtx.currentLeg}走`;
+  document.getElementById('race-leg-info').textContent = `${raceCtx.currentLeg}走(${raceCtx.playerLane}L)`;
   document.getElementById('baton-btn').classList.remove('active');
   document.getElementById('race-msg').textContent = '🤝 ナイスバトンパス！';
   setTimeout(()=>{ if(raceCtx) document.getElementById('race-msg').textContent=''; }, 450);
@@ -2423,7 +2678,7 @@ function raceLoop(now) {
     raceCtx.currentSpeed = spd;
     raceCtx.speedLog.push({ t: raceCtx.raceTime, v: spd });
     raceCtx.bonusSpeed *= 0.958;
-    raceCtx.playerDist = Math.min(raceCtx.dist, raceCtx.playerDist + spd * dt);
+    raceCtx.playerDist = Math.max(0, Math.min(raceCtx.dist, raceCtx.playerDist + spd * dt));
 
     document.getElementById('race-speed').textContent = `${spd.toFixed(1)} m/s`;
     document.getElementById('race-cadence').textContent = anyInputActive ? (getPitchValue() * (spd / 8)).toFixed(1) : '0.0';
@@ -2435,6 +2690,7 @@ function raceLoop(now) {
       applyUprightIdlePose(raceCtx.playerMesh);
     }
 
+    // 自分のレーン中心線に厳密拘束
     const nextCoord = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
     raceCtx.playerMesh.group.position.set(nextCoord.x, raceCtx.playerMesh.group.position.y, nextCoord.z);
     raceCtx.playerMesh.group.rotation.y = nextCoord.rotY;
@@ -2442,7 +2698,7 @@ function raceLoop(now) {
     raceCtx.rivals.forEach((r, idx) => {
       if (r.dns) return;
       if (r.finishTime === null) {
-        r.distRun = Math.min(raceCtx.dist, r.distRun + r.v * dt);
+        r.distRun = Math.max(0, Math.min(raceCtx.dist, r.distRun + r.v * dt));
         if (r.distRun >= raceCtx.dist) r.finishTime = raceCtx.raceTime;
       }
       const rc = trackCoord(r.distRun, r.lane);
@@ -2644,16 +2900,22 @@ function claimMission(id) {
 }
 
 function renderGifts() {
+  syncRevokedGiftsFromAdmin();
   const adm = getAdminState();
+  const list = (adm.gifts || []).filter(g =>
+    (!g.targetCode || g.targetCode.trim().toUpperCase() === save.myCode.toUpperCase()) &&
+    !(save.revokedGiftIds || []).includes(g.id)
+  );
   const box = document.getElementById('gift-list');
-  if (!adm.gifts.length) return box.innerHTML = `<div class="card" style="color:#475569;">プレゼントはありません。</div>`;
-  box.innerHTML = adm.gifts.map(g => {
+  if (!list.length) return box.innerHTML = `<div class="card" style="color:#475569;">受け取れるプレゼントはありません。</div>`;
+  box.innerHTML = list.map(g => {
     const claimed = save.claimedGifts.includes(g.id);
     const spObj = g.spikeId ? SPIKES.find(x => x.id === g.spikeId) : null;
     const hdObj = g.headId ? OUTFITS.head.find(x => x.id === g.headId) : null;
     const tpObj = g.topId ? OUTFITS.top.find(x => x.id === g.topId) : null;
     const btObj = g.bottomId ? OUTFITS.bottom.find(x => x.id === g.bottomId) : null;
     const parts = [];
+    if (g.targetCode) parts.push(`宛先:${g.targetCode}`);
     if (g.money) parts.push(`¥${Number(g.money).toLocaleString()}`);
     if (spObj) parts.push(`スパイク:${spObj.name}`);
     if (hdObj && hdObj.id !== 'none') parts.push(`頭:${hdObj.name}`);
@@ -2667,8 +2929,11 @@ function renderGifts() {
   }).join('');
 }
 function claimGift(id) {
-  const adm = getAdminState(), g = adm.gifts.find(x=>x.id===id);
+  syncRevokedGiftsFromAdmin();
+  if ((save.revokedGiftIds || []).includes(id)) return showMsg('配布終了', 'この配布は取り消されました。');
+  const adm = getAdminState(), g = (adm.gifts || []).find(x=>x.id===id);
   if (!g || save.claimedGifts.includes(id)) return;
+  if (g.targetCode && g.targetCode.trim().toUpperCase() !== save.myCode.toUpperCase()) return;
   save.claimedGifts.push(id);
   if (g.money) save.money += Number(g.money);
   if (g.spikeId && !save.ownedSpikes.includes(g.spikeId)) save.ownedSpikes.push(g.spikeId);
@@ -2699,18 +2964,17 @@ function renderInventory() {
       </div>`;
     }).join('')}</div>`;
   } else if (invTab === 'body') {
-    const hVal = save.appearance.heightCm || 145;
-    const wVal = save.appearance.weightKg || 38;
+    const hVal = Number(save.appearance.heightCm || 117).toFixed(1);
+    const maxHVal = Number(save.appearance.maxHeightCm || 175).toFixed(1);
+    const wVal = Number(save.appearance.weightKg || 21).toFixed(1);
+    const gymW = Number(save.appearance.gymWeightBonus || 0).toFixed(2);
     const build = getBodyBuildMetrics(save.appearance);
     box.innerHTML = `
-      <div style="font-size:12px;font-weight:900;color:#0284c7;">身長: <span id="lbl-height">${hVal}</span> cm（MAX 200cm）</div>
-      <input type="range" min="100" max="200" value="${hVal}" style="width:100%;margin:4px 0 10px;"
-        oninput="save.appearance.heightCm=Number(this.value); document.getElementById('lbl-height').textContent=this.value; persist(); updateHeader();">
-
-      <div style="font-size:12px;font-weight:900;color:#ea580c;">体重: <span id="lbl-weight">${wVal}</span> kg（MAX 120kg）</div>
-      <input type="range" min="20" max="120" value="${wVal}" style="width:100%;margin:4px 0 6px;"
-        oninput="save.appearance.weightKg=Number(this.value); document.getElementById('lbl-weight').textContent=this.value; persist(); updateHeader();">
-      <div style="font-size:11px;color:#475569;margin-bottom:10px;">最適タップ間隔目安: <b>${build.idealIntervalMs}ms</b>（体格に合わせて走りのリズムが変化）</div>
+      <div style="background:#f0f9ff;border:2px solid #0284c7;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;line-height:1.6;">
+        <div>📏 現在の身長: <b>${hVal} cm</b>（成長上限目安: <b>${maxHVal} cm</b>）</div>
+        <div>⚖️ 現在の体重: <b>${wVal} kg</b>（筋トレ増量分: <b>+${gymW} kg</b>）</div>
+        <div>⚡ 最適タップ間隔目安: <b>${build.idealIntervalMs} ms</b>（時間経過での成長と筋トレで走りが変化）</div>
+      </div>
 
       <div style="font-size:12px;font-weight:700;">肌の色</div>
       <div class="swatch-row">${SKIN_COLORS.map((c,i)=>`<div class="swatch ${save.appearance.skin===i?'active':''}" style="background:${c}" onclick="save.appearance.skin=${i};persist();updateHeader();renderInventory();"></div>`).join('')}</div>
@@ -2786,7 +3050,6 @@ function renderFriends() {
   }
 }
 
-// フレンドコード入力欄に秘密の暗証番号を入力すると管理画面へ遷移（ゲーム内には一切記載しない）
 function openManualCodeModal() {
   document.getElementById('modal-title').textContent = 'フレンドコード追加';
   document.getElementById('modal-body').innerHTML = `<input id="fc-in" class="text-input" placeholder="コードを入力">`;
@@ -2802,6 +3065,7 @@ function submitCodeOrPin() {
   const adm = getAdminState();
   const secretPin = adm.secretPin || 'RK-ADMIN-2026';
   if (v === secretPin) {
+    try { sessionStorage.setItem('riku_admin_bypass', '1'); } catch {}
     closeModal();
     window.location.href = 'admin.html';
     return;
@@ -2830,7 +3094,7 @@ function showMsg(t, b) {
 function closeModal() { document.getElementById('modal').classList.remove('active'); }
 function openRetireModal() {
   document.getElementById('modal-title').textContent = '引退（データリセット）確認';
-  document.getElementById('modal-body').innerHTML = '現役を引退し、すべてのセーブデータを消去して最初から始めますか？';
+  document.getElementById('modal-body').innerHTML = '現役を引退し、小1スタートの初期状態から新しく始めますか？';
   document.getElementById('modal-actions').innerHTML = `<button class="btn outline" onclick="closeModal()">やめる</button><button class="btn danger" onclick="localStorage.removeItem(SAVE_KEY); save=defaultData(); persist(); closeModal(); switchScreen('home');">引退してリセット</button>`;
   document.getElementById('modal').classList.add('active');
 }
