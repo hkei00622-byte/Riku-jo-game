@@ -877,191 +877,118 @@ function makeBibTexture(bibText) {
   return new THREE.CanvasTexture(c);
 }
 
-// 曲線（LatheGeometry・CapsuleGeometry・SphereGeometry・TubeGeometry）を使った滑らかな3Dランナー生成
 function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText = '101', enableShadow = false) {
   const group = new THREE.Group();
   const build = getBodyBuildMetrics(appData);
   const sx = build.widthScale;
   const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_COLORS[appData.skin], roughness:0.45 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.42 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[appData.hairColor], roughness:0.45 });
   const topItem = OUTFITS.top.find(i => i.id === eqData.top) || OUTFITS.top[0];
   const botItem = OUTFITS.bottom.find(i => i.id === eqData.bottom) || OUTFITS.bottom[0];
   const headItem = OUTFITS.head.find(i => i.id === eqData.head) || OUTFITS.head[0];
   const spikeItem = SPIKES.find(s => s.id === eqData.spike) || SPIKES[0];
 
-  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.36 });
-  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.30 });
+  const topMat = new THREE.MeshStandardMaterial({ color: shirtOverrideHex || topItem.color, roughness:0.38 });
+  const topStripeMat = new THREE.MeshStandardMaterial({ color: topItem.stripe || 0xffffff, roughness:0.3 });
   const botMat = new THREE.MeshStandardMaterial({ color: botItem.color, roughness:0.42 });
-  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.30 });
+  const botStripeMat = new THREE.MeshStandardMaterial({ color: botItem.stripe || 0xffffff, roughness:0.3 });
   const shoeMat = new THREE.MeshStandardMaterial({ color: spikeItem.color, roughness:0.25 });
   const soleMat = new THREE.MeshStandardMaterial({ color: spikeItem.sole==='厚底' ? 0xfacc15 : 0xf8fafc });
 
-  // 滑らかな曲線シルエットを作るLatheGeometry（骨盤・腰・体幹）
-  const pelvisPts = [
-    new THREE.Vector2(0.01, 0.82),
-    new THREE.Vector2(0.18 * sx, 0.85),
-    new THREE.Vector2(0.225 * sx, 0.96),
-    new THREE.Vector2(0.19 * sx, 1.08),
-    new THREE.Vector2(0.01, 1.10)
-  ];
-  const pelvisGeo = new THREE.LatheGeometry(pelvisPts, 22);
-  pelvisGeo.scale(1.12, 1, 0.74);
-  const pelvis = new THREE.Mesh(pelvisGeo, botMat);
+  const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.36 * sx, 0.24, 0.24 * sx), botMat);
+  pelvis.position.set(0, 0.96, 0);
 
-  const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.195 * sx, 0.022, 12, 24), botStripeMat);
-  waistRing.rotation.x = Math.PI / 2;
-  waistRing.scale.set(1.1, 0.74, 1);
-  waistRing.position.y = 1.07;
-
-  // 体幹（chestグループ）
   const chest = new THREE.Group();
   chest.position.set(0, 1.08, 0);
-
-  const torsoPts = [
-    new THREE.Vector2(0.01, 0.0),
-    new THREE.Vector2(0.185 * sx, 0.04),
-    new THREE.Vector2(0.25 * sx, 0.28),
-    new THREE.Vector2(0.27 * sx, 0.48),
-    new THREE.Vector2(0.16 * sx, 0.57),
-    new THREE.Vector2(0.01, 0.59)
-  ];
-  const torsoGeo = new THREE.LatheGeometry(torsoPts, 24);
-  torsoGeo.scale(1.15, 1, 0.70);
-  const torso = new THREE.Mesh(torsoGeo, topMat);
-
-  const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.258 * sx, 0.02, 12, 24), topStripeMat);
-  chestBand.rotation.x = Math.PI / 2;
-  chestBand.scale.set(1.13, 0.70, 1);
-  chestBand.position.y = 0.36;
-
-  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.125 * sx, 0.02, 12, 20), topStripeMat);
-  collarRing.rotation.x = Math.PI / 2;
-  collarRing.position.set(0, 0.56, 0.01);
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42 * sx, 0.56, 0.26 * sx), topMat);
+  torso.position.set(0, 0.28, 0);
+  const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.43 * sx, 0.045, 0.27 * sx), topStripeMat);
+  chestBand.position.set(0, 0.36, 0);
 
   const bibMat = new THREE.MeshBasicMaterial({ map: makeBibTexture(bibText) });
-  const bibBack = new THREE.Mesh(new THREE.BoxGeometry(0.30 * sx, 0.16, 0.018), bibMat);
-  bibBack.position.set(0, 0.25, -0.18 * sx);
-  const bibFront = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sx, 0.14, 0.018), bibMat);
-  bibFront.position.set(0, 0.25, 0.18 * sx);
+  const bibBack = new THREE.Mesh(new THREE.PlaneGeometry(0.28 * sx, 0.14), bibMat);
+  bibBack.position.set(0, 0.28, -0.136 * sx);
+  bibBack.rotation.y = Math.PI;
+  const bibFront = new THREE.Mesh(new THREE.PlaneGeometry(0.24 * sx, 0.12), bibMat);
+  bibFront.position.set(0, 0.28, 0.136 * sx);
 
-  // 首と頭部（丸みのある球体）
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072 * sx, 0.088 * sx, 0.12, 16), skinMat);
-  neck.position.set(0, 0.62, 0.01);
-
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 24), skinMat);
-  head.scale.set(0.94, 1.04, 1.0);
-  head.position.set(0, 0.85, 0.02);
-
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), skinMat);
-  nose.scale.set(0.8, 0.85, 1.35);
-  nose.position.set(0, 0.84, 0.245);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * sx, 0.09 * sx, 0.12, 12), skinMat);
+  neck.position.set(0, 0.61, 0.01);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), skinMat);
+  head.position.set(0, 0.84, 0.02);
 
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 10), eyeMat); eyeL.position.set(-0.075, 0.87, 0.225);
-  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.023, 10, 10), eyeMat); eyeR.position.set(0.075, 0.87, 0.225);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat); eyeL.position.set(-0.075, 0.86, 0.22);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat); eyeR.position.set(0.075, 0.86, 0.22);
 
-  chest.add(torso, chestBand, collarRing, bibBack, bibFront, neck, head, nose, eyeL, eyeR);
+  chest.add(torso, chestBand, bibBack, bibFront, neck, head, eyeL, eyeR);
 
   if (appData.hairStyle !== 'buzz') {
     const hair = new THREE.Mesh(
       appData.hairStyle==='afro'
-        ? new THREE.SphereGeometry(0.33, 22, 22)
-        : new THREE.SphereGeometry(0.24, 22, 22, 0, Math.PI*2, 0, Math.PI*0.64),
+        ? new THREE.SphereGeometry(0.32, 16, 16)
+        : new THREE.SphereGeometry(0.235, 16, 16, 0, Math.PI*2, 0, Math.PI*0.62),
       hairMat
     );
-    hair.position.set(0, appData.hairStyle==='afro' ? 0.92 : 0.88, 0.0);
+    hair.position.set(0, appData.hairStyle==='afro' ? 0.92 : 0.87, 0.0);
     chest.add(hair);
     if (appData.hairStyle === 'ponytail') {
-      const tailCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.82, -0.21),
-        new THREE.Vector3(0, 0.72, -0.34),
-        new THREE.Vector3(0, 0.56, -0.39)
-      ]);
-      const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 12, 0.065, 10, false), hairMat);
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.26, 0.11), hairMat);
+      tail.position.set(0, 0.72, -0.25); tail.rotation.x = 0.35;
       chest.add(tail);
     }
   }
   if (headItem.color) {
-    const bandGeo = new THREE.TorusGeometry(0.232, 0.042, 12, 24);
-    bandGeo.rotateX(Math.PI / 2);
-    const acc = new THREE.Mesh(bandGeo, new THREE.MeshStandardMaterial({ color: headItem.color, roughness:0.35 }));
-    acc.position.set(0, headItem.id==='crown' ? 1.06 : 0.93, 0.02);
+    const acc = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.08, 0.47), new THREE.MeshStandardMaterial({ color: headItem.color }));
+    acc.position.set(0, headItem.id==='crown' ? 1.07 : 0.93, 0.02);
     chest.add(acc);
   }
 
-  // 滑らかな曲線腕（肩・肘球関節＋カプセル上腕・前腕）
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.29 * sx, 0.48, 0);
-
-    const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.072 * sx, 14, 14), topMat);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056 * sx, 0.20, 8, 14), topMat);
-    upper.position.y = -0.15;
-
+    shoulder.position.set(side * 0.27 * sx, 0.48, 0);
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(0.11 * sx, 0.28, 0.11 * sx), topMat);
+    upper.position.y = -0.14;
     const elbow = new THREE.Group();
-    elbow.position.y = -0.30;
-
-    const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(0.052 * sx, 12, 12), skinMat);
-    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.046 * sx, 0.19, 8, 14), skinMat);
-    fore.position.y = -0.14;
-
-    const fist = new THREE.Mesh(new THREE.SphereGeometry(0.052 * sx, 12, 12), skinMat);
-    fist.position.y = -0.27;
-
-    elbow.add(elbowCap, fore, fist);
-    shoulder.add(shoulderCap, upper, elbow);
-    chest.add(shoulder);
+    elbow.position.y = -0.28;
+    const fore = new THREE.Mesh(new THREE.BoxGeometry(0.095 * sx, 0.27, 0.095 * sx), skinMat);
+    fore.position.y = -0.135;
+    elbow.add(fore); shoulder.add(upper, elbow); chest.add(shoulder);
     return { shoulder, elbow };
   }
   const leftArm = makeArm(-1), rightArm = makeArm(1);
+  group.add(pelvis, chest);
 
-  group.add(pelvis, waistRing, chest);
-
-  // 滑らかな曲線脚（股関節・太もも・膝関節・ふくらはぎ・流線型スパイク）
   const isTights = botItem.id.includes('tights') || botItem.id.includes('half');
-  const shoeH = spikeItem.sole==='厚底' ? 0.135 : 0.085;
-  const pinMat = new THREE.MeshStandardMaterial({ color: spikeItem.pinColor, metalness:0.65, roughness:0.25 });
+  const shoeH = spikeItem.sole==='厚底' ? 0.14 : 0.085;
+  const pinMat = new THREE.MeshStandardMaterial({ color: spikeItem.pinColor, metalness:0.6, roughness:0.3 });
 
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(side * 0.13 * sx, 0.87, 0);
-
-    const hipCap = new THREE.Mesh(new THREE.SphereGeometry(0.095 * sx, 14, 14), botMat);
-    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.088 * sx, 0.25, 10, 16), botMat);
-    thigh.position.y = -0.20;
-
-    const thighStripe = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.22, 6, 10), botStripeMat);
-    thighStripe.position.set(side * 0.082 * sx, -0.20, 0);
-
+    hip.position.set(side * 0.12 * sx, 0.88, 0);
+    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.155 * sx, 0.42, 0.165 * sx), botMat);
+    thigh.position.y = -0.21;
+    const thighStripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.36, 0.022), botStripeMat);
+    thighStripe.position.set(side * 0.075 * sx, -0.21, 0.075 * sx);
     const knee = new THREE.Group();
-    knee.position.y = -0.41;
-
-    const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.074 * sx, 14, 14), isTights ? botMat : skinMat);
-    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.064 * sx, 0.25, 10, 16), isTights ? botMat : skinMat);
-    shin.position.y = -0.195;
+    knee.position.y = -0.42;
+    const shin = new THREE.Mesh(new THREE.BoxGeometry(0.125 * sx, 0.41, 0.135 * sx), isTights ? botMat : skinMat);
+    shin.position.y = -0.205;
 
     const shoeGroup = new THREE.Group();
-    shoeGroup.position.set(0, -0.39, 0.05);
-
-    const shoeShell = new THREE.Mesh(new THREE.CapsuleGeometry(0.072 * sx, 0.18, 8, 16), shoeMat);
-    shoeShell.rotation.x = Math.PI / 2;
-    shoeShell.scale.set(1.05, 1.0, shoeH / 0.11);
-
-    const shoeAccent = new THREE.Mesh(new THREE.TorusGeometry(0.074 * sx, 0.014, 8, 18), new THREE.MeshStandardMaterial({ color: spikeItem.accent }));
-    shoeAccent.rotation.y = Math.PI / 2;
-
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.155 * sx, 0.036, 0.33), soleMat);
+    shoeGroup.position.set(0, -0.41, 0.05);
+    const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.145 * sx, shoeH, 0.30), shoeMat);
+    const shoeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.152 * sx, 0.025, 0.24), new THREE.MeshStandardMaterial({ color: spikeItem.accent }));
+    shoeAccent.position.set(0, shoeH * 0.15, 0.02);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.155 * sx, 0.035, 0.32), soleMat);
     sole.position.set(0, -shoeH * 0.55, 0);
+    const pin1 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 6), pinMat);
+    pin1.rotation.x = Math.PI; pin1.position.set(-0.04, -shoeH * 0.55 - 0.02, 0.11);
+    const pin2 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 6), pinMat);
+    pin2.rotation.x = Math.PI; pin2.position.set(0.04, -shoeH * 0.55 - 0.02, 0.11);
 
-    const pin1 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 8), pinMat);
-    pin1.rotation.x = Math.PI; pin1.position.set(-0.04, -shoeH * 0.55 - 0.025, 0.12);
-    const pin2 = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.04, 8), pinMat);
-    pin2.rotation.x = Math.PI; pin2.position.set(0.04, -shoeH * 0.55 - 0.025, 0.12);
-
-    shoeGroup.add(shoeShell, shoeAccent, sole, pin1, pin2);
-    knee.add(kneeCap, shin, shoeGroup);
-    hip.add(hipCap, thigh, thighStripe, knee);
-    group.add(hip);
+    shoeGroup.add(shoeUpper, shoeAccent, sole, pin1, pin2);
+    knee.add(shin, shoeGroup); hip.add(thigh, thighStripe, knee); group.add(hip);
     return { hip, knee };
   }
   const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
@@ -1081,79 +1008,70 @@ function buildRealisticRunner(appData, eqData, shirtOverrideHex = null, bibText 
 
 function applyStartBlockPose(r, mode) {
   if (mode === 'oym') {
-    r.group.position.y = 0.06;
-    r.chest.rotation.x = 0.42;
-    r.leftLeg.hip.rotation.x = -0.82;
-    r.leftLeg.knee.rotation.x = 1.48;
+    r.group.position.y = 0.05;
+    r.chest.rotation.x = 0.45;
+    r.leftLeg.hip.rotation.x = -0.85;
+    r.leftLeg.knee.rotation.x = 1.50;
     r.rightLeg.hip.rotation.x = -0.45;
-    r.rightLeg.knee.rotation.x = 1.18;
-    r.leftArm.shoulder.rotation.x = -0.52;
-    r.leftArm.elbow.rotation.x = -0.22;
-    r.rightArm.shoulder.rotation.x = -0.52;
-    r.rightArm.elbow.rotation.x = -0.22;
+    r.rightLeg.knee.rotation.x = 1.20;
+    r.leftArm.shoulder.rotation.x = -0.55;
+    r.leftArm.elbow.rotation.x = -0.25;
+    r.rightArm.shoulder.rotation.x = -0.55;
+    r.rightArm.elbow.rotation.x = -0.25;
   } else {
-    r.group.position.y = 0.16;
-    r.chest.rotation.x = 0.68;
-    r.leftLeg.hip.rotation.x = -0.96;
-    r.leftLeg.knee.rotation.x = 1.24;
-    r.rightLeg.hip.rotation.x = -0.52;
+    r.group.position.y = 0.15;
+    r.chest.rotation.x = 0.72;
+    r.leftLeg.hip.rotation.x = -1.00;
+    r.leftLeg.knee.rotation.x = 1.25;
+    r.rightLeg.hip.rotation.x = -0.55;
     r.rightLeg.knee.rotation.x = 0.78;
-    r.leftArm.shoulder.rotation.x = -0.62;
-    r.leftArm.elbow.rotation.x = -0.18;
-    r.rightArm.shoulder.rotation.x = -0.62;
-    r.rightArm.elbow.rotation.x = -0.18;
+    r.leftArm.shoulder.rotation.x = -0.65;
+    r.leftArm.elbow.rotation.x = -0.20;
+    r.rightArm.shoulder.rotation.x = -0.65;
+    r.rightArm.elbow.rotation.x = -0.20;
   }
 }
 
 function applyUprightIdlePose(r) {
-  r.chest.rotation.x += (0 - r.chest.rotation.x) * 0.25;
-  r.leftLeg.hip.rotation.x += (0 - r.leftLeg.hip.rotation.x) * 0.25;
-  r.leftLeg.knee.rotation.x += (0 - r.leftLeg.knee.rotation.x) * 0.25;
-  r.rightLeg.hip.rotation.x += (0 - r.rightLeg.hip.rotation.x) * 0.25;
-  r.rightLeg.knee.rotation.x += (0 - r.rightLeg.knee.rotation.x) * 0.25;
-  r.leftArm.shoulder.rotation.x += (0 - r.leftArm.shoulder.rotation.x) * 0.25;
-  r.leftArm.elbow.rotation.x += (0 - r.leftArm.elbow.rotation.x) * 0.25;
-  r.rightArm.shoulder.rotation.x += (0 - r.rightArm.shoulder.rotation.x) * 0.25;
-  r.rightArm.elbow.rotation.x += (0 - r.rightArm.elbow.rotation.x) * 0.25;
-  r.group.position.y += (0 - r.group.position.y) * 0.25;
+  r.chest.rotation.x = 0;
+  r.leftLeg.hip.rotation.x = 0;
+  r.leftLeg.knee.rotation.x = 0;
+  r.rightLeg.hip.rotation.x = 0;
+  r.rightLeg.knee.rotation.x = 0;
+  r.leftArm.shoulder.rotation.x = 0;
+  r.leftArm.elbow.rotation.x = 0;
+  r.rightArm.shoulder.rotation.x = 0;
+  r.rightArm.elbow.rotation.x = 0;
+  r.group.position.y = 0;
 }
 
 function animateRunnerPose(r, phase, speedRatio = 1, leanForward = 0.2, holdSide = null, isTorso = false) {
   const s = Math.sin(phase), c = Math.cos(phase);
-  const amp = Math.min(1.18, 0.68 + speedRatio * 0.48);
+  const amp = Math.min(1.15, 0.65 + speedRatio * 0.45);
+  r.leftLeg.hip.rotation.x = s * amp;
+  r.leftLeg.knee.rotation.x = Math.max(0, -c * 1.25);
+  r.rightLeg.hip.rotation.x = -s * amp;
+  r.rightLeg.knee.rotation.x = Math.max(0, c * 1.25);
 
-  let tHipL, tKneeL, tHipR, tKneeR, tShL, tElL, tShR, tElR;
   if (holdSide === 'R') {
-    tHipR = -0.88; tKneeR = 1.08; tHipL = 0.60; tKneeL = 0.42;
-    tShL = -0.92; tElL = -0.98; tShR = 0.60; tElR = -0.86;
+    r.leftArm.shoulder.rotation.x = -0.92;
+    r.leftArm.elbow.rotation.x = -0.98;
+    r.rightArm.shoulder.rotation.x = 0.58;
+    r.rightArm.elbow.rotation.x = -0.86;
   } else if (holdSide === 'L') {
-    tHipL = -0.88; tKneeL = 1.08; tHipR = 0.60; tKneeR = 0.42;
-    tShR = -0.92; tElR = -0.98; tShL = 0.60; tElL = -0.86;
+    r.rightArm.shoulder.rotation.x = -0.92;
+    r.rightArm.elbow.rotation.x = -0.98;
+    r.leftArm.shoulder.rotation.x = 0.58;
+    r.leftArm.elbow.rotation.x = -0.86;
   } else {
-    tHipL = s * amp;
-    tKneeL = Math.max(0, -c * 1.28);
-    tHipR = -s * amp;
-    tKneeR = Math.max(0, c * 1.28);
-
-    tShL = -s * amp * 0.96;
-    tElL = -0.96;
-    tShR = s * amp * 0.96;
-    tElR = -0.96;
+    r.leftArm.shoulder.rotation.x = -s * amp * 0.95;
+    r.leftArm.elbow.rotation.x = -0.95;
+    r.rightArm.shoulder.rotation.x = s * amp * 0.95;
+    r.rightArm.elbow.rotation.x = -0.95;
   }
 
-  const k = 0.36;
-  r.leftLeg.hip.rotation.x += (tHipL - r.leftLeg.hip.rotation.x) * k;
-  r.leftLeg.knee.rotation.x += (tKneeL - r.leftLeg.knee.rotation.x) * k;
-  r.rightLeg.hip.rotation.x += (tHipR - r.rightLeg.hip.rotation.x) * k;
-  r.rightLeg.knee.rotation.x += (tKneeR - r.rightLeg.knee.rotation.x) * k;
-  r.leftArm.shoulder.rotation.x += (tShL - r.leftArm.shoulder.rotation.x) * k;
-  r.leftArm.elbow.rotation.x += (tElL - r.leftArm.elbow.rotation.x) * k;
-  r.rightArm.shoulder.rotation.x += (tShR - r.rightArm.shoulder.rotation.x) * k;
-  r.rightArm.elbow.rotation.x += (tElR - r.rightArm.elbow.rotation.x) * k;
-
-  const targetLean = isTorso ? 0.58 : Math.min(0.68, 0.18 + leanForward);
-  r.chest.rotation.x += (targetLean - r.chest.rotation.x) * 0.25;
-  r.group.position.y += (Math.abs(c) * 0.05 - r.group.position.y) * 0.35;
+  r.chest.rotation.x = isTorso ? 0.58 : Math.min(0.68, 0.18 + leanForward);
+  r.group.position.y = Math.abs(c) * 0.05;
 }
 
 function spikeSVG(s) {
@@ -1738,70 +1656,24 @@ function updateAndDrawRain(dt) {
   ctx.stroke();
 }
 
-// ========== 走る画面（左回り400mトラック・スタブロ＆クラウチングスタート・9レーン厳守・滑らか3D） ==========
-const LANE_COUNT = 9;
-const LANE_WIDTH = 1.25;
-const STRAIGHT_LEN = 84;
-const BASE_CURVE_R = 26;
-
-function laneCenterOffset(laneNumber1to9) {
-  return (laneNumber1to9 - 5) * LANE_WIDTH;
-}
-
-function laneCurveRadius(laneNumber1to9) {
-  const off = laneCenterOffset(laneNumber1to9);
-  return Math.max(14, BASE_CURVE_R - off * 0.45);
-}
-
-// 左回り（反時計回り）400mトラック座標変換（レーン番号1〜9の横幅・カーブ半径を厳密維持）
-function trackCoord(distance, laneNumber1to9) {
-  const off = laneCenterOffset(laneNumber1to9);
-  const r = laneCurveRadius(laneNumber1to9);
+// ========== 走る画面（200m/400mカーブ・レーン厳守・観客席＆影・DNS・Q/q通過・クラウチングスタート・左右タップ＆長押し・身長体重リズム） ==========
+function trackCoord(distance, laneNumber) {
+  const laneX = (laneNumber - 3) * 1.45;
+  const curveStart = 50;
+  if (distance <= curveStart) {
+    return { x: laneX, z: distance, rotY: 0, isCurve: false };
+  }
+  const r = 18 + (laneNumber - 1) * 1.25;
   const arcLen = Math.PI * r;
-  const lapLen = STRAIGHT_LEN * 2 + arcLen * 2;
-  const d = ((distance % lapLen) + lapLen) % lapLen;
-
-  // 1) ホームストレート (+Z 方向へ進行)
-  if (d <= STRAIGHT_LEN) {
-    return { x: -off, z: d, rotY: 0, isCurve: false };
+  const dArc = Math.min(arcLen, distance - curveStart);
+  const theta = dArc / r;
+  const cx = laneX - r;
+  const cz = curveStart;
+  if (distance <= curveStart + arcLen) {
+    return { x: cx + Math.cos(theta) * r, z: cz + Math.sin(theta) * r, rotY: theta, isCurve: true };
   }
-
-  // 2) 北側左回り半円 (theta: 0 -> PI で -X側へ回り込む)
-  const s1 = d - STRAIGHT_LEN;
-  if (s1 <= arcLen) {
-    const theta = s1 / r;
-    const cx = -r - off;
-    const cz = STRAIGHT_LEN;
-    return {
-      x: cx + Math.cos(theta) * r,
-      z: cz + Math.sin(theta) * r,
-      rotY: theta,
-      isCurve: true
-    };
-  }
-
-  // 3) バックストレート (-Z 方向へ進行)
-  const s2 = s1 - arcLen;
-  if (s2 <= STRAIGHT_LEN) {
-    return {
-      x: -r * 2 - off,
-      z: STRAIGHT_LEN - s2,
-      rotY: Math.PI,
-      isCurve: false
-    };
-  }
-
-  // 4) 南側左回り半円 (theta: PI -> 2*PI で +X側へ戻りスタートラインへ接続)
-  const s3 = s2 - STRAIGHT_LEN;
-  const theta2 = Math.PI + Math.min(Math.PI, s3 / r);
-  const cx2 = -r - off;
-  const cz2 = 0;
-  return {
-    x: cx2 + Math.cos(theta2) * r,
-    z: cz2 + Math.sin(theta2) * r,
-    rotY: theta2,
-    isCurve: true
-  };
+  const dBack = distance - (curveStart + arcLen);
+  return { x: cx - r, z: cz - dBack, rotY: Math.PI, isCurve: false };
 }
 
 function buildStartingBlockMesh() {
@@ -1876,8 +1748,8 @@ function startRace(meet, roundIndex = 0) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(weather.sky);
-  scene.fog = new THREE.FogExp2(weather.fog, 0.0014);
-  const cam = new THREE.PerspectiveCamera(56, w/h, 0.1, 700);
+  scene.fog = new THREE.FogExp2(weather.fog, 0.0022);
+  const cam = new THREE.PerspectiveCamera(56, w/h, 0.1, 450);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(w, h, false);
   renderer.shadowMap.enabled = true;
@@ -1887,80 +1759,48 @@ function startRace(meet, roundIndex = 0) {
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xfffbeb, weather.id==='rainy'?1.05:1.6);
-  sun.position.set(24, 46, 26);
+  sun.position.set(22, 42, 24);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 1024;
   sun.shadow.mapSize.height = 1024;
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 150;
-  const dCam = 52;
+  sun.shadow.camera.far = 140;
+  const dCam = 45;
   sun.shadow.camera.left = -dCam;
   sun.shadow.camera.right = dCam;
   sun.shadow.camera.top = dCam;
   sun.shadow.camera.bottom = -dCam;
   scene.add(sun);
 
-  // 完全な400m左回りトラック（2直線＋両端半円・9レーン・芝生・観客席）
-  const fieldGround = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({ color: 0x166534, roughness:0.88 }));
-  fieldGround.rotation.x = -Math.PI / 2;
-  fieldGround.position.set(-BASE_CURVE_R, -0.22, STRAIGHT_LEN / 2);
-  fieldGround.receiveShadow = true;
-  scene.add(fieldGround);
+  const track = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 0.15, dist + 60),
+    new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0x9a3412:0xb91c1c, roughness:0.75 })
+  );
+  track.position.set(-4, -0.075, (dist + 20) / 2);
+  track.receiveShadow = true;
 
-  const trackMat = new THREE.MeshStandardMaterial({ color: weather.id==='rainy'?0x9a3412:0xb91c1c, roughness:0.74 });
-  const totalTrackW = LANE_COUNT * LANE_WIDTH + 1.4;
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(140, dist + 140),
+    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness:0.9 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(-10, -0.2, (dist + 20) / 2);
+  ground.receiveShadow = true;
+  scene.add(track, ground);
 
-  const straightA = new THREE.Mesh(new THREE.BoxGeometry(totalTrackW, 0.14, STRAIGHT_LEN), trackMat);
-  straightA.position.set(0, -0.07, STRAIGHT_LEN / 2);
-  straightA.receiveShadow = true;
-
-  const straightB = new THREE.Mesh(new THREE.BoxGeometry(totalTrackW, 0.14, STRAIGHT_LEN), trackMat);
-  straightB.position.set(-BASE_CURVE_R * 2, -0.07, STRAIGHT_LEN / 2);
-  straightB.receiveShadow = true;
-
-  scene.add(straightA, straightB);
-
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  for (let i = 0; i <= LANE_COUNT; i++) {
-    const lineOffset = (i - LANE_COUNT / 2) * LANE_WIDTH;
-    const lLineA = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, STRAIGHT_LEN), lineMat);
-    lLineA.position.set(-lineOffset, -0.06, STRAIGHT_LEN / 2);
-    const lLineB = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, STRAIGHT_LEN), lineMat);
-    lLineB.position.set(-BASE_CURVE_R * 2 - lineOffset, -0.06, STRAIGHT_LEN / 2);
-    scene.add(lLineA, lLineB);
+  for (let i = 0; i <= 5; i++) {
+    const line = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.17, dist + 60), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    line.position.set((i - 2.5) * 1.45, -0.065, (dist + 20) / 2);
+    scene.add(line);
   }
 
-  const segCount = 28;
-  for (let lane = 1; lane <= LANE_COUNT; lane++) {
-    const off = laneCenterOffset(lane);
-    const r = laneCurveRadius(lane);
-    for (let s = 0; s < segCount; s++) {
-      const a0 = (s / segCount) * Math.PI;
-      const a1 = ((s + 1) / segCount) * Math.PI;
-      const midA = (a0 + a1) / 2;
-      const segLen = (a1 - a0) * r + 0.16;
-
-      const nSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
-      nSeg.position.set(-r - off + Math.cos(midA) * r, -0.075, STRAIGHT_LEN + Math.sin(midA) * r);
-      nSeg.rotation.y = midA;
-      nSeg.receiveShadow = true;
-
-      const sSeg = new THREE.Mesh(new THREE.BoxGeometry(LANE_WIDTH * 0.96, 0.13, segLen), trackMat);
-      sSeg.position.set(-r - off + Math.cos(Math.PI + midA) * r, -0.075, Math.sin(Math.PI + midA) * r);
-      sSeg.rotation.y = Math.PI + midA;
-      sSeg.receiveShadow = true;
-
-      scene.add(nSeg, sSeg);
-    }
-  }
-
-  // 観客席スタンド＆観客
+  // 観客席スタンド＆観客（トラック脇）
   const seatColors = [0xef4444, 0x2563eb, 0xfacc15, 0x16a34a, 0xf8fafc, 0x7c3aed, 0xf97316];
   const standTierMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness:0.8 });
   const standUpperMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness:0.8 });
   const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness:0.6 });
 
-  for (let zPos = -10; zPos <= 96; zPos += 10) {
+  for (let zPos = -10; zPos <= dist + 20; zPos += 10) {
     const t1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.8, 9.6), standTierMat);
     t1.position.set(11.5, 0.85, zPos);
     t1.castShadow = true; t1.receiveShadow = true;
@@ -1992,36 +1832,31 @@ function startRace(meet, roundIndex = 0) {
     }
   }
 
-  // 自分（5レーン）と対戦相手（別レーン）をスタブロ付きで配置
-  const playerLane = 5;
+  // 自分（3レーン）と対戦相手（1,2,4,5レーン）をスタブロ付きで配置
+  const playerLane = 3;
   const playerBlock = buildStartingBlockMesh();
-  const initCoord = trackCoord(0, playerLane);
-  playerBlock.position.set(initCoord.x, 0, initCoord.z);
-  playerBlock.rotation.y = initCoord.rotY;
+  playerBlock.position.set(trackCoord(0, playerLane).x, 0, 0);
   scene.add(playerBlock);
 
   const playerMesh = buildRealisticRunner(save.appearance, save.equipped, null, save.bibNumber, true);
   applyStartBlockPose(playerMesh, 'oym');
-  playerMesh.group.position.set(initCoord.x, playerMesh.group.position.y, initCoord.z);
-  playerMesh.group.rotation.y = initCoord.rotY;
+  playerMesh.group.position.set(trackCoord(0, playerLane).x, playerMesh.group.position.y, 0);
   scene.add(playerMesh.group);
 
   const stageScale = 0.90 + save.stageIdx * 0.05;
   const rivalConfigs = [
-    { lane: 2, name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
-    { lane: 4, name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
-    { lane: 7, name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' },
-    { lane: 8, name:'イトウ ソウマ', team:'西日本AC', mult:0.92, color:0x8b5cf6, bib:'519' }
+    { lane: 4, name:'スズキ レイナ', team:'青葉クラブ', mult:1.05, color:0x0284c7, bib:'204' },
+    { lane: 2, name:'タナカ ユウキ', team:'桜ヶ丘陸上部', mult:0.96, color:0x16a34a, bib:'312' },
+    { lane: 1, name:'サトウ ケンタ', team:'中央AC', mult:0.86, color:0xea580c, bib:'408' },
+    { lane: 5, name:'イトウ ソウマ', team:'西日本AC', mult:0.92, color:0x8b5cf6, bib:'519' }
   ];
   const rivalBase = (7.2 + save.stageIdx * 0.55) * meet.rivalDiff * stageScale * weather.mod;
 
   const rivals = rivalConfigs.map((rc, i) => {
     const isDns = Math.random() < 0.14;
-    const rcPos = trackCoord(0, rc.lane);
     if (!isDns) {
       const rBlock = buildStartingBlockMesh();
-      rBlock.position.set(rcPos.x, 0, rcPos.z);
-      rBlock.rotation.y = rcPos.rotY;
+      rBlock.position.set(trackCoord(0, rc.lane).x, 0, 0);
       scene.add(rBlock);
     }
     const rm = buildRealisticRunner(
@@ -2037,8 +1872,7 @@ function startRace(meet, roundIndex = 0) {
     } else {
       applyStartBlockPose(rm, 'oym');
     }
-    rm.group.position.set(rcPos.x, rm.group.position.y, rcPos.z);
-    rm.group.rotation.y = rcPos.rotY;
+    rm.group.position.set(trackCoord(0, rc.lane).x, rm.group.position.y, 0);
     scene.add(rm.group);
     return {
       ...rc,
@@ -2058,12 +1892,11 @@ function startRace(meet, roundIndex = 0) {
     raceTime:0, playerDist:0,
     baseSpeed:metrics.baseSpeed, accelGain:metrics.accelGain,
     idealIntervalMs:buildMetrics.idealIntervalMs,
-    bonusSpeed:0, currentSpeed:0, smoothedSpeed:0, speedLog: [],
+    bonusSpeed:0, currentSpeed:0, speedLog: [],
     lastSide:null, lastTapAt:0, downL:false, downR:false,
     holdLeanL:0, holdLeanR:0,
     batonPassed:[false,false,false], currentLeg:1,
-    last:performance.now(), animPhase:0, finished:false,
-    camPosSmoothed: new THREE.Vector3(initCoord.x - 4.8, 5.6, initCoord.z - 9.2)
+    last:performance.now(), animPhase:0, finished:false
   };
   if (raceRAF) cancelAnimationFrame(raceRAF);
   raceRAF = requestAnimationFrame(raceLoop);
@@ -2203,15 +2036,13 @@ function raceLoop(now) {
     const leanSpeedBonus = leanDepth * 1.35;
     const torsoBoost = isTorso ? 1.15 : 0;
 
-    const targetSpd = anyInputActive
+    const spd = anyInputActive
       ? Math.max(1.8, liveMetrics.baseSpeed * 0.50 + raceCtx.bonusSpeed + leanSpeedBonus + torsoBoost)
       : 0;
 
-    raceCtx.smoothedSpeed += (targetSpd - raceCtx.smoothedSpeed) * Math.min(1, dt * 15);
-    const spd = anyInputActive ? Math.max(targetSpd, raceCtx.smoothedSpeed) : 0;
     raceCtx.currentSpeed = spd;
     raceCtx.speedLog.push({ t: raceCtx.raceTime, v: spd });
-    raceCtx.bonusSpeed *= Math.pow(0.958, dt * 60);
+    raceCtx.bonusSpeed *= 0.958;
     raceCtx.playerDist = Math.min(raceCtx.dist, raceCtx.playerDist + spd * dt);
 
     document.getElementById('race-speed').textContent = `${spd.toFixed(1)} m/s`;
@@ -2224,7 +2055,6 @@ function raceLoop(now) {
       applyUprightIdlePose(raceCtx.playerMesh);
     }
 
-    // レーン中心線厳守（他レーンへはみ出さない）
     const nextCoord = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
     raceCtx.playerMesh.group.position.set(nextCoord.x, raceCtx.playerMesh.group.position.y, nextCoord.z);
     raceCtx.playerMesh.group.rotation.y = nextCoord.rotY;
@@ -2305,15 +2135,13 @@ function raceLoop(now) {
 
   const pCur = trackCoord(raceCtx.playerDist, raceCtx.playerLane);
   const sinY = Math.sin(pCur.rotY), cosY = Math.cos(pCur.rotY);
-  const camBack = 7.4, camLeft = 4.3, camUp = 5.0;
-  const desiredCamPos = new THREE.Vector3(
+  const camBack = 7.2, camLeft = 4.2, camUp = 4.9;
+  raceCtx.cam.position.set(
     pCur.x - sinY * camBack - cosY * camLeft,
     camUp,
     pCur.z - cosY * camBack + sinY * camLeft
   );
-  raceCtx.camPosSmoothed.lerp(desiredCamPos, Math.min(1, dt * 10));
-  raceCtx.cam.position.copy(raceCtx.camPosSmoothed);
-  raceCtx.cam.lookAt(pCur.x + sinY * 7.2, 1.35, pCur.z + cosY * 7.2);
+  raceCtx.cam.lookAt(pCur.x + sinY * 7.0, 1.35, pCur.z + cosY * 7.0);
   raceCtx.renderer.render(raceCtx.scene, raceCtx.cam);
   if (!raceCtx.finished) raceRAF = requestAnimationFrame(raceLoop);
 }
