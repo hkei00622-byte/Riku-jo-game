@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陸上ゲーム 運営管理サイト</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; color: #0284c7; margin-bottom: 12px; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 8px; margin-bottom: 8px; box-sizing: border-box; font-size: 14px; }
+  button { background: #0284c7; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 6px; margin-bottom: 6px; }
+  button.danger { background: #dc2626; }
+  button.success { background: #16a34a; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🛠️ 陸上ゲーム 運営管理コンソール</h1>
+  <p style="font-size:12px;color:#475569;margin-bottom:12px;">この管理サイトはゲーム本体（<a href="index.html">index.html</a>）と同じブラウザ保存領域を操作します。</p>
+
+  <div class="card">
+    <h2>1. メンテナンス・アップデート告知</h2>
+    <label style="font-size:13px;"><input type="checkbox" id="adm-maint" style="width:auto;margin-right:6px;">メンテナンスモードを有効にする</label>
+    <input id="adm-maint-msg" placeholder="メンテナンスメッセージ">
+    <input id="adm-news" placeholder="ゲーム上部のお知らせバナー（例: v3.1 アップデート実施！）">
+    <button onclick="saveSystem()">設定を反映</button>
+  </div>
+
+  <div class="card">
+    <h2>2. プレゼントボックスへ配布</h2>
+    <input id="gift-title" placeholder="配布タイトル（例: アップデート記念！）">
+    <input id="gift-money" type="number" placeholder="配布するゲーム内通貨（例: 10000）">
+    <select id="gift-spike">
+      <option value="">スパイク配布なし</option>
+      <option value="maxfly_2">エアズームマックスフライ2</option>
+      <option value="prime_sp3">アディゼロプライムSP3</option>
+      <option value="chrono_inx_neo">クロノインクスNEO</option>
+    </select>
+    <button class="success" onclick="sendGift()">全プレイヤーに配布</button>
+    <div id="gift-history" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. プレイヤーBAN / 解除・アカウント復旧</h2>
+    <input id="ban-code" placeholder="プレイヤーID（例: RK-XXXXXX）">
+    <button class="danger" onclick="banPlayer()">BANする</button>
+    <button onclick="unbanPlayer()">BAN解除</button>
+    <button class="success" onclick="recoverLocalPlayer()">この端末のアカウントを通貨10,000で復旧</button>
+    <div id="ban-list" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<script>
+const ADMIN_KEY = 'riku_admin_v1';
+const SAVE_KEY = 'riku_life_v3';
+
+function loadAdmin() {
+  try {
+    return Object.assign({ bannedCodes: [], maintenance: false, maintenanceMsg: '現在メンテナンス中です。', announcement: '', gifts: [] }, JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}'));
+  } catch { return { bannedCodes: [], maintenance: false, maintenanceMsg: '', announcement: '', gifts: [] }; }
+}
+function saveAdmin(a) { localStorage.setItem(ADMIN_KEY, JSON.stringify(a)); render(); }
+
+function saveSystem() {
+  const a = loadAdmin();
+  a.maintenance = document.getElementById('adm-maint').checked;
+  a.maintenanceMsg = document.getElementById('adm-maint-msg').value || '現在メンテナンス中です。';
+  a.announcement = document.getElementById('adm-news').value || '';
+  saveAdmin(a);
+  alert('メンテナンス・お知らせ設定を反映しました！');
+}
+function sendGift() {
+  const a = loadAdmin();
+  const title = document.getElementById('gift-title').value.trim() || '運営からのプレゼント';
+  const money = Number(document.getElementById('gift-money').value || 0);
+  const spikeId = document.getElementById('gift-spike').value;
+  a.gifts.unshift({ id: 'g_' + Date.now(), title, money, spikeId });
+  saveAdmin(a);
+  alert('プレゼントボックスに配布しました！');
+}
+function banPlayer() {
+  const c = document.getElementById('ban-code').value.trim().toUpperCase();
+  if (!c) return;
+  const a = loadAdmin();
+  if (!a.bannedCodes.includes(c)) a.bannedCodes.push(c);
+  saveAdmin(a);
+}
+function unbanPlayer() {
+  const c = document.getElementById('ban-code').value.trim().toUpperCase();
+  const a = loadAdmin();
+  a.bannedCodes = a.bannedCodes.filter(x => x !== c);
+  saveAdmin(a);
+}
+function recoverLocalPlayer() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    s.money = (s.money || 0) + 10000;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+    alert('アカウント復旧補填として通貨10,000を付与しました！');
+  } catch { alert('セーブデータが見つかりませんでした。'); }
+}
+function render() {
+  const a = loadAdmin();
+  document.getElementById('adm-maint').checked = a.maintenance;
+  document.getElementById('adm-maint-msg').value = a.maintenanceMsg;
+  document.getElementById('adm-news').value = a.announcement;
+  document.getElementById('gift-history').innerHTML = a.gifts.map(g => `<div class="row"><span>${g.title} (¥${g.money||0} ${g.spikeId||''})</span></div>`).join('');
+  document.getElementById('ban-list').innerHTML = a.bannedCodes.map(c => `<div class="row"><span>BAN中: <b>${c}</b></span></div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
